@@ -100,7 +100,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <div className="panel mt-4 grid grid-cols-2 sm:grid-cols-4">
               <Corners />
               {[
-                ["PNL · 30D", eth(p.pnl.pnlWei, { sign: true }), "glow text-accent"],
+                ["PNL · 30D", usd(p.pnl.pnlUsd, { sign: true }), "glow text-accent"],
                 ["WIN RATE", `${Math.round(p.pnl.winRate * 100)}%`, ""],
                 ["TRADES", String(p.pnl.trades), ""],
                 ["BEST CALL", p.pnl.bestCoin ? `$${p.pnl.bestCoin} ${p.pnl.bestPct !== null ? `+${Math.round(p.pnl.bestPct)}%` : ""}` : "—", "text-[15px]"],

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 export type TabLink = { label: string; href: string; selected: boolean };
 
@@ -65,10 +66,10 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   );
 }
 
-export const BaseChip = () => (
+export const ChainChip = () => (
   <span className="mono inline-flex h-7 items-center gap-1.5 border border-accent/35 px-2.5 text-[10.5px] tracking-[0.14em] text-accent-soft">
     <span className="dot !h-1.5 !w-1.5" />
-    BASE
+    {NETWORK_NAME.toUpperCase()}
   </span>
 );
 

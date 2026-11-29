@@ -6,13 +6,13 @@ import { formatUnits } from "viem";
 import { ADDRESSES, chain, contractsDeployed } from "@insider/core/chain";
 import { keysAbi } from "@insider/core/abi";
 import { readClient, txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { sellNet } from "@/lib/curve";
-import { ago, eth, shortAddr } from "@/lib/format";
+import { ago, eth, shortAddr, usd } from "@/lib/format";
 import { CoinTile } from "./avatar";
 import { Corners, Tabs, type TabLink } from "./page";
 import { Icon } from "./icons";
 import { DepositSheet } from "./deposit";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 type Props = {
   tab: "tokens" | "keys" | "rooms" | "activity";
@@ -21,7 +21,7 @@ type Props = {
   earned: { keyFees: string; roomFees: string; tips: string; week: string };
   coins: { address: string; symbol: string; name: string; decimals: number; balance: string }[];
   keys: { subject: string; balance: number; handle: string | null; name: string | null; supply: number }[];
-  activity: { kind: string; txHash: string; buy: boolean; amount: string | null; wei: string; at: string; other: string | null }[];
+  activity: { kind: string; txHash: string; buy: boolean; amount: string | null; wei: string; at: string; other: string | null; usd: number | null }[];
 };
 
 export function WalletClient(p: Props) {
@@ -50,9 +50,9 @@ export function WalletClient(p: Props) {
   const claimAll = async () => {
     setMsg(null);
     try {
-      if (owed > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "withdraw", dataSuffix: builderSuffix() }));
+      if (owed > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "withdraw" }));
       for (const [subject, r] of Object.entries(rewards))
-        if (r > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "claimRewards", args: [subject as `0x${string}`], dataSuffix: builderSuffix() }));
+        if (r > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "claimRewards", args: [subject as `0x${string}`] }));
       setMsg("Claimed.");
       setOwed(0n);
       setRewards({});
@@ -79,7 +79,7 @@ export function WalletClient(p: Props) {
         <span className="label">// BALANCE</span>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3.5">
           <b className="mono glow text-[34px] font-bold sm:text-[40px]">{balance === null ? "—" : eth(balance)}</b>
-          <span className="mono text-sm text-muted">ETH ON {chain.name.toUpperCase()}</span>
+          <span className="mono text-sm text-muted">{chain.nativeCurrency.symbol} ON {chain.name.toUpperCase()}</span>
         </div>
         <span className="mono mt-1.5 block text-xs text-accent">{BigInt(p.earned.week) > 0n ? `${eth(p.earned.week, { sign: true })} earned from rooms, keys and tips this week` : "Earn from hosting rooms, your keys and tips."}</span>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -115,7 +115,7 @@ export function WalletClient(p: Props) {
 
       {p.tab === "tokens" && (
         <div className="divide-line">
-          <Row tile={<CoinTile symbol="ETH" on />} name="Ether" sub={balance === null ? "—" : `${eth(balance, { symbol: false })} ETH`} />
+          <Row tile={<CoinTile symbol={NATIVE_SYMBOL} on />} name={NATIVE_SYMBOL} sub={balance === null ? "—" : eth(balance)} />
           {p.coins.map((c) => (
             <Row key={c.address} tile={<CoinTile symbol={c.symbol} />} name={`$${c.symbol}`} sub={`${Number(formatUnits(BigInt(c.balance), c.decimals)).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${c.symbol}`} />
           ))}
@@ -151,7 +151,7 @@ export function WalletClient(p: Props) {
               <span className="truncate">
                 {a.kind === "key" ? `${a.amount} key${a.amount === "1" ? "" : "s"} of @${a.other ?? "?"}` : a.kind === "swap" ? `$${a.other ?? "coin"} swap` : `@${a.other ?? "?"}`}
               </span>
-              <span className="text-text">{eth(a.wei)}</span>
+              <span className="text-text">{a.kind === "swap" ? usd(a.usd) : eth(a.wei)}</span>
               <span className="text-right text-dim">{ago(a.at)}</span>
             </a>
           ))}

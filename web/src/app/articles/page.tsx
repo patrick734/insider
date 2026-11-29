@@ -46,7 +46,7 @@ export default async function Articles() {
               <b className="font-sans text-sm font-semibold text-text">{displayName(feat.user)}</b>@{feat.user.handle} · {ago(feat.publishedAt)}
               <span className="flex-1" />
               ♥ {compact(feat.likeCount)}
-              {BigInt(feat.tipWei) > 0n && <span className="border border-accent/35 px-2 py-0.5 text-accent-soft">Ξ {eth(feat.tipWei, { symbol: false })}</span>}
+              {BigInt(feat.tipWei) > 0n && <span className="border border-accent/35 px-2 py-0.5 text-accent-soft">{eth(feat.tipWei)}</span>}
             </div>
           </article>
         )}

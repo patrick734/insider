@@ -10,6 +10,12 @@ import {
   sql,
   splitterFactoryAbi,
   applyContractLogs,
+  coinMarket,
+  decimalsOf,
+  initializeEvent,
+  swapRouterAbi,
+  usdPrice,
+  CHAIN_ID,
   type Applied,
 } from "@insider/core";
 
@@ -66,7 +72,7 @@ function rateLimited(e: unknown): boolean {
  * getLogs over [from, to]. Rate limits are waited out (backing off up to 30s) and the same range retried; any other
  * refusal (usually "range too large") halves the range.
  */
-async function logs(params: { address?: `0x${string}` | `0x${string}`[]; from: bigint; to: bigint; event?: typeof transferEvent | typeof feesDistributedEvent }, attempt = 0): Promise<Log[]> {
+async function logs(params: { address?: `0x${string}` | `0x${string}`[]; from: bigint; to: bigint; event?: typeof transferEvent | typeof feesDistributedEvent | typeof initializeEvent }, attempt = 0): Promise<Log[]> {
   try {
     return await client.getLogs({ ...(params.address ? { address: params.address } : {}), fromBlock: params.from, toBlock: params.to, ...(params.event ? { event: params.event } : {}) } as never);
   } catch (e) {
@@ -93,7 +99,7 @@ async function indexContracts(head: bigint) {
   while (from <= head) {
     const to = from + MAX_RANGE - 1n < head ? from + MAX_RANGE - 1n : head;
     // Our three contracts first. Fee splits come from the splitters the factory made: the ones already known plus any
-    // created in this very range, asked for by address (never a scan of every contract on Base).
+    // created in this very range, asked for by address (never a scan of every contract on the chain).
     const main = await logs({ address: [ADDRESSES.keys, ADDRESSES.roomAccess, ADDRESSES.splitterFactory], from, to });
     const splitterAddrs = new Set<string>((await db`select address from splitters`).map((r) => r.address as string));
     for (const l of main) {
@@ -183,9 +189,53 @@ async function balancesAt(coin: `0x${string}`, holders: string[], block: bigint)
   );
 }
 
+// ------------------------------------------------------------------ v4 pools
+
+const POOLS_FROM = BigInt(env("POOLS_FROM_BLOCK", "0"));
+const POOLS_RANGE = BigInt(env("POOLS_RANGE", "50000"));
+
+/** Every pool the PoolManager initializes, from POOLS_FROM_BLOCK on (once through history, then as they appear). */
+async function indexPools(head: bigint) {
+  const [c] = await db`select block from indexer_cursors where name = 'pools'`;
+  let from = c ? BigInt(c.block as string) + 1n : POOLS_FROM;
+  while (from <= head) {
+    const to = from + POOLS_RANGE - 1n < head ? from + POOLS_RANGE - 1n : head;
+    const batch = await logs({ address: ADDRESSES.poolManager, event: initializeEvent, from, to });
+    await db.begin(async (tx) => {
+      for (const l of batch) {
+        const { args } = decodeEventLog({ abi: [initializeEvent], data: l.data, topics: l.topics });
+        await tx`insert into pools (id, currency0, currency1, fee, tick_spacing, hooks, block)
+                 values (${lower(args.id)}, ${lower(args.currency0)}, ${lower(args.currency1)}, ${args.fee}, ${args.tickSpacing}, ${lower(args.hooks)}, ${String(l.blockNumber)})
+                 on conflict do nothing`;
+      }
+      await tx`insert into indexer_cursors (name, block) values ('pools', ${to.toString()}) on conflict (name) do update set block = excluded.block`;
+    });
+    if (batch.length) console.log(`pools ${from}-${to}: ${batch.length} new`);
+    from = to + 1n;
+    if (PACE_MS && from <= head) await sleep(PACE_MS);
+  }
+}
+
+/** Every 10 minutes, the USD price of each room coin (for sparklines and 24h change); a week is kept. */
+let lastPrices = 0;
+async function snapshotPrices() {
+  if (Date.now() - lastPrices < 600_000) return;
+  lastPrices = Date.now();
+  for (const r of await db`select distinct coin_address from rooms where coin_address is not null`) {
+    const m = await coinMarket(db, r.coin_address as string).catch(() => null);
+    if (m?.priceUsd != null && Number.isFinite(m.priceUsd)) {
+      await db`insert into coin_prices (coin, at, price_usd) values (${lower(r.coin_address as string)}, now(), ${m.priceUsd}) on conflict do nothing`;
+    }
+  }
+  await db`delete from coin_prices where at < now() - interval '7 days'`;
+}
+
 // ------------------------------------------------------------------ swaps and PnL
 
-/** Confirm swaps the app recorded, then rebuild verified PnL for the people whose swaps changed. */
+/**
+ * Confirm swaps the app recorded. A swap counts only if its receipt holds a RoomSwap from our router for that user;
+ * the amounts come from that event (never from the app), with the quote side's USD value at that moment.
+ */
 async function confirmSwaps() {
   const pending = await db`select s.tx_hash, s.user_id, u.address from swaps s join users u on u.id = s.user_id where s.status = 'pending' and s.created_at < now() - interval '10 seconds' limit 100`;
   const users = new Set<string>();
@@ -195,39 +245,65 @@ async function confirmSwaps() {
       await db`update swaps set status = 'failed' where tx_hash = ${s.tx_hash as string} and created_at < now() - interval '1 hour'`;
       continue;
     }
-    const ok = r.status === "success" && lower(r.from) === s.address;
-    await db`update swaps set status = ${ok ? "confirmed" : "failed"} where tx_hash = ${s.tx_hash as string}`;
-    if (ok) users.add(String(s.user_id));
+    const ev = r.status === "success" && ADDRESSES.swapRouter
+      ? r.logs
+          .filter((l) => lower(l.address) === lower(ADDRESSES.swapRouter))
+          .map((l) => {
+            try {
+              return { log: l, ...(decodeEventLog({ abi: swapRouterAbi, data: l.data, topics: l.topics }) as { eventName: string; args: Record<string, unknown> }) };
+            } catch {
+              return null;
+            }
+          })
+          .find((e) => e?.eventName === "RoomSwap" && lower(e.args.user as string) === s.address)
+      : undefined;
+    if (!ev) {
+      await db`update swaps set status = 'failed' where tx_hash = ${s.tx_hash as string}`;
+      continue;
+    }
+    const a = ev.args as { coin: string; quote: string; buy: boolean; quoteAmount: bigint; coinAmount: bigint; fee: bigint };
+    const [price, dec] = await Promise.all([usdPrice(db, a.quote).catch(() => null), decimalsOf(a.quote)]);
+    const usd = price == null ? null : (Number(a.quoteAmount) / 10 ** dec) * price;
+    await db`
+      update swaps set status = 'confirmed', chain_id = ${CHAIN_ID}, coin = ${lower(a.coin)}, side = ${a.buy ? "buy" : "sell"}, quote = ${lower(a.quote)},
+        quote_amount = ${a.quoteAmount.toString()}, token_amount = ${a.coinAmount.toString()}, fee_amount = ${a.fee.toString()}, usd = ${usd},
+        log_index = ${ev.log.logIndex}
+      where tx_hash = ${s.tx_hash as string}`;
+    users.add(String(s.user_id));
   }
   for (const u of users) await rebuildPnl(u);
 }
 
-/** Realized PnL per coin by average cost: each sell earns its ETH minus the average cost of the tokens sold. */
+/** Realized PnL per coin in USD, by average cost: each sell earns its USD value minus the average cost of the coins sold. */
 export async function rebuildPnl(userId: string) {
-  for (const [period, since] of [["7d", "7 days"], ["30d", "30 days"], ["all", "100 years"]] as const) {
-    const swaps = await db`select coin, side, eth_wei, token_amount, created_at from swaps where user_id = ${userId} and status = 'confirmed' order by created_at`;
-    const book = new Map<string, { tokens: bigint; cost: bigint }>();
-    const cutoff = Date.now() - (period === "7d" ? 7 : period === "30d" ? 30 : 36500) * 86_400_000;
-    let pnl = 0n;
+  const swaps = await db`
+    select coin, side, usd, token_amount, created_at from swaps
+    where user_id = ${userId} and status = 'confirmed' and chain_id = ${CHAIN_ID} and usd is not null order by created_at, log_index`;
+  for (const [period, days] of [["7d", 7], ["30d", 30], ["all", 36500]] as const) {
+    const book = new Map<string, { tokens: bigint; cost: number }>();
+    const cutoff = Date.now() - days * 86_400_000;
+    let pnl = 0;
     let trades = 0;
     let wins = 0;
     let best: { coin: string; pct: number } | null = null;
     for (const s of swaps) {
-      const b = book.get(s.coin as string) ?? { tokens: 0n, cost: 0n };
-      const eth = BigInt(String(s.eth_wei));
+      const b = book.get(s.coin as string) ?? { tokens: 0n, cost: 0 };
+      const usd = Number(s.usd);
       const tok = BigInt(String(s.token_amount));
       if (s.side === "buy") {
         b.tokens += tok;
-        b.cost += eth;
+        b.cost += usd;
       } else if (b.tokens > 0n) {
         const sold = tok > b.tokens ? b.tokens : tok;
-        const basis = (b.cost * sold) / b.tokens;
+        const basis = (b.cost * Number(sold)) / Number(b.tokens);
+        // Only the part of the sale backed by tracked buys counts.
+        const proceeds = (usd * Number(sold)) / Number(tok);
         if (new Date(s.created_at as string).getTime() >= cutoff) {
-          const gain = eth - basis;
+          const gain = proceeds - basis;
           pnl += gain;
           trades++;
-          if (gain > 0n) wins++;
-          const p = basis > 0n ? Number((gain * 10_000n) / basis) / 100 : 0;
+          if (gain > 0) wins++;
+          const p = basis > 0 ? (gain / basis) * 100 : 0;
           if (!best || p > best.pct) best = { coin: s.coin as string, pct: p };
         }
         b.tokens -= sold;
@@ -237,9 +313,9 @@ export async function rebuildPnl(userId: string) {
     }
     const [sym] = best ? await db`select symbol from coins where address = ${best.coin}` : [];
     await db`
-      insert into pnl_stats (user_id, period, pnl_wei, win_rate, trades, best_coin, best_pct, updated_at)
-      values (${userId}, ${period}, ${pnl.toString()}, ${trades ? wins / trades : 0}, ${trades}, ${(sym?.symbol as string) ?? null}, ${best?.pct ?? null}, now())
-      on conflict (user_id, period) do update set pnl_wei = excluded.pnl_wei, win_rate = excluded.win_rate, trades = excluded.trades,
+      insert into pnl_stats (user_id, period, pnl_usd, win_rate, trades, best_coin, best_pct, updated_at)
+      values (${userId}, ${period}, ${pnl.toFixed(2)}, ${trades ? wins / trades : 0}, ${trades}, ${(sym?.symbol as string) ?? null}, ${best?.pct ?? null}, now())
+      on conflict (user_id, period) do update set pnl_usd = excluded.pnl_usd, win_rate = excluded.win_rate, trades = excluded.trades,
         best_coin = excluded.best_coin, best_pct = excluded.best_pct, updated_at = now()`;
   }
 }
@@ -251,7 +327,9 @@ async function tick() {
   const head = latest - CONFIRMATIONS;
   if (contractsDeployed()) await indexContracts(head);
   await indexCoins(head);
+  await indexPools(head);
   await confirmSwaps();
+  await snapshotPrices();
   if (Date.now() - lastPartitions > 3_600_000) {
     await db`select ensure_partitions(2)`;
     lastPartitions = Date.now();

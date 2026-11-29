@@ -8,6 +8,7 @@ import { HotChip, Sparkline } from "./sparkline";
 import { Corners } from "./page";
 import { Icon } from "./icons";
 import { Presence } from "./presence";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 const KIND_COLOR: Record<string, string> = { BUY: "text-accent", SELL: "text-text", KEY: "text-accent-soft", JOIN: "text-muted" };
 
@@ -75,7 +76,7 @@ export async function Rail() {
       </section>
 
       <p className="mono text-[10.5px] leading-relaxed tracking-[0.04em] text-dim">
-        <Link href="/terms" className="text-dim">TERMS</Link> · <Link href="/privacy" className="text-dim">PRIVACY</Link> · BUILT ON BASE
+        <Link href="/terms" className="text-dim">TERMS</Link> · <Link href="/privacy" className="text-dim">PRIVACY</Link> · BUILT ON {NETWORK_NAME.toUpperCase()}
       </p>
     </aside>
   );

@@ -1,6 +1,8 @@
+import { NATIVE_SYMBOL } from "@insider/core/chain";
+
 const ETH = 10n ** 18n;
 
-/** "0.0094Ξ" style amounts: a few significant decimals, trailing zeros dropped. */
+/** "0.0094 HYPE" style amounts (in the native coin): a few significant decimals, trailing zeros dropped. */
 export function eth(wei: string | bigint | number | null | undefined, opts: { sign?: boolean; symbol?: boolean } = {}): string {
   if (wei === null || wei === undefined) return "—";
   const v = BigInt(wei);
@@ -17,7 +19,7 @@ export function eth(wei: string | bigint | number | null | undefined, opts: { si
     s = f ? `${whole}.${f}` : whole.toString();
   }
   const sign = neg ? "-" : opts.sign && v > 0n ? "+" : "";
-  return `${sign}${s}${opts.symbol === false ? "" : "Ξ"}`;
+  return `${sign}${s}${opts.symbol === false ? "" : ` ${NATIVE_SYMBOL}`}`;
 }
 
 export function compact(n: number | string | bigint | null | undefined): string {
@@ -27,12 +29,16 @@ export function compact(n: number | string | bigint | null | undefined): string 
   return String(v);
 }
 
-export function usd(n: number | null | undefined): string {
-  if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `$${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
-  return `$${n.toFixed(n >= 1 ? 2 : 4)}`;
+export function usd(v: number | null | undefined, opts: { sign?: boolean } = {}): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  const n = Math.abs(v);
+  const sign = v < 0 ? "-" : opts.sign && v > 0 ? "+" : "";
+  let s: string;
+  if (n >= 1e9) s = `${(n / 1e9).toFixed(2)}B`;
+  else if (n >= 1e6) s = `${(n / 1e6).toFixed(2)}M`;
+  else if (n >= 1e3) s = `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
+  else s = n.toFixed(n >= 1 || n === 0 ? 2 : 4);
+  return `${sign}$${s}`;
 }
 
 export function ago(iso: string | Date): string {

@@ -4,6 +4,7 @@ import { recentMessages, roomAccess, sql } from "@insider/core";
 import { getMe } from "@/server/auth";
 import { postsByUser, roomBySlug, roomStats } from "@/server/queries";
 import { market } from "@/server/market";
+import { swapPool } from "@/server/swap";
 import { RoomClient } from "@/components/room-client";
 import { SITE } from "@/lib/config";
 
@@ -20,7 +21,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   if (!room) notFound();
   const me = await getMe();
   const access = await roomAccess(sql(), room.id, me?.id ?? null);
-  const [messages, stats, mkt, holders, trades, calls, gate] = await Promise.all([
+  const [messages, stats, mkt, holders, trades, calls, gate, pool] = await Promise.all([
     access.ok ? recentMessages(sql(), room.id) : Promise.resolve([]),
     roomStats(room.host.address, room.coinAddress),
     market(room.coinAddress),
@@ -34,6 +35,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
       where kt.subject = ${room.host.address} order by kt.block_number desc, kt.log_index desc limit 30`,
     postsByUser(room.host.id, me?.id ?? null, "calls"),
     sql()`select coin, threshold::text from gates where host = ${room.host.address}`,
+    room.coinAddress ? swapPool(room.coinAddress) : Promise.resolve(null),
   ]);
   return (
     <RoomClient
@@ -54,6 +56,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         who: (t.handle as string) ?? `${String(t.trader).slice(0, 6)}…${String(t.trader).slice(-3)}`,
       }))}
       calls={calls}
+      swap={pool?.info ?? null}
     />
   );
 }

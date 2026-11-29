@@ -1,17 +1,17 @@
 # Insider
 
-SocialFi for Base: rooms, receipts, keys. Insider has holder-gated coin rooms with live chat, access keys that share in the room's
+SocialFi for Elysium: rooms, receipts, keys. Insider has holder-gated coin rooms with live chat, access keys that share in the room's
 fees, in-app swaps that pay the host, and verified on-chain PnL.
 
 ## Layout
 
 ```
-contracts/          Foundry: RoomKeys, RoomAccess, SplitterFactory + RoomFeeSplitter (tests in contracts/test)
+contracts/          Foundry: RoomKeys, RoomAccess, SplitterFactory + RoomFeeSplitter, InsiderSwapRouter (tests in contracts/test)
 db/migrations/      Postgres schema, applied in order by `npm run migrate`
 packages/core/      Shared code: chain config, ABIs, database, sessions, room access rules, chat rules
 web/                Next.js app: every screen, desktop and mobile, plus the REST API (src/app/api)
 services/realtime/  Room chat sockets (run as many as needed; Redis carries messages between them)
-services/indexer/   Reads the contracts and room coins into Postgres; confirms swaps; rebuilds verified PnL
+services/indexer/   Reads the contracts, room coins and Uniswap v4 pools into Postgres; confirms swaps; rebuilds verified PnL
 ```
 
 ## How the pieces fit
@@ -25,14 +25,23 @@ services/indexer/   Reads the contracts and room coins into Postgres; confirms s
 - **Chat:** browsers get a two-minute ticket from the web app and open a socket to the realtime service. Messages are
   checked (access, bans, mutes, slow mode, 5 per 10 seconds), stored in Postgres (partitioned by month) and fanned
   out through Redis. Hosts and mods can delete, mute, remove and set slow mode.
-- **Keys (RoomKeys):** price `0.002 + 0.00015·s + 0.000002·min(s,40)²` ETH; 8% fee (4% host, 2% protocol, 2% holders); a flip
+- **Chain:** Elysium mainnet (chain 99901, native coin HYPE). Room coins are Montra coins (or any ERC-20) that trade
+  in Uniswap v4 pools against a quote asset: a tokenized stock or HYPE.
+- **Keys (RoomKeys):** price `P0 + 0.075·P0·s + 0.001·P0·min(s,40)²` in HYPE, where `P0` is the start price set at
+  deploy (`KEY_START_PRICE`; the web app reads the same value from `NEXT_PUBLIC_KEY_START_PRICE`); 8% fee (4% host, 2% protocol, 2% holders); a flip
   fee from 4% down to 0 over 24 hours that goes to holders; creator's first key locked; 2-5 minute creator-only
   window; at most 5 keys and 10% of supply per buy; 30-minute sell cooldown. Holder rewards stream over 3 days, so
   buying right before a payout earns little. Fee changes are timelocked (2 days) and hard-capped (10%).
-- **Swaps:** 0x Swap API quotes with a 1% integrator fee taken in ETH and sent to the host's splitter (a CREATE2 clone
-  whose address is known before it's deployed). The splitter pays 60% to the host, streams 20% to the host's key
-  holders and sends 20% to the treasury.
-- **Builder Code:** every transaction carries the ERC-8021 suffix from `NEXT_PUBLIC_BUILDER_CODE`.
+- **Swaps (InsiderSwapRouter):** buys and sells go straight through the Uniswap v4 PoolManager in the coin's deepest
+  pool (found from the PoolManager's `Initialize` events, which the indexer keeps in the `pools` table). The room fee
+  is 1% of the quote side, sent to the host's fee splitter (a CREATE2 clone whose address is known before it's
+  deployed). Quotes are exact: `quote` runs the same swap and reverts with the result. Fees in HYPE split 60% host,
+  20% streamed to key holders, 20% treasury; fees in any other token split host and treasury.
+- **Verified PnL:** a swap counts only once the indexer finds the router's `RoomSwap` event for that wallet in the
+  receipt. Amounts come from the event, valued in USD at that moment, and PnL is average-cost in USD.
+- **Prices:** read on-chain from the coin's pool (`slot0`), then to USD through a stablecoin pool (`USD_TOKENS`) or
+  through HYPE, priced from a HYPE/stablecoin pool or Hyperliquid's spot mid. The indexer snapshots room coin prices
+  every 10 minutes for sparklines and 24h change.
 
 ## Run it locally
 
@@ -57,30 +66,22 @@ Contracts:
 cd contracts
 npm install                         # OpenZeppelin
 forge test
-forge script script/Deploy.s.sol --rpc-url https://sepolia.base.org --account <keystore> --broadcast
+OWNER=0x... TREASURY=0x... KEY_START_PRICE=<HYPE wei> \
+  forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --account <keystore> --broadcast
 ```
 
-The script prints the three addresses for the env file. Set `START_BLOCK` to the deploy block.
+The script prints the four addresses, the start price and the start block for the env file.
 
 ## Mainnet
 
-Deployed on Base mainnet (block 59,626,283):
+Insider runs on Elysium. The earlier Base deployment (RoomKeys `0x8e6Aa3707c2bE2F0472935c6bccB42222E15ADd2`) is kept in
+`contracts/deployments/base.json` for the record. Elysium addresses go in `contracts/deployments/` once deployed.
 
-| Contract | Address |
-|---|---|
-| RoomKeys | [0x8e6Aa3707c2bE2F0472935c6bccB42222E15ADd2](https://basescan.org/address/0x8e6Aa3707c2bE2F0472935c6bccB42222E15ADd2) |
-| RoomAccess | [0x892814990B94Acd528d951571EBE1f3A40E90706](https://basescan.org/address/0x892814990B94Acd528d951571EBE1f3A40E90706) |
-| SplitterFactory | [0xD8a67860f648513D39B69292B3C4c09692889bC4](https://basescan.org/address/0xD8a67860f648513D39B69292B3C4c09692889bC4) |
-| RoomFeeSplitter (template every room's splitter is cloned from) | [0x9766e822cE9EeD28fD10b1f4149cBE3476e9Fd30](https://basescan.org/address/0x9766e822cE9EeD28fD10b1f4149cBE3476e9Fd30) |
-
-Owner `0x05f1d3984f32a9fcb2d019e78764a20bc57da13d`, treasury `0x982834a9fe99a801a99b7e15df624e8ad648a908`.
-Source verified on Basescan and Sourcify. Details in `contracts/deployments/base.json`.
-
-Contracts deploy straight to Base mainnet. They haven't had a third-party audit, so:
+The contracts haven't had a third-party audit, so:
 
 - Make `OWNER` a Safe multisig (the deploy script refuses to run on mainnet without `OWNER` and `TREASURY`).
 - The owner can't touch user funds: it can only change fee splits (2-day timelock, hard-capped at 10%), the
-  protocol fee recipient and the 2-5 minute creator window.
+  protocol fee recipient and the 2-5 minute creator window. The swap router has no owner at all.
 - Get an audit as soon as there's real value in key markets, and run a bug bounty after it.
 
 ## Renaming
@@ -113,9 +114,14 @@ sign-in through Privy, waitlist-first mode, the indexer and nightly backups.
 cd ~/insider && git pull && bash deploy/setup.sh
 ```
 
-It asks once for the Privy App ID, the project's X handle, admin wallet addresses, and optionally a Base RPC URL (needed for the chain indexer; the waitlist runs without it), an X
-API bearer token (follow checks), a 0x API key and a Builder Code, and keeps the answers in `~/.insider-live.env`
-(private; edit or delete a line to change it). Run the same command again after each `git pull` to update.
+It asks once for the Privy App ID, the project's X handle, admin wallet addresses, the contract addresses and key
+start price from the deploy script, and optionally a private Elysium RPC URL, an X API bearer token (follow checks) and
+stablecoin addresses for USD prices. It keeps the answers in `~/.insider-live.env` (private; edit or delete a line to
+change it). Run the same command again after each `git pull` to update.
+
+The first run on a database that was used on Base backs it up, then clears what was read from Base (key markets,
+fees, coin balances, linked coins, tips and the trades attached to calls). People, rooms, chat, posts and the waitlist
+stay.
 
 - **Waitlist-first** (`WAITLIST_MODE=1`): visitors see only `/waitlist`, share links, terms and privacy until an
   admin gives them access. Hosts already set up keep access.

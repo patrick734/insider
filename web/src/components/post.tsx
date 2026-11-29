@@ -6,10 +6,10 @@ import { parseEther } from "viem";
 import type { Post } from "@/lib/types";
 import { ago, compact, displayName, eth, pct, profileHref, usd } from "@/lib/format";
 import { txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { Avatar } from "./avatar";
 import { Icon } from "./icons";
 import { presenceText } from "./presence";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 export function PostList({ posts, compactCards = false }: { posts: Post[]; compactCards?: boolean }) {
   return (
@@ -50,12 +50,12 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
   const tip = async () => {
     if (!me) return login();
     if (u.id === me.id) return;
-    const amount = window.prompt(`Tip ${displayName(u)} in ETH`, "0.002");
+    const amount = window.prompt(`Tip ${displayName(u)} in ${NATIVE_SYMBOL}`, "0.1");
     if (!amount) return;
     setBusy(true);
     try {
       const value = parseEther(amount);
-      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: u.address as `0x${string}`, value, data: builderSuffix() }));
+      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: u.address as `0x${string}`, value }));
       await fetch("/api/tips", { method: "POST", body: JSON.stringify({ txHash: hash, postId: post.id }) });
       setTipWei((t) => t + value);
     } catch (e) {
@@ -68,7 +68,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
   return (
     <article className="flex gap-2.5 border-b border-line px-4 py-3.5 sm:gap-3 sm:px-5 sm:py-4">
       <Link href={profileHref(u)} className="flex-none">
-        <Avatar user={u} size={compactCards ? 36 : 42} on={u.isOfficial || (!!u.pnlWei && BigInt(u.pnlWei) > 10n ** 18n)} />
+        <Avatar user={u} size={compactCards ? 36 : 42} on={u.isOfficial || (u.pnlUsd != null && u.pnlUsd > 1000)} />
       </Link>
       <div className="min-w-0 flex-1">
         {post.pinned && <div className="mono mb-1 text-[10.5px] tracking-[0.14em] text-muted">▲ PINNED</div>}
@@ -80,9 +80,9 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
           <span className="mono text-xs text-muted">
             {u.handle ? `@${u.handle}` : ""} · {ago(post.createdAt)}
           </span>
-          {u.pnlWei && (
+          {u.pnlUsd != null && (
             <span title="Profit on trades checked on-chain, last 30 days" className="mono border border-accent/50 px-1.5 text-[10px] tracking-[0.08em] text-accent-soft">
-              PNL {eth(u.pnlWei, { sign: true })} ✓
+              PNL {usd(u.pnlUsd, { sign: true })} ✓
             </span>
           )}
           {post.room && (
@@ -128,7 +128,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
               )}
             </div>
             <div className="mono mt-2.5 flex items-center justify-between border-t border-accent/10 pt-2 text-[10px] tracking-[0.08em] text-dim">
-              <span>{post.trade.txHash ? "CHECKED ON BASE ✓" : "RECORDED AT POST TIME"}</span>
+              <span>{post.trade.txHash ? `CHECKED ON ${NETWORK_NAME.toUpperCase()} ✓` : "RECORDED AT POST TIME"}</span>
               {u.record && u.record.trades > 0 && (
                 <span className={trusted ? "text-accent-soft" : ""}>
                   {Math.round(u.record.winRate * 100)}% WIN · {u.record.trades} CALLS · 30D
@@ -170,7 +170,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
             {compact(likes)}
           </button>
           <button onClick={() => void tip()} disabled={busy} className="inline-flex items-center gap-1.5 border border-accent/35 px-2 py-0.5 text-accent-soft hover:bg-accent/10">
-            Ξ TIP{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
+            TIP{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
           </button>
           <span className="hidden items-center gap-1.5 sm:inline-flex">
             <Icon name="views" size={17} />

@@ -209,7 +209,7 @@ export type Profile = UserLite & {
   keySupply: number;
   viewerFollows: boolean;
   viewerKeys: number;
-  pnl: { period: string; pnlWei: string; winRate: number; trades: number; bestCoin: string | null; bestPct: number | null } | null;
+  pnl: { period: string; pnlUsd: number; winRate: number; trades: number; bestCoin: string | null; bestPct: number | null } | null;
   rooms: RoomLite[];
 };
 
@@ -247,23 +247,23 @@ export async function profile(handleOrAddress: string, viewerId: string | null):
     viewerFollows: Boolean(r.viewer_follows),
     viewerKeys,
     pnl: s
-      ? { period: "30d", pnlWei: String(s.pnl_wei), winRate: Number(s.win_rate), trades: Number(s.trades), bestCoin: (s.best_coin as string) ?? null, bestPct: s.best_pct == null ? null : Number(s.best_pct) }
+      ? { period: "30d", pnlUsd: Number(s.pnl_usd), winRate: Number(s.win_rate), trades: Number(s.trades), bestCoin: (s.best_coin as string) ?? null, bestPct: s.best_pct == null ? null : Number(s.best_pct) }
       : null,
     rooms: await roomsOfHost(user.id),
   };
 }
 
-export type Earner = UserLite & { rank: number; pnlWei: string; winRate: number; trades: number; keySupply: number };
+export type Earner = UserLite & { rank: number; pnlUsd: number; winRate: number; trades: number; keySupply: number };
 
 /** Top earners by verified PnL over a period. Only users who show their PnL. */
 export async function topEarners(period: "7d" | "30d" = "7d", limit = 6): Promise<Earner[]> {
   const rows = await db()`
-    select ${U()}, s.pnl_wei as s_pnl, s.win_rate, s.trades, coalesce(km.supply, 0) as key_supply
+    select ${U()}, s.pnl_usd as s_pnl, s.win_rate, s.trades, coalesce(km.supply, 0) as key_supply
     from pnl_stats s join users u on u.id = s.user_id ${PNL_JOIN()}
     left join key_markets km on km.subject = u.address
     where s.period = ${period} and u.pnl_visible and s.trades >= 3
-    order by s.pnl_wei desc limit ${limit}`;
-  return rows.map((r, i) => ({ ...toUser(r), rank: i + 1, pnlWei: String(r.s_pnl), winRate: Number(r.win_rate), trades: Number(r.trades), keySupply: Number(r.key_supply) }));
+    order by s.pnl_usd desc limit ${limit}`;
+  return rows.map((r, i) => ({ ...toUser(r), rank: i + 1, pnlUsd: Number(r.s_pnl), winRate: Number(r.win_rate), trades: Number(r.trades), keySupply: Number(r.key_supply) }));
 }
 
 export type UserRow = UserLite & { keySupply: number; followers: number; createdAt: string };

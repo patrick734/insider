@@ -10,7 +10,7 @@ import { Corners } from "./page";
 
 /**
  * Deposit details for the signed-in account: who it is, which wallet, the network, the full address with a QR code
- * (an EIP-681 link with the chain, so wallet apps pick Base), and the current balance.
+ * (an EIP-681 link with the chain, so wallet apps pick the right network), and the current balance.
  */
 export function DepositSheet({ address, balance, onClose }: { address: string; balance: bigint | null; onClose: () => void }) {
   const { me, walletKind } = useSession();
@@ -68,7 +68,7 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
           </div>
           <div className="panel p-2.5">
             <span className="block tracking-[0.12em] text-muted">BALANCE</span>
-            <b className="mt-1 block text-[12.5px] text-text">{balance === null ? "—" : `${eth(balance, { symbol: false })} ETH`}</b>
+            <b className="mt-1 block text-[12.5px] text-text">{balance === null ? "—" : eth(balance)}</b>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
         </div>
 
         <p className="mt-3 text-[13.5px] leading-relaxed text-soft">
-          Send ETH or any token on <b className="text-text">{chain.name}</b> to this address. It shows up here once the network confirms it, usually within seconds.
+          Send {chain.nativeCurrency.symbol} or any token on <b className="text-text">{chain.name}</b> to this address. It shows up here once the network confirms it, usually within seconds.
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -92,7 +92,7 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
             {copied ? "COPIED" : "COPY ADDRESS"}
           </button>
           <a href={`${chain.blockExplorers?.default.url}/address/${address}`} target="_blank" rel="noreferrer" className="btn btn-off h-11">
-            BASESCAN ↗
+            EXPLORER ↗
           </a>
         </div>
       </section>

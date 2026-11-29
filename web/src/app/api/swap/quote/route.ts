@@ -1,58 +1,74 @@
 import { NextResponse } from "next/server";
-import { isAddress } from "viem";
-import { ADDRESSES, CHAIN_ID, contractsDeployed, publicClient, splitterFactoryAbi, sql } from "@insider/core";
+import { BaseError, ContractFunctionRevertedError, encodeFunctionData, erc20Abi, formatUnits, isAddress, parseUnits, type Address } from "viem";
+import { ADDRESSES, poolKey, publicClient, sql, swapRouterAbi } from "@insider/core";
 import { HttpError, requireMe } from "@/server/auth";
 import { body, handle } from "@/server/http";
 import { rateLimit } from "@/server/redis";
+import { swapPool } from "@/server/swap";
 
-const ETH = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+const SLIPPAGE_BPS = BigInt(process.env.SWAP_SLIPPAGE_BPS || "100");
 
 /**
- * A swap quote from the 0x Swap API (AllowanceHolder), with the integrator fee taken in ETH/WETH and sent to the
- * room host's fee splitter, so the host's and key holders' shares are settled on-chain.
+ * A quote for a swap in the room coin's Uniswap v4 pool, through Insider's router: the router runs the swap and
+ * reverts with the result, so the quote is exact for the current block. The room fee (1% of the quote side) goes to
+ * the host's fee splitter on-chain. Returns the transaction to send, and the approval it needs first, if any.
  */
 export const POST = handle(async (req: Request) => {
   const me = await requireMe();
-  const key = process.env.ZEROX_API_KEY;
-  if (!key) throw new HttpError(503, "In-app swaps open soon.");
+  if (!isAddress(ADDRESSES.swapRouter)) throw new HttpError(503, "In-room swaps open soon.");
   if (!(await rateLimit(`quote:${me.id}`, 30, 60))) throw new HttpError(429, "Too many quotes. Wait a minute.");
   const b = await body<{ room: string; side: "buy" | "sell"; amount: string }>(req);
   const [room] = await sql()`select r.id, r.coin_address, h.address as host from rooms r join users h on h.id = r.host_id where r.slug = ${b.room}`;
-  if (!room?.coin_address) throw new HttpError(400, "This room has no coin linked.");
-  if (!/^\d+$/.test(String(b.amount)) || BigInt(b.amount) === 0n) throw new HttpError(400, "Enter an amount.");
-  const coin = room.coin_address as string;
-  if (!isAddress(coin)) throw new HttpError(400, "Bad coin.");
+  if (!room?.coin_address || !isAddress(room.coin_address as string)) throw new HttpError(400, "This room has no coin linked.");
+  const coin = room.coin_address as Address;
+  const found = await swapPool(coin);
+  if (!found) throw new HttpError(400, "This coin has no pool to trade in yet.");
+  const { pool, info } = found;
+  const buy = b.side !== "sell";
 
-  const feeRecipient = contractsDeployed()
-    ? await publicClient().readContract({ address: ADDRESSES.splitterFactory, abi: splitterFactoryAbi, functionName: "predict", args: [room.host as `0x${string}`] })
-    : null;
-  const params = new URLSearchParams({
-    chainId: String(CHAIN_ID),
-    sellToken: b.side === "buy" ? ETH : coin,
-    buyToken: b.side === "buy" ? coin : ETH,
-    sellAmount: String(b.amount),
-    taker: me.address,
-    slippageBps: "100",
-  });
-  if (feeRecipient) {
-    params.set("swapFeeRecipient", feeRecipient);
-    params.set("swapFeeBps", process.env.SWAP_FEE_BPS || "100");
-    // Take the fee on the ETH side so every room pot fills in ETH.
-    params.set("swapFeeToken", b.side === "buy" ? ETH : ETH);
+  let amountIn: bigint;
+  try {
+    amountIn = parseUnits(String(b.amount || "0"), buy ? info.quoteDecimals : info.coinDecimals);
+  } catch {
+    throw new HttpError(400, "Enter an amount.");
   }
-  const r = await fetch(`https://api.0x.org/swap/allowance-holder/quote?${params}`, {
-    headers: { "0x-api-key": key, "0x-version": "v2" },
-    signal: AbortSignal.timeout(10_000),
-  });
-  const q = await r.json().catch(() => null);
-  if (!r.ok || !q?.transaction) throw new HttpError(502, q?.message ?? "No route for that swap right now.");
+  if (amountIn <= 0n) throw new HttpError(400, "Enter an amount.");
+
+  const key = poolKey(pool);
+  const client = publicClient();
+  let amountOut: bigint;
+  try {
+    await client.simulateContract({ address: ADDRESSES.swapRouter, abi: swapRouterAbi, functionName: "quote", args: [key, coin, buy, amountIn], account: me.address as Address });
+    throw new HttpError(502, "No quote right now.");
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    const rev = e instanceof BaseError ? e.walk((x) => x instanceof ContractFunctionRevertedError) : null;
+    const data = rev instanceof ContractFunctionRevertedError ? rev.data : undefined;
+    if (data?.errorName !== "QuoteResult") throw new HttpError(400, "Not enough liquidity in the pool for that amount.");
+    amountOut = data.args?.[0] as bigint;
+  }
+  if (amountOut === 0n) throw new HttpError(400, "Not enough liquidity in the pool for that amount.");
+
+  const minOut = (amountOut * (10_000n - SLIPPAGE_BPS)) / 10_000n;
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+  const input = buy ? info.quote : coin;
+  const native = buy && info.native;
+  const allowance = native
+    ? amountIn
+    : await client.readContract({ address: input as Address, abi: erc20Abi, functionName: "allowance", args: [me.address as Address, ADDRESSES.swapRouter] });
+
   return NextResponse.json({
-    buyAmount: q.buyAmount,
-    sellAmount: q.sellAmount,
-    minBuyAmount: q.minBuyAmount,
-    allowanceTarget: q.issues?.allowance?.spender ?? null,
-    fee: q.fees?.integratorFee ?? null,
-    tx: { to: q.transaction.to, data: q.transaction.data, value: q.transaction.value, gas: q.transaction.gas },
+    amountIn: amountIn.toString(),
+    amountOut: amountOut.toString(),
+    minOut: minOut.toString(),
+    out: formatUnits(amountOut, buy ? info.coinDecimals : info.quoteDecimals),
+    outSymbol: buy ? null : info.quoteSymbol,
+    approve: allowance < amountIn ? { token: input, spender: ADDRESSES.swapRouter } : null,
+    tx: {
+      to: ADDRESSES.swapRouter,
+      data: encodeFunctionData({ abi: swapRouterAbi, functionName: "swap", args: [key, coin, buy, amountIn, minOut, room.host as Address, deadline] }),
+      value: native ? amountIn.toString() : "0",
+    },
     roomId: String(room.id),
   });
 });

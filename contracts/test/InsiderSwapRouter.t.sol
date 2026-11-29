@@ -127,6 +127,31 @@ contract InsiderSwapRouterTest is Test {
         _assertRouterEmpty();
     }
 
+    function test_buy_partialFill_feeOnlyOnWhatThePoolTook() public {
+        // A thin pool with liquidity only around the price: a big buy runs out of it and stops early.
+        (address a, address b) = address(coin) < address(stock) ? (address(coin), address(stock)) : (address(stock), address(coin));
+        PoolKey memory k = PoolKey({currency0: Currency.wrap(a), currency1: Currency.wrap(b), fee: 3000, tickSpacing: 60, hooks: IHooks(address(0))});
+        manager.initialize(k, SQRT_PRICE_1_1);
+        coin.mint(address(this), 1e24);
+        stock.mint(address(this), 1e24);
+        coin.approve(address(lp), type(uint256).max);
+        stock.approve(address(lp), type(uint256).max);
+        lp.modifyLiquidity(k, ModifyLiquidityParams({tickLower: -600, tickUpper: 600, liquidityDelta: 1e20, salt: 0}), "");
+
+        _fundUser(1000 ether, 0);
+        vm.prank(user);
+        uint256 out = router.swap(k, address(coin), true, 1000 ether, 0, host, block.timestamp);
+
+        uint256 left = stock.balanceOf(user);
+        uint256 fee = stock.balanceOf(splitter);
+        uint256 paid = 1000 ether - left - fee;
+        assertGt(left, 0, "unused input came back");
+        assertLt(paid, 990 ether, "the pool took less than offered");
+        assertEq(fee, (paid * 100) / 9900, "fee is 1% of what was actually spent, fee included");
+        assertGt(out, 0);
+        _assertRouterEmpty();
+    }
+
     function test_emitsRoomSwapWithExactAmounts() public {
         PoolKey memory k = _pool(address(stock), IHooks(address(0)));
         _fundUser(5 ether, 0);

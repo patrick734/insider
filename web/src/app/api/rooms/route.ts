@@ -3,8 +3,9 @@ import { erc20Abi, isAddress } from "viem";
 import { contractsDeployed, publicClient, sql } from "@insider/core";
 import { HttpError, requireMe } from "@/server/auth";
 import { body, handle } from "@/server/http";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
-/** Open a room. Hosts can open up to 3 a day (anti-farm), each optionally linked to a Base coin. */
+/** Open a room. Hosts can open up to 3 a day (anti-farm), each optionally linked to a coin on the network. */
 export const POST = handle(async (req: Request) => {
   const me = await requireMe();
   if (!me.handle) throw new HttpError(400, "Pick a handle in Settings first.");
@@ -32,7 +33,7 @@ export const POST = handle(async (req: Request) => {
         ]);
         await sql()`insert into coins (address, symbol, name, decimals) values (${coin}, ${symbol.slice(0, 16)}, ${name.slice(0, 40)}, ${decimals}) on conflict do nothing`;
       } catch {
-        throw new HttpError(400, contractsDeployed() ? "Couldn't read that coin on Base." : "Couldn't read that coin on this network.");
+        throw new HttpError(400, `Couldn't read that coin on ${NETWORK_NAME}.`);
       }
     }
   }

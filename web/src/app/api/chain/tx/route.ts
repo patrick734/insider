@@ -3,10 +3,11 @@ import { ACCESS_CHANNEL, applyContractLogs, publicClient, roomChannel, sql, type
 import { HttpError } from "@/server/auth";
 import { body, handle } from "@/server/http";
 import { publish, rateLimit } from "@/server/redis";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 /**
  * Record a transaction the moment it lands: the app sends the hash after any key trade, claim or room setting, and
- * the server reads that receipt from Base and applies its Insider contract events (the same code the indexer runs).
+ * the server reads that receipt from the chain and applies its Insider contract events (the same code the indexer runs).
  * Only events emitted by our contracts (and splitters our factory made) count, and every write is keyed by tx hash +
  * log index, so the indexer reaching the same block later changes nothing.
  */
@@ -23,7 +24,7 @@ export const POST = handle(async (req: Request) => {
     receipt = await client.getTransactionReceipt({ hash: txHash as `0x${string}` }).catch(() => null);
     if (!receipt) await new Promise((r) => setTimeout(r, 1000));
   }
-  if (!receipt) throw new HttpError(404, "That transaction isn't on Base yet. It'll show up shortly.");
+  if (!receipt) throw new HttpError(404, `That transaction isn't on ${NETWORK_NAME} yet. It'll show up shortly.`);
   if (receipt.status !== "success") return NextResponse.json({ ok: true, applied: 0 });
 
   const block = await client.getBlock({ blockNumber: receipt.blockNumber });

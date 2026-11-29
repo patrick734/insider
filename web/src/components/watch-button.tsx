@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/lib/session";
 import { Icon } from "./icons";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 /** Star a coin onto your watchlist (or take it off). */
 export function WatchButton({ coin, watching: initial }: { coin: string; watching: boolean }) {
@@ -24,7 +25,7 @@ export function WatchButton({ coin, watching: initial }: { coin: string; watchin
   );
 }
 
-/** Add any Base coin by address. */
+/** Add any coin on the network by address. */
 export function AddCoin() {
   const router = useRouter();
   const [coin, setCoin] = useState("");
@@ -39,7 +40,7 @@ export function AddCoin() {
   return (
     <div className="px-4 py-4 sm:px-5">
       <div className="flex gap-2">
-        <input value={coin} onChange={(e) => setCoin(e.target.value)} placeholder="Coin address on Base (0x…)" className="input mono min-w-0 flex-1 text-xs" />
+        <input value={coin} onChange={(e) => setCoin(e.target.value)} placeholder={`Coin address on ${NETWORK_NAME} (0x…)`} className="input mono min-w-0 flex-1 text-xs" />
         <button onClick={() => void add()} disabled={!/^0x[0-9a-fA-F]{40}$/.test(coin.trim())} className="btn btn-on h-10">
           ADD
         </button>

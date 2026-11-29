@@ -3,6 +3,7 @@ import { erc20Abi, isAddress } from "viem";
 import { publicClient, sql } from "@insider/core";
 import { HttpError, requireMe } from "@/server/auth";
 import { body, handle } from "@/server/http";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 async function myList(userId: string): Promise<string> {
   const [w] = await sql()`
@@ -11,7 +12,7 @@ async function myList(userId: string): Promise<string> {
   return String(w.id);
 }
 
-/** Add a coin to your watchlist (any ERC-20 on Base; new coins are read from the chain). */
+/** Add a coin to your watchlist (any ERC-20 on the network; new coins are read from the chain). */
 export const POST = handle(async (req: Request) => {
   const me = await requireMe();
   const { coin } = await body<{ coin: string }>(req);
@@ -28,7 +29,7 @@ export const POST = handle(async (req: Request) => {
       ]);
       await sql()`insert into coins (address, symbol, name, decimals) values (${addr}, ${symbol.slice(0, 16)}, ${name.slice(0, 40)}, ${decimals}) on conflict do nothing`;
     } catch {
-      throw new HttpError(400, "Couldn't read that coin on Base.");
+      throw new HttpError(400, `Couldn't read that coin on ${NETWORK_NAME}.`);
     }
   }
   const id = await myList(me.id);

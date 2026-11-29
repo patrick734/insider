@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { sql } from "@insider/core";
-import { BaseChip, Main, PageHeader } from "@/components/page";
+import { ChainChip, Main, PageHeader } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { WalletClient } from "@/components/wallet-client";
 import { getMe } from "@/server/auth";
@@ -37,13 +37,13 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
           + coalesce((select sum(creator_fee) from key_trades where subject = ${me.address} and block_time > now() - interval '7 days'), 0)
           + coalesce((select sum(host_amount) from fee_events where host = ${me.address} and kind = 'swap_split' and block_time > now() - interval '7 days'), 0) as week`,
     db`
-      (select 'key' as kind, kt.tx_hash, kt.is_buy, kt.amount::text as amount, kt.eth_wei::text as wei, kt.block_time as at, s.handle as other
+      (select 'key' as kind, kt.tx_hash, kt.is_buy, kt.amount::text as amount, kt.eth_wei::text as wei, kt.block_time as at, s.handle as other, null::numeric as usd
          from key_trades kt left join users s on s.address = kt.subject where kt.trader = ${me.address} order by kt.block_time desc limit 30)
       union all
-      (select 'swap', sw.tx_hash, sw.side = 'buy', sw.token_amount::text, sw.eth_wei::text, sw.created_at, c.symbol
-         from swaps sw left join coins c on c.address = sw.coin where sw.user_id = ${me.id} order by sw.created_at desc limit 30)
+      (select 'swap', sw.tx_hash, sw.side = 'buy', sw.token_amount::text, '0', sw.created_at, c.symbol, sw.usd
+         from swaps sw left join coins c on c.address = sw.coin where sw.user_id = ${me.id} and sw.status <> 'failed' order by sw.created_at desc limit 30)
       union all
-      (select 'tip', t.tx_hash, false, null, t.amount_wei::text, t.created_at, u.handle
+      (select 'tip', t.tx_hash, false, null, t.amount_wei::text, t.created_at, u.handle, null::numeric
          from tips t join users u on u.id = case when t.from_id = ${me.id} then t.to_id else t.from_id end
          where t.from_id = ${me.id} or t.to_id = ${me.id} order by t.created_at desc limit 30)
       order by at desc limit 50`,
@@ -51,7 +51,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <Main>
-        <PageHeader title="Wallet" right={<BaseChip />} />
+        <PageHeader title="Wallet" right={<ChainChip />} />
         <WalletClient
           tab={tab}
           tabs={TABS.map(([k, label]) => ({ label, href: `/wallet?tab=${k}`, selected: k === tab }))}
@@ -67,6 +67,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
             wei: (a.wei as string) ?? "0",
             at: (a.at as Date).toISOString(),
             other: (a.other as string) ?? null,
+            usd: a.usd == null ? null : Number(a.usd),
           }))}
         />
       </Main>

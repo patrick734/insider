@@ -6,6 +6,7 @@ import { useSession } from "@/lib/session";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { Corners } from "./page";
 import { CopyButton } from "./copy-button";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 type Me = {
   joined: boolean;
@@ -62,7 +63,7 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
     );
 
   const link = w?.code ? `${siteUrl}/s/${w.code}` : "";
-  const shareText = `I'm on the @${projectX} founder list. Rooms for coin holders on Base, with receipts on every call.`;
+  const shareText = `I'm on the @${projectX} founder list. Rooms for coin holders on ${NETWORK_NAME}, with receipts on every call.`;
   const step = (done: boolean, n: string, title: string, children: React.ReactNode) => (
     <div className={`panel p-4 ${done ? "" : "border-accent/50"}`}>
       <div className="flex items-center gap-3">

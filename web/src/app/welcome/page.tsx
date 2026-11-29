@@ -6,6 +6,7 @@ import { Main } from "@/components/page";
 import { WelcomeForm } from "@/components/welcome-form";
 import { getMe } from "@/server/auth";
 import { SITE } from "@/lib/config";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Welcome" };
@@ -40,7 +41,7 @@ export default async function Welcome() {
               <b className="text-text">{Number(rooms)}</b> ROOMS
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="dot !h-1.5 !w-1.5" /> BASE
+              <span className="dot !h-1.5 !w-1.5" /> {NETWORK_NAME.toUpperCase()}
             </span>
           </div>
         </div>

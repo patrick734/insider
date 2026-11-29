@@ -9,6 +9,7 @@ import { AddCoin, WatchButton } from "@/components/watch-button";
 import { getMe } from "@/server/auth";
 import { market } from "@/server/market";
 import { pct, usd } from "@/lib/format";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Watchlist" };
@@ -25,7 +26,7 @@ export default async function Watchlist() {
   return (
     <>
       <Main>
-        <PageHeader title="Watchlist" sub="PRICES FROM BASE, REFRESHED EVERY MINUTE" />
+        <PageHeader title="Watchlist" sub={`PRICES FROM ${NETWORK_NAME.toUpperCase()}, REFRESHED EVERY MINUTE`} />
         <AddCoin />
         {rows.length === 0 ? (
           <Empty title="// NOTHING ON YOUR WATCHLIST">Star coins in Explore → Tokens, or add one by address above.</Empty>

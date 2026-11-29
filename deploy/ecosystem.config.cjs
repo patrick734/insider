@@ -43,7 +43,7 @@ const apps = [
   },
 ];
 
-// The indexer reads the contracts and room coins on Base. It runs on the public endpoint too (polling more slowly);
+// The indexer reads the contracts, room coins and v4 pools on Elysium. It runs on the public endpoint too (polling more slowly);
 // a paid RPC in RPC_URLS is better at scale. INDEXER=1 in the env file runs it.
 if (env.INDEXER === "1") {
   apps.push({

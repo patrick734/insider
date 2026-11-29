@@ -6,7 +6,7 @@ export type UserLite = {
   avatarUrl: string | null;
   isOfficial: boolean;
   /** Verified 30-day PnL in wei, if the user shows it. */
-  pnlWei: string | null;
+  pnlUsd: number | null;
   /** Verified 30-day calling record, if the user shows it. */
   record?: { winRate: number; trades: number } | null;
 };
@@ -39,7 +39,7 @@ export type RoomLite = {
   heat: number;
   /** Messages in the last 10 minutes. */
   msgs10m: number;
-  /** Key price (ETH) after each of the last trades, oldest first. */
+  /** Key price (native coin, wei) after each of the last trades, oldest first. */
   keySpark: number[];
   /** Members of the room (people who joined). */
   members: number;

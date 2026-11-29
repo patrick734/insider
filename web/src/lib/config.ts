@@ -13,7 +13,7 @@ export const SITE = {
   mark: dot > 0 ? domain.slice(0, dot).toUpperCase() : name.toUpperCase(),
   tld: dot > 0 ? domain.slice(dot) : "",
   url: process.env.NEXT_PUBLIC_SITE_URL || `https://${domain}`,
-  tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE || "SocialFi for Base: rooms, receipts, keys.",
+  tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE || "SocialFi for Elysium: rooms, receipts, keys.",
   /** Who runs the site, how to reach them, and whose law governs the terms (shown on /terms and /privacy). */
   legal: {
     entity: process.env.NEXT_PUBLIC_LEGAL_ENTITY || "",
@@ -26,5 +26,4 @@ export const SITE = {
 export const REALTIME_URL = process.env.NEXT_PUBLIC_REALTIME_URL || "ws://localhost:4001";
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
 export const WALLETCONNECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
-export const BUILDER_CODE = process.env.NEXT_PUBLIC_BUILDER_CODE || "";
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "";

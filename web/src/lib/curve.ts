@@ -1,7 +1,11 @@
-/** The key curve, mirrored from RoomKeys.sol so prices show without a chain read. All values in wei. */
-const P0 = 2_000_000_000_000_000n; // 0.002 ETH
-const ALPHA = 150_000_000_000_000n; // 0.00015 ETH
-const BETA = 2_000_000_000_000n; // 0.000002 ETH
+/**
+ * The key curve, mirrored from RoomKeys.sol so prices show without a chain read. All values in wei of the native coin.
+ * The start price is set when RoomKeys is deployed (NEXT_PUBLIC_KEY_START_PRICE, in wei); the slopes follow from it
+ * exactly as in the contract.
+ */
+const P0 = BigInt(process.env.NEXT_PUBLIC_KEY_START_PRICE || "2000000000000000");
+const ALPHA = (P0 * 75n) / 1000n;
+const BETA = P0 / 1000n;
 const CAP = 40n;
 export const BASE_FEE_BPS = 800n;
 export const FLIP_FEE_BPS = 400n;

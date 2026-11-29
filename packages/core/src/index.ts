@@ -8,3 +8,4 @@ export * from "./access";
 export * from "./ticket";
 export * from "./chat";
 export * from "./apply-logs";
+export * from "./v4";

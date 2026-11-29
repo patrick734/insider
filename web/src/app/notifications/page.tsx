@@ -8,6 +8,7 @@ import { getMe } from "@/server/auth";
 import { notifications } from "@/server/queries";
 import { ago, eth, pct } from "@/lib/format";
 import type { Notification } from "@/lib/types";
+import { NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core/chain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Notifications" };
@@ -43,7 +44,7 @@ function render(n: Notification): { tag: string; hot: boolean; who: string; what
     case "follow":
       return { tag: "FOLLOW", hot: false, who, what: d.others ? `and ${d.others} others followed you` : "followed you", sub: "", href };
     case "call_up":
-      return { tag: "CALL", hot: false, who: `$${d.symbol}`, what: `is ${pct(Number(d.changePct))} since your call`, sub: "Checked on Base", href: "/" };
+      return { tag: "CALL", hot: false, who: `$${d.symbol}`, what: `is ${pct(Number(d.changePct))} since your call`, sub: `Checked on ${NETWORK_NAME}`, href: "/" };
     default:
       return { tag: "•", hot: false, who, what: n.kind, sub: "", href };
   }

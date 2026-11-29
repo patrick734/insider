@@ -4,18 +4,18 @@ import { Main, PageHeader } from "@/components/page";
 import { LegalDoc, type Clause } from "@/components/legal";
 import { Rail } from "@/components/rail";
 import { SITE } from "@/lib/config";
-import { ADDRESSES, CHAIN_ID } from "@insider/core";
+import { ADDRESSES, EXPLORER_URL, NATIVE_SYMBOL, NETWORK_NAME } from "@insider/core";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Terms" };
 
-const UPDATED = "22 November 2026";
-const SCAN = CHAIN_ID === 8453 ? "https://basescan.org" : "https://sepolia.basescan.org";
+const UPDATED = "29 November 2026";
 const CONTRACTS = (
   [
     ["RoomKeys", ADDRESSES.keys],
     ["RoomAccess", ADDRESSES.roomAccess],
     ["SplitterFactory", ADDRESSES.splitterFactory],
+    ["InsiderSwapRouter", ADDRESSES.swapRouter],
   ] as const
 ).filter(([, a]) => a);
 
@@ -29,7 +29,7 @@ function clauses(): Clause[] {
       id: "agreement",
       title: "These terms",
       body: [
-        `These terms are an agreement between you and ${we}. They cover ${SITE.domain}, its apps, its waitlist and the interface it gives you to the ${n} smart contracts on Base (together, the “Service”). By using the Service you accept them. If you don't, please don't use it.`,
+        `These terms are an agreement between you and ${we}. They cover ${SITE.domain}, its apps, its waitlist and the interface it gives you to the ${n} smart contracts on ${NETWORK_NAME} (together, the “Service”). By using the Service you accept them. If you don't, please don't use it.`,
         `How we handle your data is in the Privacy Policy, which is part of these terms.`,
       ],
     },
@@ -50,8 +50,8 @@ function clauses(): Clause[] {
       id: "what",
       title: "What the Service is",
       body: [
-        `${n} is software. It lets you sign in, chat in rooms for coins on Base, post calls, trade room keys and swap coins. The keys, fee-sharing and access rules run in public smart contracts on Base that anyone can read and use directly. The Service is one way to reach them.`,
-        `${n} is non-custodial. We never hold your coins, ETH or keys, and we never ask for your seed phrase or private key. Anyone who does is not us. Every transaction is signed by you in your own wallet and settles on Base. Once confirmed it can't be reversed by us or anyone else.`,
+        `${n} is software. It lets you sign in, chat in rooms for coins on ${NETWORK_NAME}, post calls, trade room keys and swap coins. The keys, fee-sharing and access rules run in public smart contracts on ${NETWORK_NAME} that anyone can read and use directly. The Service is one way to reach them.`,
+        `${n} is non-custodial. We never hold your coins, ${NATIVE_SYMBOL} or keys, and we never ask for your seed phrase or private key. Anyone who does is not us. Every transaction is signed by you in your own wallet and settles on ${NETWORK_NAME}. Once confirmed it can't be reversed by us or anyone else.`,
       ],
     },
     {
@@ -131,7 +131,7 @@ function clauses(): Clause[] {
       title: "Moderation and ending access",
       body: [
         "We may remove content, hide rooms or coins, and limit or end anyone's access to the Service, with or without notice, if we think these terms or the law require it, or to protect people using the Service.",
-        "We can't freeze or take your on-chain assets. Your keys and coins stay in your wallet, and the contracts remain usable directly on Base.",
+        `We can't freeze or take your on-chain assets. Your keys and coins stay in your wallet, and the contracts remain usable directly on ${NETWORK_NAME}.`,
         "You can stop using the Service at any time.",
       ],
     },
@@ -144,23 +144,23 @@ function clauses(): Clause[] {
     },
     {
       id: "onchain",
-      title: "Transactions on Base",
+      title: `Transactions on ${NETWORK_NAME}`,
       body: [
-        "Transactions on Base are final once confirmed. Prices of coins and keys are set by the market and the contracts, and they change over time. The Service runs on software, networks and other services that can sometimes be slow or unavailable. You are responsible for any tax on your activity.",
+        `Transactions on ${NETWORK_NAME} are final once confirmed. Prices of coins and keys are set by the market and the contracts, and they change over time. The Service runs on software, networks and other services that can sometimes be slow or unavailable. You are responsible for any tax on your activity.`,
       ],
     },
     {
       id: "third",
       title: "Other services",
       body: [
-        "The Service relies on others: Base, your wallet, Privy for sign-in, X for linking accounts, 0x for swaps, GeckoTerminal for prices, and RPC providers. Their own terms apply to them. We aren't responsible for them, and prices or balances they report may be late or wrong.",
+        `The Service relies on others: ${NETWORK_NAME}, your wallet, Privy for sign-in, X for linking accounts, Uniswap v4 pools for swaps and prices, Hyperliquid for the HYPE price, and RPC providers. Their own terms apply to them. We aren't responsible for them, and prices or balances they report may be late or wrong.`,
       ],
     },
     {
       id: "ip",
       title: "Our name and software",
       body: [
-        `The ${n} name, logo, design and site code belong to us. You may use them to talk about the Service, but not in a way that suggests we endorse you or that you are us. Contract code published on Base stays under its stated licence.`,
+        `The ${n} name, logo, design and site code belong to us. You may use them to talk about the Service, but not in a way that suggests we endorse you or that you are us. Contract code published on ${NETWORK_NAME} stays under its stated licence.`,
       ],
     },
     {
@@ -214,7 +214,7 @@ const CONTRACT_LINKS = CONTRACTS.length ? (
     {CONTRACTS.map(([label, addr]) => (
       <div key={addr} className="flex flex-wrap gap-x-2">
         <span>{label}</span>
-        <a href={`${SCAN}/address/${addr}#code`} target="_blank" rel="noreferrer" className="break-all text-accent-soft">
+        <a href={`${EXPLORER_URL}/address/${addr}`} target="_blank" rel="noreferrer" className="break-all text-accent-soft">
           {addr}
         </a>
       </div>
@@ -243,7 +243,7 @@ export default function Page() {
         <PageHeader title="Terms" sub={`LAST UPDATED ${UPDATED.toUpperCase()}`} />
         <LegalDoc
           summary={[
-            `${SITE.name} is software on Base. You keep your own wallet; we never ask for your seed phrase.`,
+            `${SITE.name} is software on ${NETWORK_NAME}. You keep your own wallet; we never ask for your seed phrase.`,
             "Keys give you room access and a share of that room’s fees.",
             "Calls are people’s own views, not advice.",
             "Founders get a badge and early access. No token, no points, no airdrop.",

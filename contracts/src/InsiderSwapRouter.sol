@@ -93,17 +93,10 @@ contract InsiderSwapRouter is IUnlockCallback, ReentrancyGuard {
         address input = buy ? quoteAsset : coin;
         if (input == address(0) ? msg.value != amountIn : msg.value != 0) revert WrongValue();
 
-        uint256 fee;
-        uint256 spend = amountIn;
-        if (buy) {
-            fee = (amountIn * FEE_BPS) / BPS;
-            spend = amountIn - fee;
-            if (fee != 0) {
-                if (quoteAsset == address(0)) _sendNative(splitter, fee);
-                else IERC20(quoteAsset).safeTransferFrom(msg.sender, splitter, fee);
-            }
-        }
-        if (input != address(0)) IERC20(input).safeTransferFrom(msg.sender, address(this), spend);
+        // Buys hold the fee back from the input until the pool has taken its part.
+        uint256 fee = buy ? (amountIn * FEE_BPS) / BPS : 0;
+        uint256 spend = amountIn - fee;
+        if (input != address(0)) IERC20(input).safeTransferFrom(msg.sender, address(this), amountIn);
 
         // Buying the coin means swapping toward it: zeroForOne when the coin is currency1.
         bool zeroForOne = buy ? !coinIs0 : coinIs0;
@@ -117,14 +110,18 @@ contract InsiderSwapRouter is IUnlockCallback, ReentrancyGuard {
             sell: !buy
         });
         (uint256 paid, uint256 out) = abi.decode(poolManager.unlock(abi.encode(job)), (uint256, uint256));
-        // An exact-input swap only stops early if the pool runs out of liquidity: return what wasn't used.
-        if (paid < spend) _pay(input, msg.sender, spend - paid);
 
         uint256 quoteAmount;
         if (buy) {
+            // An exact-input swap only stops early if the pool runs out of liquidity. Then the fee is charged on what
+            // the pool took, and the rest of the input goes back.
+            if (paid < spend) fee = (paid * FEE_BPS) / (BPS - FEE_BPS);
+            _pay(quoteAsset, splitter, fee);
+            _pay(input, msg.sender, amountIn - paid - fee);
             amountOut = out;
             quoteAmount = paid + fee;
         } else {
+            if (paid < spend) _pay(input, msg.sender, spend - paid);
             fee = (out * FEE_BPS) / BPS;
             amountOut = out - fee;
             if (fee != 0) _pay(quoteAsset, splitter, fee);
