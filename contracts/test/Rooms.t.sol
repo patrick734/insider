@@ -47,7 +47,7 @@ contract RoomsTest is Test {
 
     function setUp() public {
         vm.warp(1_800_000_000);
-        keys = new RoomKeys(owner, treasury);
+        keys = new RoomKeys(owner, treasury, 0.002 ether);
         access = new RoomAccess(keys);
         weth = new MockWETH();
         factory = new SplitterFactory(keys, address(weth), treasury, owner);

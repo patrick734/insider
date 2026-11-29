@@ -15,7 +15,7 @@ contract RoomKeysTest is Test {
 
     function setUp() public {
         vm.warp(1_800_000_000);
-        keys = new RoomKeys(owner, protocol);
+        keys = new RoomKeys(owner, protocol, 0.002 ether);
         vm.deal(host, 100 ether);
         vm.deal(alice, 100 ether);
         vm.deal(bob, 100 ether);
@@ -371,4 +371,23 @@ contract RoomKeysTest is Test {
     }
 
     receive() external payable {}
+
+    // ---------------------------------------------------------------- start price (set per chain at deploy)
+
+    function test_startPrice_scalesTheWholeCurve() public {
+        RoomKeys hype = new RoomKeys(owner, protocol, 0.1 ether); // 50x the 0.002 default
+        assertEq(hype.P0(), 0.1 ether);
+        assertEq(hype.ALPHA(), 0.0075 ether);
+        assertEq(hype.BETA(), 0.0001 ether);
+        // Same shape: every price is exactly 50x the default curve's.
+        for (uint256 s; s < 60; s += 7) assertEq(hype.priceAt(s), keys.priceAt(s) * 50);
+        assertEq(hype.curveCost(3, 5), keys.curveCost(3, 5) * 50);
+    }
+
+    function test_startPrice_bounds() public {
+        vm.expectRevert(RoomKeys.BadStartPrice.selector);
+        new RoomKeys(owner, protocol, 999);
+        vm.expectRevert(RoomKeys.BadStartPrice.selector);
+        new RoomKeys(owner, protocol, 1e24 + 1);
+    }
 }

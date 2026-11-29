@@ -23,9 +23,11 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 /// last buy. Keys cannot be transferred.
 contract RoomKeys is Ownable2Step, ReentrancyGuard {
     // ---------------------------------------------------------------- curve
-    uint256 public constant P0 = 0.002 ether;
-    uint256 public constant ALPHA = 0.00015 ether;
-    uint256 public constant BETA = 0.000002 ether;
+    /// @notice Price of the first key, in the chain's native coin. Set at deploy (it depends on that coin's value).
+    uint256 public immutable P0;
+    /// @notice Linear and quadratic steps, in fixed proportion to P0 (7.5% and 0.1%), so the curve keeps its shape.
+    uint256 public immutable ALPHA;
+    uint256 public immutable BETA;
     uint256 public constant CAP = 40;
 
     // ---------------------------------------------------------------- fees
@@ -131,21 +133,28 @@ contract RoomKeys is Ownable2Step, ReentrancyGuard {
     error ZeroAddress();
     error TransferFailed();
 
-    constructor(address owner_, address protocolRecipient_) Ownable(owner_) {
+    error BadStartPrice();
+
+    constructor(address owner_, address protocolRecipient_, uint256 startPrice_) Ownable(owner_) {
         if (protocolRecipient_ == address(0)) revert ZeroAddress();
+        // 1000 wei minimum keeps the derived steps non-zero; 1e24 is far beyond any sane key price.
+        if (startPrice_ < 1000 || startPrice_ > 1e24) revert BadStartPrice();
         protocolRecipient = protocolRecipient_;
+        P0 = startPrice_;
+        ALPHA = (startPrice_ * 75) / 1000;
+        BETA = startPrice_ / 1000;
     }
 
     // ================================================================ curve math
 
     /// @notice Price of the next key when `supply` keys exist.
-    function priceAt(uint256 supply) public pure returns (uint256) {
+    function priceAt(uint256 supply) public view returns (uint256) {
         uint256 q = supply < CAP ? supply : CAP;
         return P0 + ALPHA * supply + BETA * q * q;
     }
 
     /// @notice Sum of P(i) for i in [supply, supply + amount), in closed form.
-    function curveCost(uint256 supply, uint256 amount) public pure returns (uint256) {
+    function curveCost(uint256 supply, uint256 amount) public view returns (uint256) {
         if (amount == 0) return 0;
         uint256 end = supply + amount;
         uint256 linear = amount * supply + (amount * (amount - 1)) / 2;
