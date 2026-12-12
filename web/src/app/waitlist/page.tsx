@@ -69,7 +69,7 @@ export default async function Waitlist() {
             <div className="divide-line border-t border-line pb-6">
               {board.map((r) => (
                 <div key={r.id} className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${r.held ? "opacity-50" : ""}`}>
-                  <span className={`mono grid h-7 w-7 place-items-center text-[11px] font-bold ${r.rank === 1 ? "bg-[#FFD36E] text-black" : r.rank === 2 ? "bg-[#C9D6E3] text-black" : r.rank === 3 ? "bg-[#E7A06A] text-black" : "text-dim"}`}>{r.rank}</span>
+                  <span className={`mono grid h-7 w-7 place-items-center text-[11px] font-bold ${r.rank === 1 ? "bg-[#FFFFFF] text-black" : r.rank === 2 ? "bg-[#D4D4D4] text-black" : r.rank === 3 ? "bg-[#8F8F8F] text-black" : "text-dim"}`}>{r.rank}</span>
                   <Avatar user={r} size={34} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <b className="truncate">{displayName(r)}</b>

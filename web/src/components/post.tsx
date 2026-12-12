@@ -76,7 +76,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
           <Link href={profileHref(u)} className="text-[15px] font-semibold text-text hover:text-text">
             {displayName(u)}
           </Link>
-          {u.isOfficial && <span className="rounded-full bg-parchment px-2 text-[11px] font-semibold text-[#17130b]">Official</span>}
+          {u.isOfficial && <span className="rounded-full bg-parchment px-2 text-[11px] font-semibold text-[#000000]">Official</span>}
           <span className="mono text-xs text-muted">
             {u.handle ? `@${u.handle}` : ""} · {ago(post.createdAt)}
           </span>
@@ -106,7 +106,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         {post.trade && (
           <div className={`panel mt-3 px-3.5 py-3 ${trusted ? "trusted" : ""}`}>
             <div className="flex items-center gap-3 sm:gap-3.5">
-              <span className={`mono flex-none px-2 py-1 text-[10.5px] font-bold ${post.trade.side === "sell" ? "bg-pink text-[#22000f]" : "bg-accent text-on-accent"}`}>
+              <span className={`flex-none rounded px-2 py-0.5 text-[11.5px] font-semibold ${post.trade.side === "sell" ? "border border-white/40 text-text" : "bg-white text-black"}`}>
                 {post.trade.side === "sell" ? "Sold" : "Bought"}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -119,7 +119,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
               </div>
               {post.trade.changePct !== null && (
                 <div className="mono flex flex-col items-end gap-0.5">
-                  <b className={`text-[16px] ${post.trade.changePct >= 0 ? "text-accent" : "text-[#ff6fb4]"}`}>{pct(post.trade.changePct)}</b>
+                  <b className={`text-[16px] ${post.trade.changePct >= 0 ? "text-accent" : "text-[#8F8F8F]"}`}>{pct(post.trade.changePct)}</b>
                   <span className="inline-flex items-center gap-1 text-[10px] text-dim">
                     {post.trade.nowMcUsd && <span className="dot !h-1.5 !w-1.5" />}
                     {post.trade.nowMcUsd ? "Live since call" : "Since call"}

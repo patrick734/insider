@@ -26,7 +26,7 @@ type Market = { priceUsd: number | null; mcUsd: number | null; change24h: number
 type Stats = { vol24hWei: string; toHolders24hWei: string; holders: number; keySupply: number };
 
 const TAG_STYLE: Record<string, string> = {
-  HOST: "rounded-sm bg-parchment text-[#17130b] font-semibold",
+  HOST: "rounded-sm bg-parchment text-[#000000] font-semibold",
   MOD: "rounded-sm bg-white/10 text-soft",
   HOLDER: "rounded-sm bg-white/[0.06] text-muted",
 };
@@ -291,7 +291,7 @@ export function RoomClient(props: {
       {sheet && (
         <div className="fixed inset-0 z-50 xl:hidden">
           <button aria-label="Close" onClick={() => setSheet(null)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <section role="dialog" className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0e0d0b] px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_40px_rgba(99,135,171,0.22)]">
+          <section role="dialog" className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0a0a0a] px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_40px_rgba(255,255,255,0.22)]">
             <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35" />
             {sheet === "keys" && <KeysPanel room={room} me={me} supplyHint={stats.keySupply} heldHint={access.keys} onDone={() => (setSheet(null), router.refresh())} />}
             {sheet === "trade" && <TradePanel room={room} me={me} onDone={() => (setSheet(null), router.refresh())} />}
@@ -304,7 +304,7 @@ export function RoomClient(props: {
         </div>
       )}
 
-      {notice && <div className="mono fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-md border border-white/15 bg-[#0e0d0b] px-4 py-2.5 text-xs text-text lg:bottom-6">{notice}</div>}
+      {notice && <div className="mono fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-md border border-white/15 bg-[#0a0a0a] px-4 py-2.5 text-xs text-text lg:bottom-6">{notice}</div>}
     </main>
   );
 }
@@ -321,12 +321,12 @@ function Spark({ values }: { values: number[] }) {
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-[92px] w-full" role="img" aria-label="Price over the last 24 hours">
       <defs>
         <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6387AB" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#6387AB" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
       </defs>
       <polygon points={`0,${h} ${pts} ${w},${h}`} fill="url(#spark)" />
-      <polyline points={pts} fill="none" stroke="#A9C0D9" strokeWidth="1.6" />
+      <polyline points={pts} fill="none" stroke="#D4D4D4" strokeWidth="1.6" />
     </svg>
   );
 }

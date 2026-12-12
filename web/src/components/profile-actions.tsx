@@ -39,7 +39,7 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
   const sheetEl = sheet ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <button aria-label="Close" onClick={() => setSheet(false)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <section role="dialog" aria-label={`Buy ${displayName(p)}'s keys`} className="relative w-full max-w-md rounded-t-xl border-t border-white/12 bg-[#0e0d0b] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(99,135,171,0.22)] sm:border">
+          <section role="dialog" aria-label={`Buy ${displayName(p)}'s keys`} className="relative w-full max-w-md rounded-t-xl border-t border-white/12 bg-[#0a0a0a] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(255,255,255,0.22)] sm:border">
             <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35 sm:hidden" />
             <KeysPanel room={room} me={me} supplyHint={p.keySupply} onDone={() => (setSheet(false), router.refresh())} />
             <div className="label mt-4 text-[10px]">What keys get you</div>

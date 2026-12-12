@@ -105,7 +105,7 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
           <label className="mt-5 block">
             <span className="mono mb-1.5 flex justify-between text-[10px] text-muted">
               Handle
-              <span className={check === "free" ? "text-accent" : check === "taken" ? "text-[#FF6B8B]" : "text-dim"}>
+              <span className={check === "free" ? "text-accent" : check === "taken" ? "text-[#8F8F8F]" : "text-dim"}>
                 {check === "checking" ? "Checking…" : check === "free" ? "✓ Available" : check === "taken" ? "Taken" : ""}
               </span>
             </span>

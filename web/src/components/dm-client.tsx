@@ -59,7 +59,7 @@ export function DmClient({ other, initial }: { other: UserLite; initial: Msg[] }
         {messages.length === 0 && <p className="py-10 text-center text-sm text-muted">Say hello to {displayName(other)}.</p>}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? "justify-end" : ""}`}>
-            <div className={`max-w-[78%] px-3 py-2.5 text-[14.5px] leading-snug ${m.mine ? "bg-accent text-on-accent" : "border border-white/15 bg-[#030A12] text-text"}`}>{m.body}</div>
+            <div className={`max-w-[78%] px-3 py-2.5 text-[14.5px] leading-snug ${m.mine ? "bg-accent text-on-accent" : "border border-white/15 bg-[#000000] text-text"}`}>{m.body}</div>
           </div>
         ))}
         <div ref={bottom} />

@@ -22,7 +22,7 @@ export default async function Announcements() {
           <section className="panel mx-4 my-4 flex items-center gap-3.5 p-4 sm:mx-5">
             <Corners />
             <span className="grid h-[52px] w-[52px] flex-none place-items-center rounded-full bg-parchment">
-              <LogoMark size={26} color="#17130b" />
+              <LogoMark size={26} color="#000000" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-center gap-2">

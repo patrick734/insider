@@ -23,7 +23,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
   const [{ n }] = await sql()`select count(*)::int as n from users where founder_no is not null`;
   const left = Math.max(0, FOUNDER_SPOTS - Number(n));
 
-  const blue = "#6387AB";
+  const blue = "#FFFFFF";
   return new ImageResponse(
     (
       <div
@@ -35,9 +35,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
           justifyContent: "space-between",
           padding: 64,
           background: "#000",
-          backgroundImage: "linear-gradient(rgba(99,135,171,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(99,135,171,0.10) 1px, transparent 1px)",
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.10) 1px, transparent 1px)",
           backgroundSize: "40px 40px",
-          color: "#E8F1FA",
+          color: "#F5F5F5",
           fontFamily: "monospace",
         }}
       >
@@ -51,12 +51,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
             {SITE.mark}
             <span style={{ color: blue, letterSpacing: 1 }}>{SITE.tld}</span>
           </div>
-          <div style={{ marginLeft: "auto", display: "flex", fontSize: 22, color: "#D2BE9B", letterSpacing: 4 }}>Founder waitlist</div>
+          <div style={{ marginLeft: "auto", display: "flex", fontSize: 22, color: "#D4D4D4", letterSpacing: 4 }}>Founder waitlist</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 70, fontWeight: 700, lineHeight: 1.05, maxWidth: 980, fontFamily: "sans-serif" }}>{SITE.tagline}</div>
-          <div style={{ fontSize: 30, color: "#CBC2B0", fontFamily: "sans-serif" }}>
+          <div style={{ fontSize: 30, color: "#C4C4C4", fontFamily: "sans-serif" }}>
             {u?.who ? `@${u.who} saved you a spot.` : "Rooms for holders. Calls with receipts. Keys that share the fees."}
           </div>
         </div>
@@ -64,22 +64,22 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
         <div style={{ display: "flex", alignItems: "flex-end", gap: 24 }}>
           {u?.founder_no ? (
             <div style={{ display: "flex", flexDirection: "column", border: `2px solid ${blue}`, padding: "14px 22px" }}>
-              <span style={{ fontSize: 18, color: "#7E93A8", letterSpacing: 3 }}>FOUNDER</span>
+              <span style={{ fontSize: 18, color: "#8F8F8F", letterSpacing: 3 }}>FOUNDER</span>
               <span style={{ fontSize: 44, fontWeight: 700, color: blue }}>#{u.founder_no}</span>
             </div>
           ) : null}
           {rank ? (
-            <div style={{ display: "flex", flexDirection: "column", border: "2px solid rgba(99,135,171,0.4)", padding: "14px 22px" }}>
-              <span style={{ fontSize: 18, color: "#7E93A8", letterSpacing: 3 }}>RANK</span>
+            <div style={{ display: "flex", flexDirection: "column", border: "2px solid rgba(255,255,255,0.4)", padding: "14px 22px" }}>
+              <span style={{ fontSize: 18, color: "#8F8F8F", letterSpacing: 3 }}>RANK</span>
               <span style={{ fontSize: 44, fontWeight: 700 }}>#{rank}</span>
             </div>
           ) : null}
-          <div style={{ display: "flex", flexDirection: "column", border: "2px solid rgba(99,135,171,0.4)", padding: "14px 22px" }}>
-            <span style={{ fontSize: 18, color: "#7E93A8", letterSpacing: 3 }}>FOUNDER SPOTS LEFT</span>
+          <div style={{ display: "flex", flexDirection: "column", border: "2px solid rgba(255,255,255,0.4)", padding: "14px 22px" }}>
+            <span style={{ fontSize: 18, color: "#8F8F8F", letterSpacing: 3 }}>FOUNDER SPOTS LEFT</span>
             <span style={{ fontSize: 44, fontWeight: 700 }}>{left}</span>
           </div>
           <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-            <span style={{ fontSize: 18, color: "#7E93A8", letterSpacing: 3 }}>INVITE CODE</span>
+            <span style={{ fontSize: 18, color: "#8F8F8F", letterSpacing: 3 }}>INVITE CODE</span>
             <span style={{ fontSize: 52, fontWeight: 700, color: "#000", background: blue, padding: "4px 18px", letterSpacing: 6 }}>{valid ? code.toUpperCase() : "—"}</span>
           </div>
         </div>

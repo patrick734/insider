@@ -42,7 +42,7 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.6 }: { name: 
   );
 }
 
-export function LogoMark({ size = 30, color = "#EADAB1" }: { size?: number; color?: string }) {
+export function LogoMark({ size = 30, color = "#FFFFFF" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path d="M6 18V6h12M46 6h12v12M58 46v12H46M18 58H6V46" stroke={color} strokeWidth={4} strokeLinecap="square" />

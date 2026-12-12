@@ -23,7 +23,7 @@ export default async function Welcome() {
   return (
     <Main>
       <div className="relative overflow-hidden border-b border-white/10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,135,171,0.22),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.22),transparent_65%)]" />
         <div className="relative mx-auto max-w-xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
           <LogoMark size={52} />
           <span className="label mt-6 block">Welcome in</span>

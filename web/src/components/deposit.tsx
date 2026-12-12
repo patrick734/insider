@@ -36,7 +36,7 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-      <section role="dialog" aria-label="Deposit" className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0e0d0b] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(99,135,171,0.22)] sm:border sm:p-5">
+      <section role="dialog" aria-label="Deposit" className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0a0a0a] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(255,255,255,0.22)] sm:border sm:p-5">
         <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35 sm:hidden" />
         <div className="flex items-center justify-between">
           <span className="label">Deposit</span>

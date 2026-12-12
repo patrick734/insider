@@ -75,7 +75,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
                 const r = render(n);
                 return (
                   <Link key={n.id} href={r.href} className={`flex items-start gap-3.5 border-b border-line px-4 py-3.5 text-text hover:text-text sm:px-5 ${n.read ? "" : "bg-accent/5"}`}>
-                    <span className={`grid h-[26px] w-[56px] flex-none place-items-center rounded-full text-[11.5px] font-medium ${r.hot ? "bg-parchment text-[#17130b]" : "border border-white/15 text-soft"}`}>
+                    <span className={`grid h-[26px] w-[56px] flex-none place-items-center rounded-full text-[11.5px] font-medium ${r.hot ? "bg-parchment text-[#000000]" : "border border-white/15 text-soft"}`}>
                       {r.tag}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">

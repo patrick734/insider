@@ -88,7 +88,7 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
         More
       </button>
       {more && (
-        <div role="menu" className="mb-1.5 mt-1 border border-white/15 bg-[#0e0d0b]">
+        <div role="menu" className="mb-1.5 mt-1 border border-white/15 bg-[#0a0a0a]">
           {MORE.map((m) => (
             <Link key={m.href} href={m.href} role="menuitem" className="flex justify-between border-t border-white/10 px-3.5 py-2.5 text-sm text-soft first:border-t-0 hover:text-text">
               {m.label}
@@ -191,7 +191,7 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <aside aria-label="Menu" className="absolute inset-y-0 left-0 flex w-[304px] flex-col border-r border-white/15 bg-[#0e0d0b]">
+          <aside aria-label="Menu" className="absolute inset-y-0 left-0 flex w-[304px] flex-col border-r border-white/15 bg-[#0a0a0a]">
             <div className="border-b border-white/10 px-[18px] pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
               {me ? (
                 <>

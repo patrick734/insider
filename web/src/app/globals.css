@@ -2,17 +2,17 @@
 
 @theme {
   --color-ink: #000000;
-  --color-accent: #6387ab;
-  --color-accent-soft: #a9c0d9;
-  --color-text: #ede7da;
-  --color-body: #e0d9ca;
-  --color-soft: #cbc2b0;
-  --color-muted: #9b9175;
-  --color-dim: #6f6444;
-  --color-on-accent: #0b1622;
-  --color-pink: #d08a5c;
-  --color-parchment: #eadab1;
-  --color-sand: #d2be9b;
+  --color-accent: #ffffff;
+  --color-accent-soft: #d4d4d4;
+  --color-text: #f5f5f5;
+  --color-body: #e5e5e5;
+  --color-soft: #c4c4c4;
+  --color-muted: #8f8f8f;
+  --color-dim: #5f5f5f;
+  --color-on-accent: #000000;
+  --color-pink: #8f8f8f;
+  --color-parchment: #ffffff;
+  --color-sand: #d4d4d4;
   --color-panel: rgba(14, 14, 15, 0.82);
   --color-line: rgba(255, 255, 255, 0.08);
   --color-edge: rgba(255, 255, 255, 0.12);
@@ -51,7 +51,7 @@ body {
     opacity: 0.8;
   }
   ::selection {
-    background: rgba(99, 135, 171, 0.45);
+    background: rgba(255, 255, 255, 0.25);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -126,11 +126,11 @@ body {
   }
   .btn-on {
     background: var(--color-parchment);
-    color: #17130b;
+    color: #000000;
   }
   .btn-on:hover:not(:disabled) {
-    color: #17130b;
-    background: #f3e7c6;
+    color: #000000;
+    background: #e5e5e5;
   }
   .btn-off {
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -160,7 +160,7 @@ body {
   }
   .chip-on {
     background: var(--color-parchment);
-    color: #17130b;
+    color: #000000;
     border-color: var(--color-parchment);
     font-weight: 700;
   }
@@ -174,12 +174,12 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     color: var(--color-sand);
-    background: rgba(210, 190, 155, 0.08);
+    background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
   }
   .tile-on {
     background: var(--color-sand);
-    color: #17130b;
+    color: #000000;
     border-color: var(--color-sand);
   }
   .tab {
@@ -216,7 +216,7 @@ body {
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: #7fae8a;
+    background: #ffffff;
   }
   .glow {
   }
@@ -232,7 +232,7 @@ body {
   /* Covers and hero panels: a crop of Gifford's "Mist Rising at Sunset in the
      Catskills" (c. 1861, public domain). --x/--y pick the crop, so each cover differs. */
   .art {
-    background-color: #0e0d0b;
+    background-color: #0a0a0a;
     background-image:
       linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.25)),
       url("/art/dusk-gifford-catskills.webp");
@@ -241,11 +241,11 @@ body {
   }
   /* Room heat: a busier room gets a slightly brighter edge. No glow. */
   .heat {
-    border-color: rgba(234, 218, 177, calc(0.1 + var(--heat, 0) * 0.35)) !important;
+    border-color: rgba(255, 255, 255, calc(0.1 + var(--heat, 0) * 0.35)) !important;
   }
   /* Callers with a strong verified record. */
   .trusted {
-    border-color: rgba(210, 190, 155, 0.55) !important;
+    border-color: rgba(255, 255, 255, 0.55) !important;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

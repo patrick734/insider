@@ -8,7 +8,7 @@ export function Sparkline({ values, width = 72, height = 22, className = "" }: {
   const up = values[values.length - 1] >= values[0];
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden="true">
-      <polyline points={pts} fill="none" stroke={up ? "#A9C0D9" : "#D08A5C"} strokeWidth={1.8} strokeLinejoin="round" />
+      <polyline points={pts} fill="none" stroke={up ? "#D4D4D4" : "#8F8F8F"} strokeWidth={1.8} strokeLinejoin="round" />
     </svg>
   );
 }
@@ -20,5 +20,5 @@ export function heatProps(heat: number) {
 
 export function HotChip({ heat }: { heat: number }) {
   if (heat < 0.6) return null;
-  return <span className="mono rounded-sm bg-pink/15 px-1.5 text-[9.5px] font-bold text-[#ff8cc3]">Hot</span>;
+  return <span className="rounded-full border border-white/30 px-2 text-[11px] font-medium text-text">Hot</span>;
 }

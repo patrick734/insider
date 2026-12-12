@@ -131,7 +131,7 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
           <b className="block text-sm">Show my verified PnL</b>
           <span className="text-xs text-muted">Profit on trades made through {SITE.name}, checked on-chain. Hide it any time.</span>
         </span>
-        <input type="checkbox" checked={f.pnlVisible} onChange={(e) => setF({ ...f, pnlVisible: e.target.checked })} className="h-5 w-5 accent-[#6387AB]" />
+        <input type="checkbox" checked={f.pnlVisible} onChange={(e) => setF({ ...f, pnlVisible: e.target.checked })} className="h-5 w-5 accent-[#FFFFFF]" />
       </label>
       <button onClick={() => void save()} className="btn btn-on h-11 w-full">
         Save

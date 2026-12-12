@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <TopScene />
         <Providers me={me}>
           {demoLoginEnabled() && (
-            <div className="bg-parchment px-4 py-1 text-center text-[12px] font-medium text-[#17130b]">Demo · sample data<span className="hidden sm:inline"> · sign in as any sample account</span></div>
+            <div className="bg-parchment px-4 py-1 text-center text-[12px] font-medium text-[#000000]">Demo · sample data<span className="hidden sm:inline"> · sign in as any sample account</span></div>
           )}
           <RefCapture />
           {appOpen ? (

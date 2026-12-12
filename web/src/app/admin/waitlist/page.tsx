@@ -76,9 +76,9 @@ export default async function AdminWaitlist() {
                   <td className="px-2 py-2.5">{u.x_followers ?? "—"}</td>
                   <td className="px-2 py-2.5">{u.x_created_at ? ago(u.x_created_at as Date) : "—"}</td>
                   <td className="px-2 py-2.5 text-accent">{u.points as number}</td>
-                  <td className={`px-2 py-2.5 ${Number(u.rejected) > 0 ? "text-[#ff8cc3]" : ""}`}>{u.rejected as number}</td>
-                  <td className={`px-2 py-2.5 ${Number(u.same_network) >= 2 ? "text-[#ff8cc3]" : ""}`}>{u.same_network as number}</td>
-                  <td className="px-2 py-2.5">{u.held ? <span className="text-[#ff8cc3]">HELD</span> : u.app_access ? <span className="text-accent">ACCESS</span> : "—"}</td>
+                  <td className={`px-2 py-2.5 ${Number(u.rejected) > 0 ? "text-[#8F8F8F]" : ""}`}>{u.rejected as number}</td>
+                  <td className={`px-2 py-2.5 ${Number(u.same_network) >= 2 ? "text-[#8F8F8F]" : ""}`}>{u.same_network as number}</td>
+                  <td className="px-2 py-2.5">{u.held ? <span className="text-[#8F8F8F]">HELD</span> : u.app_access ? <span className="text-accent">ACCESS</span> : "—"}</td>
                   <td className="px-2 py-2.5">
                     <AdminActions userId={String(u.id)} held={Boolean(u.held)} access={Boolean(u.app_access)} />
                   </td>
@@ -95,7 +95,7 @@ export default async function AdminWaitlist() {
           {clusters.length === 0 && <p className="text-sm text-muted">None.</p>}
           {clusters.map((c) => (
             <div key={c.signup_ip_hash as string} className="panel mono flex flex-wrap gap-x-3 gap-y-1 p-3 text-[12px]">
-              <b className="text-[#ff8cc3]">{c.n as number} SIGN-UPS</b>
+              <b className="text-[#8F8F8F]">{c.n as number} SIGN-UPS</b>
               <span className="text-soft">{(c.who as string[]).map((w) => `@${w}`).join(" · ")}</span>
             </div>
           ))}

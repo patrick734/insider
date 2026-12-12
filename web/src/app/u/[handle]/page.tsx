@@ -54,7 +54,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <b className="text-[22px] font-bold">{displayName(p)}</b>
-            {p.isOfficial && <span className="rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-[#17130b]">Official</span>}
+            {p.isOfficial && <span className="rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-[#000000]">Official</span>}
             {p.pnl && <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11.5px] text-accent-soft">PnL verified ✓</span>}
           </div>
           <span className="mono text-xs text-muted">
@@ -183,11 +183,11 @@ function Receipts({ posts }: { posts: Post[] }) {
               return (
                 <tr key={c.id} className="border-t border-white/10">
                   <td className="px-3 py-2.5">
-                    <span className={t.side === "sell" ? "text-[#ff8cc3]" : "text-accent"}>{t.side === "sell" ? "Sold" : "Bought"}</span> <b className="text-text">${t.symbol}</b>
+                    <span className={t.side === "sell" ? "text-[#8F8F8F]" : "text-accent"}>{t.side === "sell" ? "Sold" : "Bought"}</span> <b className="text-text">${t.symbol}</b>
                   </td>
                   <td className="px-3 py-2.5 text-soft">{usd(t.mcUsd)}</td>
                   <td className="px-3 py-2.5 text-soft">{t.nowMcUsd ? usd(t.nowMcUsd) : "—"}</td>
-                  <td className={`px-3 py-2.5 text-right font-bold ${t.changePct !== null && t.changePct < 0 ? "text-[#ff6fb4]" : "text-accent"}`}>{pct(t.changePct)}</td>
+                  <td className={`px-3 py-2.5 text-right font-bold ${t.changePct !== null && t.changePct < 0 ? "text-[#8F8F8F]" : "text-accent"}`}>{pct(t.changePct)}</td>
                   <td className="px-3 py-2.5 text-right text-dim">{ago(c.createdAt)}</td>
                 </tr>
               );
