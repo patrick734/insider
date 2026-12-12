@@ -42,23 +42,33 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.6 }: { name: 
   );
 }
 
+/**
+ * The "if" monogram: the i and f of insider.family joined as one italic ligature, the f's tail tucked under the i.
+ * Outlined from Newsreader Italic (SIL Open Font Licence) at display size, so it renders the same everywhere.
+ */
+export const MONOGRAM = { box: 101.5, d: "M13.9 70.6 29.2 29.5 30.6 31.7Q28.8 31.4 26.6 32Q24.4 32.7 21.4 35Q18.4 37.3 14 41.8L13.5 41.5Q17.8 35.3 21.6 31.4Q25.3 27.6 28.7 25.9Q32 24.1 35 24.1Q38.6 24.1 39.5 25.7Q40.3 27.4 39.1 30.6L23.8 71.9L21.5 69.8Q22.9 70.4 25 69.9Q27.2 69.4 30.5 67Q33.9 64.7 38.9 59.6L39.3 59.9Q35.1 66.1 31.3 70Q27.5 73.8 24.1 75.6Q20.8 77.4 18 77.4Q14.5 77.4 13.5 75.8Q12.6 74.3 13.9 70.6ZM33.3 9.8Q33.3 7.9 34.2 6.4Q35.1 4.8 36.7 3.9Q38.4 3 40.6 3Q43.7 3 45.4 4.9Q47.2 6.8 47.2 9.4Q47.2 11.3 46.3 12.9Q45.5 14.5 43.9 15.5Q42.3 16.6 40.1 16.6Q37 16.6 35.2 14.5Q33.3 12.4 33.3 9.8ZM40.5 28 41 25.1H73.4L72.8 28ZM52 63.6Q49.5 73.4 46.4 80.2Q43.2 87.1 39.7 91.4Q36.2 95.6 32.4 97.6Q28.6 99.5 24.9 99.5Q20.8 99.5 18.6 97.6Q16.4 95.6 16.4 92.5Q16.4 90.1 17.8 88.3Q19.3 86.5 22 86.5Q24.3 86.5 25.1 87.8Q25.8 89 25.1 92.1Q24.4 95.1 24.8 96Q25.2 97 26.6 97Q28.4 97 30.1 95.9Q31.8 94.8 33.5 92.2Q35.2 89.6 36.8 85.2Q38.5 80.7 40 74.1L50.3 27.9Q52.2 19.6 56.5 13.8Q60.8 8 66.7 5Q72.6 2 79 2Q82.3 2 84.4 2.8Q86.4 3.6 87.4 5Q88.3 6.4 88.3 8.2Q88.3 11.5 86.2 13.5Q84.1 15.4 81 15.4Q78.9 15.4 78.2 13.9Q77.6 12.5 78.2 9.5Q78.8 6.5 78.2 5.3Q77.7 4.1 76 4.1Q73.5 4.1 70.9 6Q68.4 7.8 66.2 11.9Q64 16 62.3 22.7Z" };
+
 export function LogoMark({ size = 30, color = "#FFFFFF" }: { size?: number; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M6 18V6h12M46 6h12v12M58 46v12H46M18 58H6V46" stroke={color} strokeWidth={4} strokeLinecap="square" />
-      <circle cx="32" cy="26" r="8" fill={color} />
-      <path d="M27.5 30h9l3 16h-15z" fill={color} />
+    <svg width={size} height={size} viewBox={`0 0 ${MONOGRAM.box} ${MONOGRAM.box}`} fill="none" aria-hidden="true">
+      <path d={MONOGRAM.d} fill={color} />
     </svg>
   );
 }
 
 export function Wordmark({ size = 14 }: { size?: number }) {
+  // "insider." upright, the TLD in italic and softer: the same lockup as the logo artwork.
   const dot = SITE.domain.indexOf(".");
   const name = dot > 0 ? SITE.domain.slice(0, dot) : SITE.name.toLowerCase();
+  const tld = (SITE.tld ?? "").replace(/^\./, "");
   return (
-    <span className="serif leading-none text-text" style={{ fontSize: Math.round(size * 1.6) }}>
+    <span className="serif font-medium leading-none tracking-[-0.012em] text-text" style={{ fontSize: Math.round(size * 1.6) }}>
       {name}
-      <span className="text-sand/70">{SITE.tld}</span>
+      {tld && (
+        <>
+          .<span className="italic font-normal text-white/55">{tld}</span>
+        </>
+      )}
     </span>
   );
 }
