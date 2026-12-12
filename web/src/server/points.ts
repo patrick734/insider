@@ -14,6 +14,12 @@ export const PROJECT_X_HANDLE = process.env.NEXT_PUBLIC_PROJECT_X_HANDLE || "ind
 export const MIN_X_ACCOUNT_DAYS = 90;
 export const MIN_X_FOLLOWERS = 30;
 
+/**
+ * Without the X API, follow, like and repost can't be checked, so they count once the person has tapped the button
+ * and this long has passed (they're taken on trust). Reply and quote are always checked: the person pastes the link.
+ */
+export const TRUST_DELAY_MS = 15_000;
+
 /** An invite pays once the friend has linked X and finished this many one-time tasks. */
 export const INVITE_POINTS = 100;
 export const INVITE_AFTER_TASKS = 3;
@@ -32,9 +38,9 @@ export const TASKS = [
   { id: "link_x", group: "x", title: "Link your X account", detail: "One insider account per X profile.", points: 50, action: "link-x" },
   { id: "follow_x", group: "x", title: `Follow @${PROJECT_X_HANDLE}`, detail: "Follow us on X.", points: 50, action: "follow-x" },
   { id: "like_post", group: "post", title: "Like the pinned post", detail: "Tap the heart.", points: 20, action: "like" },
-  { id: "reply_post", group: "post", title: "Reply to the pinned post", detail: "Say something real.", points: 30, action: "reply" },
+  { id: "reply_post", group: "post", title: "Reply to the pinned post", detail: "Reply, then paste the link to your reply.", points: 30, action: "reply" },
   { id: "repost_post", group: "post", title: "Repost the pinned post", detail: "Share it with your followers.", points: 30, action: "repost" },
-  { id: "quote_post", group: "post", title: "Quote the pinned post", detail: "Repost it with your own words.", points: 50, action: "quote" },
+  { id: "quote_post", group: "post", title: "Quote the pinned post", detail: "Quote it, then paste the link to your post.", points: 50, action: "quote" },
   { id: "profile", group: "app", title: "Finish your profile", detail: "", points: 30 },
   { id: "first_post", group: "app", title: "Write your first post", detail: "", points: 30 },
   { id: "follow_5", group: "app", title: "Follow 5 people", detail: "", points: 30 },
@@ -84,11 +90,14 @@ export async function recordInvite(userId: string, refCode: string | null, ip: s
 /** Which tasks this person has done, checked against the database (for daily tasks: done today, UTC). */
 async function taskState(userId: string, postId: string | null): Promise<Record<TaskId, boolean>> {
   const now = new Date();
+  // Tapped (not checkable without the X API) at least TRUST_DELAY_MS ago.
+  const tappedBy = now.getTime() - TRUST_DELAY_MS;
+  const pid = postId ?? "";
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const [r] = await db()`
     select
       (u.x_user_id is not null) as link_x,
-      (u.follow_state = 'verified') as follow_x,
+      (u.follow_state = 'verified' or coalesce((u.x_tasks -> '_' ->> 'follow_at')::bigint <= ${tappedBy}, false)) as follow_x,
       (coalesce(u.name, '') <> '' and u.avatar_url is not null and coalesce(u.bio, '') <> '') as profile,
       exists (select 1 from posts p where p.user_id = u.id and p.deleted_at is null) as first_post,
       ((select count(*) from follows f where f.follower_id = u.id) >= 5) as follow_5,
@@ -99,10 +108,10 @@ async function taskState(userId: string, postId: string | null): Promise<Record<
       exists (select 1 from swaps s where s.user_id = u.id and s.status = 'confirmed') as first_swap,
       exists (select 1 from posts p where p.user_id = u.id and p.deleted_at is null and p.created_at >= ${dayStart}) as daily_post,
       exists (select 1 from key_trades t where t.trader = u.address and t.block_time >= ${dayStart}) as daily_key,
-      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'like')::boolean, false) as like_post,
-      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'reply')::boolean, false) as reply_post,
-      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'repost')::boolean, false) as repost_post,
-      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'quote')::boolean, false) as quote_post
+      (coalesce((u.x_tasks -> ${pid} ->> 'like')::boolean, false) or coalesce((u.x_tasks -> ${pid} ->> 'like_at')::bigint <= ${tappedBy}, false)) as like_post,
+      coalesce((u.x_tasks -> ${pid} ->> 'reply')::boolean, false) as reply_post,
+      (coalesce((u.x_tasks -> ${pid} ->> 'repost')::boolean, false) or coalesce((u.x_tasks -> ${pid} ->> 'repost_at')::bigint <= ${tappedBy}, false)) as repost_post,
+      coalesce((u.x_tasks -> ${pid} ->> 'quote')::boolean, false) as quote_post
     from users u where u.id = ${userId}`;
   return Object.fromEntries(TASKS.map((t) => [t.id, Boolean(r?.[t.id])])) as Record<TaskId, boolean>;
 }

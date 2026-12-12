@@ -132,10 +132,14 @@ API bearer token (follow checks) and a link for moving HYPE onto Elysium, and ke
 
 - **Open to everyone.** There's no waitlist: anyone can sign in.
 - **Points** at `/points`: X tasks (link X, follow, and like, reply, repost and quote the pinned post),
-  invites that pay once the friend links X and finishes 3 tasks, and a leaderboard. In-app and daily activity (profile,
-  posts, keys, chats, trades) also pays but isn't listed. Everything is checked on the server (X tasks through the X API
-  with `X_BEARER_TOKEN`) and paid once per period; a new pinned post (or `X_PINNED_POST`) starts a new round. Points
-  aren't a token and have no cash value. Tasks and point values live in `web/src/server/points.ts`.
+  invites that pay once the friend links X and finishes 3 tasks, and a leaderboard. In-app and daily activity
+  (profile, posts, keys, chats, trades) also pays but isn't listed. Everything is decided on the server:
+  - Reply and quote: the person pastes their post's link, checked through X's public embed data (no API plan).
+  - Follow, like and repost: checked through the X API when `X_BEARER_TOKEN` is set; otherwise they count 15 seconds
+    after the person taps the button (on trust).
+  - Each task pays once per period; a new pinned post (`X_PINNED_POST`) starts a new round.
+
+  Points aren't a token and have no cash value. Tasks and point values live in `web/src/server/points.ts`.
 - **Key launch countdown**: `NEXT_PUBLIC_KEYS_OPEN_AT` (UTC, asked by setup) shows a countdown on the Keys page, the
   keys panel and the menu, and keeps opening, buying and selling keys off in the app until then.
 - **Share links** `/s/CODE` show a preview card (`/api/og/CODE`: inviter, points, rank, code) and credit the inviter.

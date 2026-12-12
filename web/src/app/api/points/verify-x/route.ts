@@ -4,7 +4,8 @@ import { HttpError, requireMe } from "@/server/auth";
 import { handle } from "@/server/http";
 import { rateLimit } from "@/server/redis";
 import { demoLoginEnabled } from "@/server/demo";
-import { checkEngagement, checkX, pinnedPostId } from "@/server/x";
+import { checkEngagement, checkX, pinnedPostId, xApiEnabled } from "@/server/x";
+import { patchXTasks } from "@/server/x-tasks";
 import { MIN_X_ACCOUNT_DAYS, MIN_X_FOLLOWERS, PROJECT_X_HANDLE, pointsMe, syncTasks } from "@/server/points";
 
 /**
@@ -26,7 +27,7 @@ export const POST = handle(async () => {
     // Demo: no X API, so everything counts straight away (sample data only).
     await sql()`update users set follow_state = 'verified', verified_at = coalesce(verified_at, now()) where id = ${me.id}`;
     Object.assign(found, { like: true, reply: true, repost: true, quote: true });
-  } else {
+  } else if (xApiEnabled()) {
     const check = await checkX(xId, PROJECT_X_HANDLE, MIN_X_ACCOUNT_DAYS, MIN_X_FOLLOWERS);
     await sql()`update users set x_followers = coalesce(${check.followers ?? null}, x_followers), x_created_at = coalesce(${check.createdAt ?? null}, x_created_at) where id = ${me.id}`;
     if (check.status === "verified") await sql()`update users set follow_state = 'verified', verified_at = coalesce(verified_at, now()) where id = ${me.id}`;
@@ -38,12 +39,12 @@ export const POST = handle(async () => {
       else for (const [k, v] of Object.entries(e)) if (v) found[k] = true;
     }
   }
-  if (postId && Object.keys(found).length > 0)
-    await sql()`update users set x_tasks = x_tasks || jsonb_build_object(${postId}::text, coalesce(x_tasks -> ${postId}, '{}'::jsonb) || ${sql().json(found)}) where id = ${me.id}`;
+  // Without the X API there's nothing to ask X: taps and pasted links already did the work, so this just pays them.
+  if (postId && Object.keys(found).length > 0) await patchXTasks(me.id, postId, found);
 
   const before = (await pointsMe(me.id)).points;
   await syncTasks(me.id);
   const after = await pointsMe(me.id);
-  if (!message) message = after.points > before ? `+${after.points - before} points` : "Nothing new on X yet. Do a task, wait a moment, then check again.";
+  if (!message) message = after.points > before ? `+${after.points - before} points` : "Nothing new yet. Do a task, wait a moment, then check again.";
   return NextResponse.json({ ...after, message });
 });

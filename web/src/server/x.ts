@@ -149,3 +149,36 @@ export async function checkEngagement(userId: string, postId: string): Promise<X
     quote: refs.some((r) => r.type === "quoted"),
   };
 }
+
+/** What X's public embed endpoint says about a post: who wrote it and what it replies to or quotes. */
+export type PublicPost = { authorId: string | null; authorHandle: string | null; replyTo: string | null; quotes: string | null };
+
+/**
+ * Look up one public post without the X API, through the free endpoint X's own embedded posts load from (no key
+ * needed). It isn't an official API, so it can change; callers treat null as "couldn't check right now".
+ */
+export async function publicPost(postId: string): Promise<PublicPost | null> {
+  if (!/^\d{5,25}$/.test(postId)) return null;
+  const token = ((Number(postId) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+  const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${postId}&lang=en&token=${token}`, {
+    signal: AbortSignal.timeout(10_000),
+    headers: { accept: "application/json" },
+  }).catch(() => null);
+  if (!r?.ok) return null;
+  const j = (await r.json().catch(() => null)) as {
+    __typename?: string;
+    user?: { id_str?: string; screen_name?: string };
+    in_reply_to_status_id_str?: string;
+    quoted_tweet?: { id_str?: string };
+  } | null;
+  if (!j || (j.__typename && j.__typename !== "Tweet")) return null;
+  return {
+    authorId: j.user?.id_str ?? null,
+    authorHandle: j.user?.screen_name ?? null,
+    replyTo: j.in_reply_to_status_id_str ?? null,
+    quotes: j.quoted_tweet?.id_str ?? null,
+  };
+}
+
+/** True when the X API can be used (a bearer token is set). Without it, follow, like and repost are taken on trust. */
+export const xApiEnabled = () => Boolean(process.env.X_BEARER_TOKEN);

@@ -41,6 +41,8 @@ export function PointsClient({
   const [p, setP] = useState<PointsView | null>(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [tapped, setTapped] = useState<Set<string>>(new Set());
+  const [links, setLinks] = useState<Record<string, string>>({});
   const done = new Set(p?.done ?? []);
 
   const call = async (key: string, path: string, body?: unknown) => {
@@ -58,10 +60,44 @@ export function PointsClient({
   const recordX = async () => call("link_x", "/api/points/x", PRIVY_APP_ID ? await x.getTokens() : {});
   const postId = p?.postId ?? null;
   const postUrl = postId ? `https://x.com/${projectX}/status/${postId}` : null;
-  const onX = (href: string, label: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className="btn btn-off h-8 px-3 text-[10.5px]">
-      {label} ↗
+  // Follow, like, repost: tell the server about the tap. Without the X API they count a few seconds later, so check
+  // back automatically; with it, "Check my tasks" asks X.
+  const tap = async (task: "follow" | "like" | "repost") => {
+    if (!p?.xHandle) return setMsg("Link your X account first.");
+    const r = await fetch("/api/points/x-tap", { method: "POST", body: JSON.stringify({ task }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg(j.error ?? "Something went wrong.");
+    setTapped((s) => new Set(s).add(task));
+    if (j.checkAfterMs > 0) {
+      setMsg("Do it on X, then come back. Counting in a few seconds…");
+      setTimeout(() => void call("sync", "/api/points/sync"), j.checkAfterMs + 1500);
+    } else setMsg("Done on X? Tap Check my tasks.");
+  };
+  const onX = (href: string, label: string, task?: "follow" | "like" | "repost") => (
+    <a href={href} target="_blank" rel="noreferrer" onClick={task ? () => void tap(task) : undefined} className="btn btn-off h-8 px-3 text-[10.5px]">
+      {tapped.has(task ?? "") ? "Again" : label} ↗
     </a>
+  );
+  // Reply, quote: paste the link to your post; the server checks it's yours and points at the pinned post.
+  const proof = (task: "reply" | "quote") => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void call(`proof_${task}`, "/api/points/x-proof", { task, url: links[task] ?? "" });
+      }}
+      className="mt-2 flex max-w-sm gap-1.5"
+    >
+      <input
+        value={links[task] ?? ""}
+        onChange={(e) => setLinks((l) => ({ ...l, [task]: e.target.value }))}
+        placeholder={`Paste the link to your ${task}`}
+        aria-label={`Link to your ${task}`}
+        className="input mono h-8 min-w-0 flex-1 text-[11px]"
+      />
+      <button disabled={!!busy || !(links[task] ?? "").trim()} className="btn btn-on h-8 px-3 text-[10.5px]">
+        {busy === `proof_${task}` ? "Checking…" : "Verify"}
+      </button>
+    </form>
   );
 
   const actionFor = (t: TaskView) => {
@@ -76,11 +112,11 @@ export function PointsClient({
           Link X
         </button>
       );
-    if (t.action === "follow-x") return onX(`https://x.com/intent/follow?screen_name=${projectX}`, "Follow");
+    if (t.action === "follow-x") return onX(`https://x.com/intent/follow?screen_name=${projectX}`, "Follow", "follow");
     if (t.group === "post" && !postId) return <span className="mono text-[10.5px] text-dim">Soon</span>;
-    if (t.action === "like") return onX(`https://x.com/intent/like?tweet_id=${postId}`, "Like");
+    if (t.action === "like") return onX(`https://x.com/intent/like?tweet_id=${postId}`, "Like", "like");
     if (t.action === "reply") return onX(`https://x.com/intent/tweet?in_reply_to=${postId}`, "Reply");
-    if (t.action === "repost") return onX(`https://x.com/intent/retweet?tweet_id=${postId}`, "Repost");
+    if (t.action === "repost") return onX(`https://x.com/intent/retweet?tweet_id=${postId}`, "Repost", "repost");
     if (t.action === "quote") return onX(`https://x.com/intent/tweet?url=${encodeURIComponent(postUrl ?? "")}`, "Quote");
     if (t.href)
       return (
@@ -105,6 +141,7 @@ export function PointsClient({
               <b className={`text-[14.5px] ${ok ? "text-muted line-through decoration-white/30" : ""}`}>{t.title}</b>
               <span className="text-[12.5px] text-muted">{t.detail}</span>
               {!ok && me && <span className="mt-2 flex sm:hidden">{actionFor(t)}</span>}
+              {!ok && me && postId && (t.action === "reply" || t.action === "quote") && proof(t.action)}
             </span>
             <span className={`mono w-14 flex-none text-right text-[12px] ${ok ? "text-dim" : "text-text"}`}>+{t.points}</span>
             <span className="hidden w-[150px] flex-none justify-end sm:flex">{ok ? <span className="mono text-[10.5px] text-dim">Done</span> : actionFor(t)}</span>
