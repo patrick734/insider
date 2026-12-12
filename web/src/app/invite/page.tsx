@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Invites now run through the founder waitlist (personal link, verified invites, leaderboard). */
+/** Invites live on the Points page (your link, paid invites, the leaderboard). */
 export default function Invite() {
-  redirect("/waitlist");
+  redirect("/points#invite");
 }

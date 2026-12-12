@@ -20,7 +20,7 @@ function clauses(): Clause[] {
       id: "about",
       title: "About this policy",
       body: [
-        `This policy explains what ${who} collects when you use ${SITE.domain}, its apps and its waitlist, why, and the choices you have. ${n} is responsible for that data.`,
+        `This policy explains what ${who} collects when you use ${SITE.domain}, and its apps, why, and the choices you have. ${n} is responsible for that data.`,
       ],
       extra: (
         <p className="mt-2.5 text-[14.5px] text-soft">
@@ -39,11 +39,11 @@ function clauses(): Clause[] {
           "Your profile: handle, name, bio, photo and banner. Without a photo you get a generated avatar.",
           "What you post and do: posts, calls, chat messages, articles, images, likes, reposts, tips, bookmarks, watchlists and chats you join.",
           "Direct messages, stored so the people in the conversation can read them.",
-          "Waitlist details: your invite code, who invited you, who you invited, your founder number and rank.",
+          "Points details: your invite code, who invited you, who you invited, the tasks you've finished, your points and rank.",
         ],
         "Automatically:",
         [
-          "A scrambled code made from your IP address when you join the waitlist. We keep the code, not the address, and use it to spot duplicate sign-ups from one network.",
+          "A scrambled code made from your IP address when you sign up. We keep the code, not the address, and use it to spot duplicate sign-ups from one network.",
           "Whether you're online in a room, held in memory only while you're connected.",
           "Basic server logs (such as IP address, time and page requested) for security, kept for a short time.",
         ],
@@ -70,7 +70,7 @@ function clauses(): Clause[] {
       body: [
         [
           "To run the Service: sign you in, show your profile, rooms, posts, calls and receipts, and deliver messages and notifications.",
-          "To run the waitlist: check your X follow, count verified invites, give out founder numbers and keep the leaderboard fair.",
+          "To run points: check your X follow and your tasks, count invites and keep the leaderboard fair.",
           "To keep the Service safe: stop spam, fake accounts and abuse, moderate content and fix problems.",
           "To share news about the Service in the app and on our X account.",
           "To meet legal requirements.",
@@ -86,7 +86,7 @@ function clauses(): Clause[] {
           "Your profile, posts, calls and their receipts, your key holdings and your record are public.",
           "Holders chat messages are visible to that chat's members.",
           "Direct messages are visible to the people in the conversation.",
-          "Your handle, founder number and rank can appear on the waitlist leaderboard and share cards.",
+          "Your handle, points and rank can appear on the leaderboard and share cards.",
           "Anything you do on Elysium is public on the blockchain, whether or not you use the Service.",
         ],
       ],

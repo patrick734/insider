@@ -126,15 +126,15 @@ sign-in through Privy, waitlist-first mode, the indexer and nightly backups.
 cd ~/insider && git pull && bash deploy/setup.sh
 ```
 
-It asks once for the Privy App ID, the project's X handle, admin wallet addresses, and optionally a private Elysium RPC URL (the public one is used otherwise), an X
+It asks once for the Privy App ID, the project's X handle, and optionally a private Elysium RPC URL (the public one is used otherwise), an X
 API bearer token (follow checks) and a link for moving HYPE onto Elysium, and keeps the answers in `~/.insider-live.env`
 (private; edit or delete a line to change it). Run the same command again after each `git pull` to update.
 
-- **Waitlist-first** (`WAITLIST_MODE=1`): visitors see only `/waitlist`, share links, terms and privacy until an
-  admin gives them access. Hosts already set up keep access.
-- **Admin review** at `/admin/waitlist` (wallets in `ADMIN_ADDRESSES`): top 20 with invite counts, same-network
-  clusters, pending follows; hold or clear a rank, give or remove app access.
-- **Share links** `/s/CODE` show a preview card (`/api/og/CODE`: inviter, founder number, rank, spots left, code).
+- **Open to everyone.** There's no waitlist: anyone can sign in.
+- **Points** at `/points`: starter and daily tasks, paid on the server from what's in the database (one payout per
+  task per period), invites that pay once the friend links X and finishes 3 starter tasks, and a leaderboard. Points
+  aren't a token and have no cash value. Tasks and point values live in `web/src/server/points.ts`.
+- **Share links** `/s/CODE` show a preview card (`/api/og/CODE`: inviter, points, rank, code) and credit the inviter.
 - **Health check** `/api/health` reports the database and Redis.
 - **Backups** run at 03:17 into `~/insider-backups`, kept 14 days. Restore with
   `gunzip -c FILE.sql.gz | psql "$DATABASE_URL"`.

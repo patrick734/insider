@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getMe } from "@/server/auth";
-import { hasAppAccess } from "@/server/access";
 import { keyMarket, pulse, trendingTags, whoToFollow } from "@/server/social";
 import { compact, displayName, eth, pct, profileHref } from "@/lib/format";
 import { SITE } from "@/lib/config";
@@ -31,8 +30,6 @@ function Panel({ title, href, live = false, children }: { title: string; href?: 
 /** Desktop right column: search, trending topics, the live pulse, top keys and who to follow. */
 export async function Rail() {
   const me = await getMe();
-  // Waitlist-first: people without app access don't get links into the app.
-  if (!(await hasAppAccess(me))) return null;
   const [tags, items, top, suggest] = await Promise.all([trendingTags(5), pulse(6), keyMarket("trending", 5), whoToFollow(me?.id ?? null, 3)]);
   return (
     <aside aria-label="Trending" className="sticky top-0 hidden h-dvh w-[340px] flex-none flex-col gap-4 overflow-y-auto py-4 pl-6 pr-5 xl:flex [&>*]:flex-none">

@@ -93,7 +93,7 @@ export async function checkX(userId: string, projectHandle: string, minDays: num
   const createdAt = me.data.created_at;
   const followers = me.data.public_metrics.followers_count;
   if (Date.now() - new Date(createdAt).getTime() < minDays * 86_400_000)
-    return { status: "failed", reason: `X accounts need to be at least ${minDays} days old. We can review younger accounts by hand.`, followers, createdAt };
+    return { status: "failed", reason: `X accounts need to be at least ${minDays} days old.`, followers, createdAt };
   if (followers < minFollowers) return { status: "failed", reason: `X accounts need at least ${minFollowers} followers.`, followers, createdAt };
 
   const project = await x<{ data?: { id: string } }>(`/users/by/username/${projectHandle}`);

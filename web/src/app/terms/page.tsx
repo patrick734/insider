@@ -29,7 +29,7 @@ function clauses(): Clause[] {
       id: "agreement",
       title: "These terms",
       body: [
-        `These terms are an agreement between you and ${we}. They cover ${SITE.domain}, its apps, its waitlist and the interface it gives you to the ${n} smart contracts on Elysium (together, the “Service”). By using the Service you accept them. If you don't, please don't use it.`,
+        `These terms are an agreement between you and ${we}. They cover ${SITE.domain}, its apps and the interface it gives you to the ${n} smart contracts on Elysium (together, the “Service”). By using the Service you accept them. If you don't, please don't use it.`,
         `How we handle your data is in the Privacy Policy, which is part of these terms.`,
       ],
     },
@@ -63,16 +63,15 @@ function clauses(): Clause[] {
       ],
     },
     {
-      id: "waitlist",
-      title: "Waitlist and founders",
+      id: "points",
+      title: "Points, tasks and invites",
       body: [
-        "Before public launch the Service may be open only to people we let in from the waitlist.",
+        "You can earn points for doing things on the Service, like finishing your profile, posting, holding keys and inviting friends. Points and ranks are shown on a public leaderboard.",
         [
-          "One spot per X account. The first 200 verified members get a founder number.",
-          "Founders get a badge and early access. Nothing else: there is no token, no points to redeem and no airdrop.",
-          "Invites count only when the person invited verifies. We review the leaderboard and may hold, reset or remove ranks, invites or founder numbers that come from fake or duplicate accounts, self-referrals, automation or anything else that games it.",
-          "Founder numbers, ranks and access can't be sold or transferred.",
-          "Joining is free. We may change or end the waitlist at any time.",
+          "Points are a record of activity on the Service. They are not a token, have no cash value, can't be bought, sold or transferred, and we make no promise that they will ever be exchanged for anything.",
+          "One account per X profile. An invite pays only once the person invited links X and finishes the starter tasks.",
+          "We may hold, reset or remove points, ranks or invites that come from fake or duplicate accounts, self-invites, automation or anything else that games the system.",
+          "We may change the tasks, the points they pay, or end points altogether at any time.",
         ],
       ],
     },
@@ -119,7 +118,7 @@ function clauses(): Clause[] {
           "promote a coin without saying you were paid to;",
           "scam or phish people, post fake links, or ask anyone for seed phrases or keys;",
           "harass, threaten, dox or impersonate anyone, or post illegal, sexual or violent content involving minors, or hateful content;",
-          "run bots, scrapers or fake accounts, or game the waitlist, rankings or receipts;",
+          "run bots, scrapers or fake accounts, or game points, rankings or receipts;",
           "get around sanctions, blocks or bans;",
           "attack, overload or reverse-engineer the Service.",
         ],
@@ -246,8 +245,8 @@ export default function Page() {
             `${SITE.name} is software on Elysium. You keep your own wallet; we never ask for your seed phrase.`,
             "Keys give you their holders chat and a share of their fees.",
             "Calls are people’s own views, not advice.",
-            "Founders get a badge and early access. No token, no points, no airdrop.",
-            "Keep it fair: no market manipulation, scams or gaming the waitlist.",
+            "Points track what you do here. They aren't a token and have no cash value.",
+            "Keep it fair: no market manipulation, scams or gaming points.",
           ]}
           clauses={list}
         />

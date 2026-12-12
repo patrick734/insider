@@ -10,8 +10,7 @@ export function OnboardingGate() {
   const path = usePathname();
   const router = useRouter();
   useEffect(() => {
-    // The waitlist works without a handle (X is the identity there).
-    const exempt = ["/welcome", "/waitlist", "/s/", "/api"].some((p) => path.startsWith(p));
+    const exempt = ["/welcome", "/s/", "/api"].some((p) => path.startsWith(p));
     if (me && !me.handle && !exempt) router.replace("/welcome");
   }, [me, path, router]);
   return null;

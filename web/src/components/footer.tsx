@@ -30,7 +30,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Earn",
     links: [
       { label: "Open your keys", href: "/host" },
-      { label: "Invite & earn", href: "/waitlist", tag: "Founders" },
+      { label: "Points & tasks", href: "/points" },
+      { label: "Invite friends", href: "/points#invite" },
       { label: "Fee discounts", href: "/fees" },
       { label: "Launch a coin", href: "/launch", tag: "Later" },
     ],

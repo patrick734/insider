@@ -43,15 +43,17 @@ for (const [host, n] of Object.entries(holders)) {
     await db`insert into key_balances (subject, holder, balance) values (${addr(host)}, ${addr("member:" + handles[i])}, ${bal}) on conflict do nothing`;
   }
 }
-// Sample founder waitlist: verified members with founder numbers, and verified invites for the leaderboard.
-const [{ n: founders }] = await db`select count(*)::int as n from users where founder_no is not null`;
-if (Number(founders) === 0) {
+// Sample points: linked X accounts, starter tasks and paid invites for the leaderboard.
+const [{ n: pointed }] = await db`select count(*)::int as n from points_events`;
+if (Number(pointed) === 0) {
   const all = ["mira", "nova", "juno", "deltaq", "kite", "sol_r", "arc", "pell", ...handles.slice(0, 55)];
-  let no = 0;
   for (const h of all) {
     const a = handles.includes(h) ? addr("member:" + h) : addr(h);
-    await db`update users set waitlist_joined_at = now() - interval '2 days', x_user_id = ${"demo-x:" + h}, x_handle = ${h}, follow_state = 'verified',
-             verified_at = now() - interval '1 day', founder_no = ${++no} where address = ${a} and founder_no is null`;
+    const [u] = await db`update users set x_user_id = ${"demo-x:" + h}, x_handle = ${h}, follow_state = 'verified', verified_at = now() - interval '1 day'
+             where address = ${a} and x_user_id is null returning id`;
+    if (!u) continue;
+    for (const [task, pts] of [["link_x", 50], ["follow_x", 50], ["first_post", 30]] as const)
+      await db`insert into points_events (user_id, kind, points, task, period) values (${u.id}, 'task', ${pts}, ${task}, 'once') on conflict do nothing`;
   }
   const inviters: [string, number][] = [["mira", 11], ["nova", 7], ["juno", 6], ["deltaq", 4], ["kite", 3], ["sol_r", 2]];
   let i = 0;
@@ -60,7 +62,7 @@ if (Number(founders) === 0) {
     for (let k = 0; k < n && i < handles.length; k++, i++) {
       const [inv] = await db`select id from users where address = ${addr("member:" + handles[i])}`;
       const [r] = await db`insert into referrals (referrer_id, invitee_id, code, state, verified_at) values (${ref.id}, ${inv.id}, 'demo', 'verified', now()) on conflict do nothing returning id`;
-      if (r) await db`insert into points_events (user_id, kind, points, ref_id) values (${ref.id}, 'verified_invite', 1, ${r.id})`;
+      if (r) await db`insert into points_events (user_id, kind, points, ref_id) values (${ref.id}, 'verified_invite', 100, ${r.id})`;
     }
   }
 }

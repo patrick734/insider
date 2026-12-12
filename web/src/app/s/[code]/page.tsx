@@ -7,14 +7,14 @@ export const dynamic = "force-dynamic";
 
 /**
  * Share links (insider.family/s/CODE). Crawlers (X, Telegram) read this page's preview card; people are sent on to
- * the waitlist with the code remembered, so the invite is credited when they verify.
+ * the app with the code remembered, so the inviter is credited once they get going.
  */
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
   const [u] = /^[a-z0-9]{6,12}$/i.test(code)
     ? await sql()`select coalesce(u.x_handle, u.handle) as who from referral_codes c join users u on u.id = c.user_id where c.code = ${code.toLowerCase()}`
     : [];
-  const title = u?.who ? `@${u.who} invited you to ${SITE.name}` : `Join the ${SITE.name} founder waitlist`;
+  const title = u?.who ? `@${u.who} invited you to ${SITE.name}` : `Join ${SITE.name}`;
   const image = `${SITE.url}/api/og/${encodeURIComponent(code.toLowerCase())}`;
   return {
     title,

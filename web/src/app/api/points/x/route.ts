@@ -4,11 +4,11 @@ import { body, handle } from "@/server/http";
 import { demoLoginEnabled } from "@/server/demo";
 import { xFromPrivyToken, type XAccount } from "@/server/x";
 import { linkX } from "@/server/x-link";
-import { waitlistMe } from "@/server/waitlist";
+import { pointsMe, syncTasks } from "@/server/points";
 
 /**
  * Link your X account. Real sign-in: the Privy identity token proves which X account you linked. Demo: your sample
- * handle stands in for it. One waitlist seat per X account.
+ * handle stands in for it. One insider account per X account.
  */
 export const POST = handle(async (req: Request) => {
   const me = await requireMe();
@@ -20,5 +20,6 @@ export const POST = handle(async (req: Request) => {
     throw new HttpError(400, "Couldn't get a sign-in token from Privy. Check that identity tokens are on in the Privy dashboard.");
   if (!account) throw new HttpError(400, "Your X account isn't linked to this sign-in. Tap Link X.");
   await linkX(me.id, account);
-  return NextResponse.json(await waitlistMe(me.id));
+  await syncTasks(me.id);
+  return NextResponse.json(await pointsMe(me.id));
 });

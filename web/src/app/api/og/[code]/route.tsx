@@ -4,7 +4,6 @@ import { ImageResponse } from "next/og";
 import { sql } from "@insider/core";
 import { MONOGRAM } from "@/components/icons";
 import { SITE } from "@/lib/config";
-import { FOUNDER_SPOTS } from "@/server/waitlist";
 
 export const dynamic = "force-dynamic";
 
@@ -30,13 +29,13 @@ function loadAssets() {
   return assets;
 }
 
-/** The share card for an invite link: pitch, inviter, founder number, rank and the code. 1200×630 for X. */
+/** The share card for an invite link: pitch, inviter, their points and rank, and the code. 1200×630 for X. */
 export async function GET(_req: Request, ctx: { params: Promise<{ code: string }> }) {
   const { code } = await ctx.params;
   const valid = /^[a-z0-9]{6,12}$/.test(code);
   const [u] = valid
     ? await sql()`
-        select coalesce(u.x_handle, u.handle) as who, u.founder_no,
+        select coalesce(u.x_handle, u.handle) as who,
           (select coalesce(sum(points), 0) from points_events e where e.user_id = u.id)::int as points
         from referral_codes c join users u on u.id = c.user_id where c.code = ${code}`
     : [];
@@ -45,8 +44,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
     const [r] = await sql()`select count(*)::int + 1 as rank from (select user_id, sum(points) as p from points_events group by user_id) s where s.p > ${Number(u.points)}`;
     rank = Number(r.rank);
   }
-  const [{ n }] = await sql()`select count(*)::int as n from users where founder_no is not null`;
-  const left = Math.max(0, FOUNDER_SPOTS - Number(n));
 
   const { fonts, bg } = await loadAssets();
   const tld = SITE.tld.replace(/^\./, "");
@@ -69,7 +66,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
             <div style={{ display: "flex", fontFamily: "Newsreader", fontWeight: 500, fontSize: 36 }}>
               {SITE.domain.split(".")[0]}.<span style={{ fontStyle: "italic", fontWeight: 400, color: "rgba(255,255,255,0.6)" }}>{tld}</span>
             </div>
-            <div style={{ marginLeft: "auto", display: "flex", fontFamily: "Inter", fontSize: 22, color: "#C4C4C4" }}>Founder waitlist</div>
+            <div style={{ marginLeft: "auto", display: "flex", fontFamily: "Inter", fontSize: 22, color: "#C4C4C4" }}>Invite</div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -80,9 +77,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
           </div>
 
           <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-            {u?.founder_no ? stat("Founder", `#${u.founder_no}`) : null}
+            {u && Number(u.points) > 0 ? stat("Points", Number(u.points).toLocaleString("en-US")) : null}
             {rank ? stat("Rank", `#${rank}`) : null}
-            {stat("Founder spots left", String(left))}
             <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
               <span style={{ fontFamily: "Inter", fontSize: 18, color: "#B5B5B5" }}>Invite code</span>
               <span style={{ fontFamily: "Inter", fontWeight: 600, fontSize: 42, color: "#000", background: "#FFFFFF", padding: "4px 20px", borderRadius: 10, letterSpacing: 2 }}>{valid ? code : "—"}</span>

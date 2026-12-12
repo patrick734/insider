@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Welcome" };
 export default async function Welcome() {
   const me = await getMe();
   if (!me) redirect("/");
-  // Hosts worth following first: people running rooms, busiest first.
+  // People worth following first: the busiest holders chats first.
   const hosts = await sql()`
     select u.id, u.address, u.handle, u.name, u.avatar_url, u.bio, count(m.*)::int as members
     from rooms r join users u on u.id = r.host_id left join room_members m on m.room_id = r.id
@@ -31,13 +31,13 @@ export default async function Welcome() {
             Welcome to {SITE.name}
             {me.xHandle ? <span className="text-accent">, @{me.xHandle}</span> : null}.
           </h1>
-          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-soft">{SITE.tagline} Three quick steps and you&apos;re in a room.</p>
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-soft">{SITE.tagline} A few quick steps and you&apos;re in. Finishing your profile also earns points.</p>
           <div className="mono mt-5 flex gap-5 text-[11px] text-muted">
             <span>
               <b className="text-text">{Number(people)}</b> members
             </span>
             <span>
-              <b className="text-text">{Number(rooms)}</b> rooms
+              <b className="text-text">{Number(rooms)}</b> holders chats
             </span>
             <span className="flex items-center gap-1.5">
               <span className="dot !h-1.5 !w-1.5" /> Elysium

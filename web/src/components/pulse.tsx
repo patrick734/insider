@@ -41,7 +41,7 @@ export function Pulse({ initial }: { initial: PulseItem[] }) {
                 {eth(i.trade.ethWei)}
               </span>
             </span>
-            <span className="mono flex-none text-[10px] text-dim">{ago(i.trade.at)}</span>
+            <span suppressHydrationWarning className="mono flex-none text-[10px] text-dim">{ago(i.trade.at)}</span>
           </li>
         ) : (
           <li key={`j${i.user.id}`} className="flex items-center gap-2.5 border-t border-white/10 px-3.5 py-2.5 first:border-t-0">
@@ -55,7 +55,7 @@ export function Pulse({ initial }: { initial: PulseItem[] }) {
               joined
               <span className="mono mt-0.5 block text-[10.5px] text-muted">{tag(i.user)}</span>
             </span>
-            <span className="mono flex-none text-[10px] text-dim">{ago(i.at)}</span>
+            <span suppressHydrationWarning className="mono flex-none text-[10px] text-dim">{ago(i.at)}</span>
           </li>
         ),
       )}

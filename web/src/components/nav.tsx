@@ -24,6 +24,7 @@ const MAIN: { href: string; label: string; icon: IconName; badge?: keyof Counts 
 const ECOSYSTEM: { href: string; label: string; icon: IconName }[] = [
   { href: "/keys", label: "Keys", icon: "key" },
   { href: "/watchlist", label: "Coins", icon: "trade" },
+  { href: "/points", label: "Points", icon: "board" },
   { href: "/wallet", label: "Wallet", icon: "wallet" },
 ];
 
@@ -32,7 +33,7 @@ export const MORE: { href: string; label: string; icon: IconName; tag?: string }
   { href: "/announcements", label: "Announcements", icon: "announce" },
   { href: "/wallet?tab=keys", label: "Keys portfolio", icon: "key" },
   { href: "/explore?tab=users", label: "Leaderboard", icon: "board" },
-  { href: "/waitlist", label: "Invite & earn", icon: "plus", tag: "Founders" },
+  { href: "/points#invite", label: "Invite friends", icon: "plus" },
   { href: "/fees", label: "Fee discounts", icon: "discount" },
   { href: "/launch", label: "Launch a coin", icon: "rocket", tag: "Later" },
   { href: "/settings", label: "Settings", icon: "settings" },
@@ -54,7 +55,7 @@ export function useCounts(initial: Counts): Counts {
 }
 
 /** Desktop left menu. */
-export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { counts: Counts; foundersLeft: number; waitlist?: boolean }) {
+export function SideNav({ counts: initial }: { counts: Counts }) {
   const path = usePathname();
   const { me, login } = useSession();
   const counts = useCounts(initial);
@@ -129,7 +130,7 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
             </span>
           </Link>
         ) : (
-          waitlist ? <JoinWaitlist left={foundersLeft} /> : <SignInButton />
+          <SignInButton />
         )}
       </div>
     </nav>
@@ -137,7 +138,7 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
 }
 
 /** Mobile: top bar (avatar opens the drawer, balance opens the wallet), bottom tabs and the drawer. */
-export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }: { counts: Counts; foundersLeft: number; waitlist?: boolean }) {
+export function MobileChrome({ counts: initial }: { counts: Counts }) {
   const path = usePathname();
   const { me, login, logout } = useSession();
   const balanceWei = useBalance();
@@ -178,15 +179,9 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
               {balanceWei ? eth(balanceWei) : "Wallet"}
             </Link>
           ) : (
-            waitlist ? (
-              <Link href="/waitlist" className="btn btn-on h-[30px] px-3 text-[10px]">
-                Join · {foundersLeft} left
-              </Link>
-            ) : (
-              <button onClick={login} className="btn btn-on h-[30px] px-3 text-[10px]">
-                Sign in
-              </button>
-            )
+            <button onClick={login} className="btn btn-on h-[30px] px-3 text-[10px]">
+              Sign in
+            </button>
           )}
         </header>
       )}
@@ -219,7 +214,7 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
                   <span className="mono text-[11px] text-muted">@{me.handle ?? "set-a-handle"}</span>
                 </>
               ) : (
-                waitlist ? <JoinWaitlist left={foundersLeft} /> : <SignInButton />
+                <SignInButton />
               )}
             </div>
             {me && (
@@ -290,23 +285,5 @@ function SignInButton() {
     <button onClick={login} disabled={signingIn} className="btn btn-on h-11 w-full">
       {signingIn ? "Signing in…" : "Sign in"}
     </button>
-  );
-}
-
-/** Signed-out call to action: the founder waitlist, with how many founder spots are left. */
-function JoinWaitlist({ left }: { left: number }) {
-  const { login } = useSession();
-  return (
-    <div className="w-full">
-      <Link href="/waitlist" className="btn btn-on h-11 w-full">
-        Join waitlist
-      </Link>
-      <span className="mono mt-1.5 flex justify-between text-[10px] text-muted">
-        <span>{left} founder spots left</span>
-        <button onClick={login} className="text-accent">
-          Sign in
-        </button>
-      </span>
-    </div>
   );
 }

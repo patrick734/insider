@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Live setup (no demo): its own database (insider_live), real sign-in through Privy, waitlist-first mode, the indexer,
+# Live setup (no demo): its own database (insider_live), real sign-in through Privy, the indexer,
 # and nightly database backups. Asks for each setting once and keeps the answers in ~/.insider-live.env (private).
 # Run it again any time to update: it pulls nothing itself, so run `git pull` first.
 #
@@ -32,8 +32,6 @@ ask DOMAIN "Domain" "insider.family"
 ask PRIVY_APP_ID "Privy App ID" "cmwrox1vk01mb0hjqixvfsfiy"
 ask X_HANDLE "Project X handle (without @)" "insiderfamily"
 ask PRIVY_APP_SECRET "Privy App Secret (kept private; Enter to skip if identity tokens are on)" "" secret
-ask WAITLIST "Waitlist first? 1 = only admins and people you let in see the app, 0 = everyone gets in" "1"
-ask ADMIN_ADDRESSES "Admin wallet address(es), comma-separated" "0x05f1d3984f32a9fcb2d019e78764a20bc57da13d"
 ask ELYSIUM_RPC_URL "Private Elysium RPC URL (kept private; Enter to use the public one)" "" secret
 ask X_BEARER_TOKEN "X API bearer token for follow checks (Enter to skip)" "" secret
 ask BRIDGE_URL "Link where people move HYPE onto Elysium, shown on the deposit screen (Enter to skip)" ""
@@ -106,12 +104,10 @@ NEXT_PUBLIC_LEGAL_ENTITY="$LEGAL_ENTITY"
 NEXT_PUBLIC_LEGAL_EMAIL=$LEGAL_EMAIL
 NEXT_PUBLIC_LEGAL_JURISDICTION="$LEGAL_JURISDICTION"
 X_BEARER_TOKEN=$X_BEARER_TOKEN
-ADMIN_ADDRESSES=$ADMIN_ADDRESSES
 ALLOWED_ORIGINS=https://$DOMAIN
 WEB_PORT=$WEB_PORT
 REALTIME_PORT=$RT_PORT
 UPLOAD_DIR=$HOME/insider-uploads-live
-WAITLIST_MODE=$WAITLIST
 INDEXER=1
 INDEX_INTERVAL_MS=$INDEX_INTERVAL_MS
 INDEX_PACE_MS=$INDEX_PACE_MS
@@ -156,4 +152,4 @@ mkdir -p "$HOME/insider-backups"
 
 echo
 echo "Live: https://$DOMAIN  (health check: https://$DOMAIN/api/health)"
-echo "Admin review queue: https://$DOMAIN/admin/waitlist (sign in with an admin wallet)"
+echo "Points and leaderboard: https://$DOMAIN/points"
