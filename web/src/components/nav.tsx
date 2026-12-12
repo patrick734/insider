@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { KeysPromo } from "./countdown";
 import { Icon, LogoMark, Wordmark, type IconName } from "./icons";
 import { Avatar } from "./avatar";
 import { readClient, useSession } from "@/lib/session";
@@ -67,8 +68,7 @@ export function SideNav({ counts: initial }: { counts: Counts }) {
         <Wordmark />
       </Link>
       <Link href={me ? `/u/${me.handle ?? me.address}?keys=1` : "/keys"} className="mb-3.5 block rounded-lg border border-white/12 bg-white/[0.04] p-3">
-        <span className="label block text-[10px]">Your keys</span>
-        <span className="mt-1 block text-[13.5px] font-semibold text-text">Open your keys. Earn on every trade.</span>
+        <KeysPromo />
       </Link>
       {MAIN.map((n) => {
         const on = isActive(path, n.href);
@@ -241,8 +241,7 @@ export function MobileChrome({ counts: initial }: { counts: Counts }) {
               ))}
             </div>
             <Link href={me ? `/u/${me.handle ?? me.address}?keys=1` : "/keys"} className="mx-[18px] block rounded-lg border border-white/12 bg-white/[0.04] p-3">
-              <span className="label block text-[9.5px]">Your keys</span>
-              <span className="mt-0.5 block text-[13px] font-semibold text-text">Open your keys. Earn on every trade.</span>
+              <KeysPromo />
             </Link>
             <div className="mono flex justify-between px-[18px] pb-[calc(24px+env(safe-area-inset-bottom))] pt-4 text-[11px] text-muted">
               <Link href="/settings" className="text-muted">

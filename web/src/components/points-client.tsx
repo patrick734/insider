@@ -156,14 +156,6 @@ export function PointsClient({
         {me && <p className="mono px-4 pt-3 text-[11px] text-muted sm:px-5">Done something on X? Tap Check my tasks. A new pinned post means a new round.</p>}
       </section>
 
-      <section className="pb-6">
-        <div className="flex items-baseline justify-between px-4 pb-3 sm:px-5">
-          <span className="label">Every day</span>
-          <span className="mono text-[11px] text-muted">Resets 00:00 UTC</span>
-        </div>
-        {list(group("daily"))}
-      </section>
-
       <section id="invite" className="scroll-mt-16 border-t border-line px-4 pb-8 pt-5 sm:px-5">
         <span className="label">Invite friends</span>
         <p className="mt-2 max-w-lg text-[14px] leading-relaxed text-soft">

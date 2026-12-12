@@ -4,6 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { Empty, Main, PageHeader } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { KeyTradeRow } from "@/components/key-trade";
+import { KeysLaunchBanner } from "@/components/countdown";
 import { keyMarket, keyTrades, type KeySort } from "@/server/social";
 import { compact, displayName, eth, pct, profileHref } from "@/lib/format";
 
@@ -31,6 +32,7 @@ export default async function KeysPage({ searchParams }: { searchParams: Promise
           sub="Hold someone's key to get into their holders chat and share their trading fees"
           tabs={TABS.map(([k, label]) => ({ label, href: k === "top" ? "/keys" : `/keys?tab=${k}`, selected: k === tab }))}
         />
+        <KeysLaunchBanner />
         {tab === "trades" ? (
           tape.length ? tape.map((t) => <KeyTradeRow key={t.id} t={t} />) : <Empty title="No key trades yet" />
         ) : rows.length === 0 ? (

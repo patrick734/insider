@@ -12,6 +12,7 @@ import type { Me } from "@/lib/session";
 import { readClient, txError, useSession } from "@/lib/session";
 import { buyTotal, maxBuy, priceAt, sellNet } from "@/lib/curve";
 import { ago, displayName, eth, pct, profileHref, usdOr } from "@/lib/format";
+import { KeysCountdown, useKeysOpen } from "./countdown";
 import { Avatar, CoinTile } from "./avatar";
 import { Corners } from "./page";
 import { Icon } from "./icons";
@@ -538,6 +539,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
     send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName, args, value } as never));
 
   const noMarket = supply === 0n;
+  const keysOpen = useKeysOpen();
 
   return (
     <section className="panel p-4">
@@ -552,7 +554,14 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
         </span>
       </div>
 
-      {noMarket ? (
+      {!keysOpen ? (
+        <div className="mt-3.5">
+          <KeysCountdown size="sm" />
+          <p className="mt-3 text-[13px] leading-relaxed text-soft">
+            {isHost ? "Open your keys the moment trading starts. Your holders get your holders chat and a share of your fees." : "Buying opens when the countdown ends."}
+          </p>
+        </div>
+      ) : noMarket ? (
         isHost ? (
           <div className="mt-3.5">
             <p className="text-sm leading-relaxed text-soft">Open your keys: you buy and keep key 1. Holders get your holders chat and a share of your fees.</p>

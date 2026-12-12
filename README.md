@@ -131,11 +131,13 @@ API bearer token (follow checks) and a link for moving HYPE onto Elysium, and ke
 (private; edit or delete a line to change it). Run the same command again after each `git pull` to update.
 
 - **Open to everyone.** There's no waitlist: anyone can sign in.
-- **Points** at `/points`: X tasks (link X, follow, and like, reply, repost and quote the pinned post), daily tasks,
-  invites that pay once the friend links X and finishes 3 tasks, and a leaderboard. In-app activity (profile, first
-  post, keys, chats, trades) also pays but isn't listed. Everything is checked on the server (X tasks through the X API
+- **Points** at `/points`: X tasks (link X, follow, and like, reply, repost and quote the pinned post),
+  invites that pay once the friend links X and finishes 3 tasks, and a leaderboard. In-app and daily activity (profile,
+  posts, keys, chats, trades) also pays but isn't listed. Everything is checked on the server (X tasks through the X API
   with `X_BEARER_TOKEN`) and paid once per period; a new pinned post (or `X_PINNED_POST`) starts a new round. Points
   aren't a token and have no cash value. Tasks and point values live in `web/src/server/points.ts`.
+- **Key launch countdown**: `NEXT_PUBLIC_KEYS_OPEN_AT` (UTC, asked by setup) shows a countdown on the Keys page, the
+  keys panel and the menu, and keeps opening, buying and selling keys off in the app until then.
 - **Share links** `/s/CODE` show a preview card (`/api/og/CODE`: inviter, points, rank, code) and credit the inviter.
 - **Health check** `/api/health` reports the database and Redis.
 - **Backups** run at 03:17 into `~/insider-backups`, kept 14 days. Restore with

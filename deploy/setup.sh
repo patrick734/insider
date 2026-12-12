@@ -35,6 +35,7 @@ ask PRIVY_APP_SECRET "Privy App Secret (kept private; Enter to skip if identity 
 ask ELYSIUM_RPC_URL "Private Elysium RPC URL (kept private; Enter to use the public one)" "" secret
 ask X_BEARER_TOKEN "X API bearer token, checks the X tasks: follow, like, reply, repost, quote (Enter to skip)" "" secret
 ask X_PINNED_POST "Link to the X post the tasks are about (Enter to use the pinned post, needs the bearer token)" ""
+ask KEYS_OPEN_AT "When key trading opens, in UTC (shows a countdown until then; type none for no countdown)" "2027-01-07 16:00"
 ask BRIDGE_URL "Link where people move HYPE onto Elysium, shown on the deposit screen (Enter to skip)" ""
 ask LEGAL_ENTITY "Legal name of who runs the site, for the terms (Enter to skip)" ""
 ask LEGAL_EMAIL "Contact email shown in the terms (Enter to use your X handle instead)" ""
@@ -106,6 +107,7 @@ NEXT_PUBLIC_LEGAL_EMAIL=$LEGAL_EMAIL
 NEXT_PUBLIC_LEGAL_JURISDICTION="$LEGAL_JURISDICTION"
 X_BEARER_TOKEN=$X_BEARER_TOKEN
 X_PINNED_POST=$X_PINNED_POST
+NEXT_PUBLIC_KEYS_OPEN_AT="${KEYS_OPEN_AT/none/}"
 ALLOWED_ORIGINS=https://$DOMAIN
 WEB_PORT=$WEB_PORT
 REALTIME_PORT=$RT_PORT

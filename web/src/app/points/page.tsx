@@ -21,7 +21,7 @@ export default async function PointsPage() {
   const youBelow = me && mine?.rank && !board.some((r) => r.id === me.id) ? { ...me, rank: mine.rank, points: mine.points } : null;
   // The hidden in-app tasks never reach the browser: people just climb the board when they do them.
   const tasks = VISIBLE_TASKS.map((t) => ({ ...t }));
-  const total = tasks.filter((t) => t.group !== "daily").reduce((n, t) => n + t.points, 0);
+  const total = tasks.reduce((n, t) => n + t.points, 0);
 
   return (
     <>
@@ -32,7 +32,7 @@ export default async function PointsPage() {
             <span className="label">Points</span>
             <h1 className="serif mt-3 max-w-xl text-[36px] leading-[1.05] sm:text-[48px]">Do the work. Climb the board.</h1>
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-soft">
-              Follow, like, reply, repost, quote. Show up every day and bring friends. The X tasks alone are worth {total} points, and being active on insider moves you up too.
+              Follow, like, reply, repost, quote, and bring friends. The X tasks alone are worth {total} points, and being active on insider moves you up too.
             </p>
             {mine && (
               <div className="panel mt-6 grid max-w-md grid-cols-3 p-4">

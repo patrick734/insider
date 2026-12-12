@@ -22,8 +22,8 @@ export const MAX_INVITES_PER_DAY = 50;
 
 /**
  * Groups: "x" pays once (link and follow); "post" pays once per pinned post, so pinning a new post starts a new round;
- * "app" pays once and is hidden from the page (people just climb the board when they do these); "daily" pays once a
- * UTC day.
+ * "app" pays once; "daily" pays once a UTC day. "app" and "daily" are hidden from the page: people just climb the board
+ * when they do them.
  */
 export type TaskGroup = "x" | "post" | "app" | "daily";
 export type TaskAction = "link-x" | "follow-x" | "like" | "reply" | "repost" | "quote";
@@ -47,8 +47,8 @@ export const TASKS = [
 ] as const satisfies readonly { id: string; group: TaskGroup; title: string; detail: string; points: number; href?: string; action?: TaskAction }[];
 
 export type TaskId = (typeof TASKS)[number]["id"];
-/** What the page shows: every task except the hidden "app" ones. */
-export const VISIBLE_TASKS = TASKS.filter((t) => t.group !== "app");
+/** What the page shows: only the X tasks. In-app and daily tasks pay without being listed. */
+export const VISIBLE_TASKS = TASKS.filter((t) => t.group === "x" || t.group === "post");
 
 const db = () => sql();
 

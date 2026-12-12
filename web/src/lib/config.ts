@@ -32,3 +32,15 @@ export const TIP_DEFAULT = process.env.NEXT_PUBLIC_TIP_DEFAULT || "0.1";
 export const BUY_PRESETS = (process.env.NEXT_PUBLIC_BUY_PRESETS || "0.5,1,5,10").split(",").map((s) => s.trim()).filter(Boolean);
 /** Where people get HYPE onto Elysium (shown in the deposit sheet when set). */
 export const BRIDGE_URL = process.env.NEXT_PUBLIC_BRIDGE_URL || "";
+
+/**
+ * When key trading opens, from NEXT_PUBLIC_KEYS_OPEN_AT (UTC, e.g. "2027-01-07 16:00" or an ISO time). Until then the
+ * app shows a countdown and keeps the open, buy and sell buttons off. Unset or unreadable: keys are open.
+ */
+export const KEYS_OPEN_AT: number | null = (() => {
+  const raw = (process.env.NEXT_PUBLIC_KEYS_OPEN_AT || "").trim();
+  if (!raw) return null;
+  const iso = raw.includes("T") ? raw : raw.replace(" ", "T");
+  const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+  return Number.isFinite(t) ? t : null;
+})();
