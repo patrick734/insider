@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { sql } from "@insider/core";
+import { pinnedPostId } from "./x";
 
 /**
  * Points: a public record of what people have done on insider, ranked on a leaderboard. Every point comes from a row
@@ -8,41 +9,52 @@ import { sql } from "@insider/core";
  * Points aren't a token and have no cash value.
  */
 
-export const PROJECT_X_HANDLE = process.env.NEXT_PUBLIC_PROJECT_X_HANDLE || "insiderfamily";
-/** Anti-sybil rules for the X follow check: X account at least 90 days old, a small follower floor. */
+export const PROJECT_X_HANDLE = process.env.NEXT_PUBLIC_PROJECT_X_HANDLE || "inderdotfam";
+/** Anti-sybil rules for X tasks: X account at least 90 days old, a small follower floor. */
 export const MIN_X_ACCOUNT_DAYS = 90;
 export const MIN_X_FOLLOWERS = 30;
 
-/** An invite pays once the friend has linked X and finished this many starter tasks. */
+/** An invite pays once the friend has linked X and finished this many one-time tasks. */
 export const INVITE_POINTS = 100;
 export const INVITE_AFTER_TASKS = 3;
 /** Most invites one person can be credited for per day. */
 export const MAX_INVITES_PER_DAY = 50;
 
-export type TaskGroup = "start" | "daily";
-export type TaskAction = "link-x" | "follow-x";
-export type TaskDef = { id: TaskId; group: TaskGroup; title: string; detail: string; points: number; href?: string; action?: TaskAction };
+/**
+ * Groups: "x" pays once (link and follow); "post" pays once per pinned post, so pinning a new post starts a new round;
+ * "app" pays once and is hidden from the page (people just climb the board when they do these); "daily" pays once a
+ * UTC day.
+ */
+export type TaskGroup = "x" | "post" | "app" | "daily";
+export type TaskAction = "link-x" | "follow-x" | "like" | "reply" | "repost" | "quote";
 
 export const TASKS = [
-  { id: "link_x", group: "start", title: "Link your X account", detail: "One insider account per X profile.", points: 50, action: "link-x" },
-  { id: "follow_x", group: "start", title: `Follow @${PROJECT_X_HANDLE} on X`, detail: "Follow, then tap Check.", points: 50, action: "follow-x" },
-  { id: "profile", group: "start", title: "Finish your profile", detail: "Add a name, a photo and a bio.", points: 30, href: "/settings" },
-  { id: "first_post", group: "start", title: "Write your first post", detail: "Say hello on the home feed.", points: 30, href: "/" },
-  { id: "follow_5", group: "start", title: "Follow 5 people", detail: "Find people worth following.", points: 30, href: "/explore?tab=users" },
-  { id: "buy_key", group: "start", title: "Buy your first key", detail: "Anyone's key, yours included.", points: 100, href: "/keys" },
-  { id: "first_holder", group: "start", title: "Get your first holder", detail: "Someone else buys your key.", points: 100, href: "/host" },
-  { id: "say_hi", group: "start", title: "Say hi in a holders chat", detail: "Send a message in someone else's chat.", points: 30, href: "/keys" },
-  { id: "first_swap", group: "start", title: "Make your first coin trade", detail: "Buy or sell a coin through insider.", points: 50, href: "/watchlist" },
-  { id: "daily_post", group: "daily", title: "Post today", detail: "Any post or reply.", points: 10, href: "/" },
+  { id: "link_x", group: "x", title: "Link your X account", detail: "One insider account per X profile.", points: 50, action: "link-x" },
+  { id: "follow_x", group: "x", title: `Follow @${PROJECT_X_HANDLE}`, detail: "Follow us on X.", points: 50, action: "follow-x" },
+  { id: "like_post", group: "post", title: "Like the pinned post", detail: "Tap the heart.", points: 20, action: "like" },
+  { id: "reply_post", group: "post", title: "Reply to the pinned post", detail: "Say something real.", points: 30, action: "reply" },
+  { id: "repost_post", group: "post", title: "Repost the pinned post", detail: "Share it with your followers.", points: 30, action: "repost" },
+  { id: "quote_post", group: "post", title: "Quote the pinned post", detail: "Repost it with your own words.", points: 50, action: "quote" },
+  { id: "profile", group: "app", title: "Finish your profile", detail: "", points: 30 },
+  { id: "first_post", group: "app", title: "Write your first post", detail: "", points: 30 },
+  { id: "follow_5", group: "app", title: "Follow 5 people", detail: "", points: 30 },
+  { id: "buy_key", group: "app", title: "Buy your first key", detail: "", points: 100 },
+  { id: "first_holder", group: "app", title: "Get your first holder", detail: "", points: 100 },
+  { id: "say_hi", group: "app", title: "Say hi in a holders chat", detail: "", points: 30 },
+  { id: "first_swap", group: "app", title: "Make your first coin trade", detail: "", points: 50 },
+  { id: "daily_post", group: "daily", title: "Post today", detail: "Any post or reply on insider.", points: 10, href: "/" },
   { id: "daily_key", group: "daily", title: "Trade a key today", detail: "Buy or sell any key.", points: 20, href: "/keys" },
 ] as const satisfies readonly { id: string; group: TaskGroup; title: string; detail: string; points: number; href?: string; action?: TaskAction }[];
 
 export type TaskId = (typeof TASKS)[number]["id"];
+/** What the page shows: every task except the hidden "app" ones. */
+export const VISIBLE_TASKS = TASKS.filter((t) => t.group !== "app");
 
 const db = () => sql();
 
 const utcDay = (d = new Date()) => d.toISOString().slice(0, 10);
-const periodOf = (t: { group: TaskGroup }) => (t.group === "daily" ? utcDay() : "once");
+/** The payout period: a UTC day, the pinned post's id, or once ever. */
+const periodOf = (t: { group: TaskGroup }, postId: string | null) => (t.group === "daily" ? utcDay() : t.group === "post" ? `post:${postId}` : "once");
 
 export const ipHash = (ip: string | null) => (ip ? createHash("sha256").update(`ip:${ip}:${process.env.SESSION_SECRET ?? ""}`).digest("hex").slice(0, 24) : null);
 
@@ -70,7 +82,7 @@ export async function recordInvite(userId: string, refCode: string | null, ip: s
 }
 
 /** Which tasks this person has done, checked against the database (for daily tasks: done today, UTC). */
-async function taskState(userId: string): Promise<Record<TaskId, boolean>> {
+async function taskState(userId: string, postId: string | null): Promise<Record<TaskId, boolean>> {
   const now = new Date();
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const [r] = await db()`
@@ -86,7 +98,11 @@ async function taskState(userId: string): Promise<Record<TaskId, boolean>> {
               where m.user_id = u.id and m.kind = 'text' and m.deleted_at is null and r.host_id <> u.id) as say_hi,
       exists (select 1 from swaps s where s.user_id = u.id and s.status = 'confirmed') as first_swap,
       exists (select 1 from posts p where p.user_id = u.id and p.deleted_at is null and p.created_at >= ${dayStart}) as daily_post,
-      exists (select 1 from key_trades t where t.trader = u.address and t.block_time >= ${dayStart}) as daily_key
+      exists (select 1 from key_trades t where t.trader = u.address and t.block_time >= ${dayStart}) as daily_key,
+      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'like')::boolean, false) as like_post,
+      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'reply')::boolean, false) as reply_post,
+      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'repost')::boolean, false) as repost_post,
+      coalesce((u.x_tasks -> ${postId ?? ""} ->> 'quote')::boolean, false) as quote_post
     from users u where u.id = ${userId}`;
   return Object.fromEntries(TASKS.map((t) => [t.id, Boolean(r?.[t.id])])) as Record<TaskId, boolean>;
 }
@@ -96,23 +112,24 @@ async function taskState(userId: string): Promise<Record<TaskId, boolean>> {
  * inviter if this person has now earned it. Safe to call on every visit.
  */
 export async function syncTasks(userId: string): Promise<void> {
-  const state = await taskState(userId);
+  const postId = await pinnedPostId(PROJECT_X_HANDLE);
+  const state = await taskState(userId, postId);
   for (const t of TASKS) {
-    if (!state[t.id]) continue;
+    if (!state[t.id] || (t.group === "post" && !postId)) continue;
     await db()`
       insert into points_events (user_id, kind, points, task, period)
-      values (${userId}, 'task', ${t.points}, ${t.id}, ${periodOf(t)})
+      values (${userId}, 'task', ${t.points}, ${t.id}, ${periodOf(t, postId)})
       on conflict (user_id, task, period) where task is not null do nothing`;
   }
   await creditInvite(userId);
 }
 
 /**
- * Pay the inviter once their friend has linked X and finished INVITE_AFTER_TASKS starter tasks, unless it looks like a
+ * Pay the inviter once their friend has linked X and finished INVITE_AFTER_TASKS one-time tasks, unless it looks like a
  * self-invite (same network as the inviter) or the inviter hit the daily cap.
  */
 async function creditInvite(inviteeId: string): Promise<void> {
-  const starters = TASKS.filter((t) => t.group === "start").map((t) => t.id as string);
+  const starters = TASKS.filter((t) => t.group !== "daily").map((t) => t.id as string);
   const [s] = await db()`
     select count(*)::int as n, bool_or(task = 'link_x') as x from points_events
     where user_id = ${inviteeId} and kind = 'task' and task = any(${starters})`;
@@ -161,8 +178,10 @@ export type PointsMe = {
   code: string;
   xHandle: string | null;
   followState: "none" | "pending" | "verified";
-  /** Task ids paid for their current period (one-time tasks: ever; daily: today). */
+  /** Task ids paid for their current period (one-time: ever; pinned post: this post; daily: today). */
   done: string[];
+  /** The pinned post the X tasks are about (null until there is one). */
+  postId: string | null;
   invitesPaid: number;
   invitesWaiting: number;
 };
@@ -175,7 +194,8 @@ export async function pointsMe(userId: string): Promise<PointsMe> {
       (select count(*) from referrals r where r.referrer_id = u.id and r.state = 'verified')::int as paid,
       (select count(*) from referrals r where r.referrer_id = u.id and r.state = 'signed_up')::int as waiting
     from users u where u.id = ${userId}`;
-  const paid = await db()`select task from points_events where user_id = ${userId} and task is not null and (period = 'once' or period = ${utcDay()})`;
+  const postId = await pinnedPostId(PROJECT_X_HANDLE);
+  const paid = await db()`select task from points_events where user_id = ${userId} and task is not null and (period = 'once' or period = ${utcDay()} or period = ${`post:${postId}`})`;
   let rank: number | null = null;
   if (Number(u?.points ?? 0) > 0) {
     const [r] = await db()`select count(*)::int + 1 as rank from (select user_id, sum(points) as p from points_events group by user_id) s where s.p > ${Number(u.points)}`;
@@ -188,6 +208,7 @@ export async function pointsMe(userId: string): Promise<PointsMe> {
     xHandle: (u?.x_handle as string) ?? null,
     followState: (u?.follow_state as PointsMe["followState"]) ?? "none",
     done: paid.map((p) => p.task as string),
+    postId,
     invitesPaid: Number(u?.paid ?? 0),
     invitesWaiting: Number(u?.waiting ?? 0),
   };

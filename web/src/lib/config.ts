@@ -20,7 +20,7 @@ export const SITE = {
     email: process.env.NEXT_PUBLIC_LEGAL_EMAIL || "",
     jurisdiction: process.env.NEXT_PUBLIC_LEGAL_JURISDICTION || "",
   },
-  xHandle: process.env.NEXT_PUBLIC_PROJECT_X_HANDLE || "insiderfamily",
+  xHandle: process.env.NEXT_PUBLIC_PROJECT_X_HANDLE || "inderdotfam",
 };
 
 export const REALTIME_URL = process.env.NEXT_PUBLIC_REALTIME_URL || "ws://localhost:4001";

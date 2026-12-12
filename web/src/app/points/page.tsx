@@ -5,7 +5,7 @@ import { Corners, Main, Section } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { PointsClient } from "@/components/points-client";
 import { getMe } from "@/server/auth";
-import { INVITE_AFTER_TASKS, INVITE_POINTS, PROJECT_X_HANDLE, TASKS, leaderboard, pointsMe, syncTasks } from "@/server/points";
+import { INVITE_AFTER_TASKS, INVITE_POINTS, PROJECT_X_HANDLE, VISIBLE_TASKS, leaderboard, pointsMe, syncTasks } from "@/server/points";
 import { SITE } from "@/lib/config";
 import { displayName } from "@/lib/format";
 
@@ -19,8 +19,9 @@ export default async function PointsPage() {
   const [board, mine] = await Promise.all([leaderboard(25), me ? pointsMe(me.id) : Promise.resolve(null)]);
   // Further down than the top 25: show your own row under the board.
   const youBelow = me && mine?.rank && !board.some((r) => r.id === me.id) ? { ...me, rank: mine.rank, points: mine.points } : null;
-  const tasks = TASKS.map((t) => ({ ...t }));
-  const total = tasks.filter((t) => t.group === "start").reduce((n, t) => n + t.points, 0);
+  // The hidden in-app tasks never reach the browser: people just climb the board when they do them.
+  const tasks = VISIBLE_TASKS.map((t) => ({ ...t }));
+  const total = tasks.filter((t) => t.group !== "daily").reduce((n, t) => n + t.points, 0);
 
   return (
     <>
@@ -31,7 +32,7 @@ export default async function PointsPage() {
             <span className="label">Points</span>
             <h1 className="serif mt-3 max-w-xl text-[36px] leading-[1.05] sm:text-[48px]">Do the work. Climb the board.</h1>
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-soft">
-              Finish tasks, show up every day and bring friends. The starter tasks alone are worth {total} points.
+              Follow, like, reply, repost, quote. Show up every day and bring friends. The X tasks alone are worth {total} points, and being active on insider moves you up too.
             </p>
             {mine && (
               <div className="panel mt-6 grid max-w-md grid-cols-3 p-4">

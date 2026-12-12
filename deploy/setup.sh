@@ -30,10 +30,11 @@ ask() { # ask VAR "Question" default secret
 echo "== Settings (saved in $CONF; edit or delete a line there to change it)"
 ask DOMAIN "Domain" "insider.family"
 ask PRIVY_APP_ID "Privy App ID" "cmwrox1vk01mb0hjqixvfsfiy"
-ask X_HANDLE "Project X handle (without @)" "insiderfamily"
+ask X_HANDLE "Project X handle (without @)" "inderdotfam"
 ask PRIVY_APP_SECRET "Privy App Secret (kept private; Enter to skip if identity tokens are on)" "" secret
 ask ELYSIUM_RPC_URL "Private Elysium RPC URL (kept private; Enter to use the public one)" "" secret
-ask X_BEARER_TOKEN "X API bearer token for follow checks (Enter to skip)" "" secret
+ask X_BEARER_TOKEN "X API bearer token, checks the X tasks: follow, like, reply, repost, quote (Enter to skip)" "" secret
+ask X_PINNED_POST "Link to the X post the tasks are about (Enter to use the pinned post, needs the bearer token)" ""
 ask BRIDGE_URL "Link where people move HYPE onto Elysium, shown on the deposit screen (Enter to skip)" ""
 ask LEGAL_ENTITY "Legal name of who runs the site, for the terms (Enter to skip)" ""
 ask LEGAL_EMAIL "Contact email shown in the terms (Enter to use your X handle instead)" ""
@@ -104,6 +105,7 @@ NEXT_PUBLIC_LEGAL_ENTITY="$LEGAL_ENTITY"
 NEXT_PUBLIC_LEGAL_EMAIL=$LEGAL_EMAIL
 NEXT_PUBLIC_LEGAL_JURISDICTION="$LEGAL_JURISDICTION"
 X_BEARER_TOKEN=$X_BEARER_TOKEN
+X_PINNED_POST=$X_PINNED_POST
 ALLOWED_ORIGINS=https://$DOMAIN
 WEB_PORT=$WEB_PORT
 REALTIME_PORT=$RT_PORT

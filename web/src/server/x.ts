@@ -58,7 +58,8 @@ export async function xFromPrivyToken(idToken: string, accessToken?: string | nu
   return x?.subject && x.username ? { id: x.subject, username: x.username, picture: x.profile_picture_url ?? null, name: x.name ?? null } : null;
 }
 
-export type XCheck = { status: "verified" | "pending" | "failed"; reason?: string; followers?: number; createdAt?: string };
+/** `eligible`: the X account passes the age and follower floor (null when X couldn't be asked). */
+export type XCheck = { status: "verified" | "pending" | "failed"; reason?: string; followers?: number; createdAt?: string; eligible?: boolean | null };
 
 const API = "https://api.x.com/2";
 
@@ -93,19 +94,58 @@ export async function checkX(userId: string, projectHandle: string, minDays: num
   const createdAt = me.data.created_at;
   const followers = me.data.public_metrics.followers_count;
   if (Date.now() - new Date(createdAt).getTime() < minDays * 86_400_000)
-    return { status: "failed", reason: `X accounts need to be at least ${minDays} days old.`, followers, createdAt };
-  if (followers < minFollowers) return { status: "failed", reason: `X accounts need at least ${minFollowers} followers.`, followers, createdAt };
+    return { status: "failed", reason: `X accounts need to be at least ${minDays} days old.`, followers, createdAt, eligible: false };
+  if (followers < minFollowers) return { status: "failed", reason: `X accounts need at least ${minFollowers} followers.`, followers, createdAt, eligible: false };
 
   const project = await x<{ data?: { id: string } }>(`/users/by/username/${projectHandle}`);
-  if (!project?.data) return { status: "pending", reason: "Couldn't reach X right now. Try again in a minute.", followers, createdAt };
+  if (!project?.data) return { status: "pending", reason: "Couldn't reach X right now. Try again in a minute.", followers, createdAt, eligible: true };
   // Walk the member's follow list (most people follow a few thousand accounts at most).
   let next: string | undefined;
   for (let page = 0; page < 5; page++) {
     const res = await x<{ data?: { id: string }[]; meta?: { next_token?: string } }>(`/users/${userId}/following?max_results=1000${next ? `&pagination_token=${next}` : ""}`);
-    if (!res) return { status: "pending", reason: "Couldn't reach X right now. Try again in a minute.", followers, createdAt };
-    if (res.data?.some((u) => u.id === project.data!.id)) return { status: "verified", followers, createdAt };
+    if (!res) return { status: "pending", reason: "Couldn't reach X right now. Try again in a minute.", followers, createdAt, eligible: true };
+    if (res.data?.some((u) => u.id === project.data!.id)) return { status: "verified", followers, createdAt, eligible: true };
     next = res.meta?.next_token;
     if (!next) break;
   }
-  return { status: "failed", reason: `We couldn't find @${projectHandle} in your follows yet. Follow, wait a moment, then check again.`, followers, createdAt };
+  return { status: "failed", reason: `We couldn't find @${projectHandle} in your follows yet. Follow, wait a moment, then check again.`, followers, createdAt, eligible: true };
+}
+
+/** A post id from a post link (x.com/name/status/123…) or a bare id. */
+export const postIdFrom = (v: string | undefined | null) => (v ? (v.match(/status(?:es)?\/(\d{5,25})/)?.[1] ?? (/^\d{5,25}$/.test(v.trim()) ? v.trim() : null)) : null);
+
+let pinnedCache: { id: string | null; at: number } | null = null;
+
+/** The post the X tasks are about: X_PINNED_POST (a link or id) if set, else the project account's pinned post (cached 10 min). */
+export async function pinnedPostId(projectHandle: string): Promise<string | null> {
+  const fixed = postIdFrom(process.env.X_PINNED_POST);
+  if (fixed) return fixed;
+  if (pinnedCache && Date.now() - pinnedCache.at < 600_000) return pinnedCache.id;
+  const r = await x<{ data?: { pinned_tweet_id?: string } }>(`/users/by/username/${encodeURIComponent(projectHandle)}?user.fields=pinned_tweet_id`);
+  // Keep the last good answer if X can't be reached.
+  if (r || !pinnedCache) pinnedCache = { id: r?.data?.pinned_tweet_id ?? pinnedCache?.id ?? null, at: Date.now() };
+  return pinnedCache.id;
+}
+
+export type XEngagement = { like: boolean; reply: boolean; repost: boolean; quote: boolean };
+
+/**
+ * What this X account has done with a post, from its own latest 100 posts (replies, reposts and quotes show up there
+ * with what they point at) and its latest 100 likes. Null without X API access or if X can't be reached.
+ */
+export async function checkEngagement(userId: string, postId: string): Promise<XEngagement | null> {
+  const id = encodeURIComponent(userId);
+  type Ref = { type: "retweeted" | "quoted" | "replied_to"; id: string };
+  const [posts, likes] = await Promise.all([
+    x<{ data?: { id: string; referenced_tweets?: Ref[] }[] }>(`/users/${id}/tweets?max_results=100&tweet.fields=referenced_tweets`),
+    x<{ data?: { id: string }[] }>(`/users/${id}/liked_tweets?max_results=100`),
+  ]);
+  if (!posts && !likes) return null;
+  const refs = (posts?.data ?? []).flatMap((t) => t.referenced_tweets ?? []).filter((r) => r.id === postId);
+  return {
+    like: Boolean(likes?.data?.some((t) => t.id === postId)),
+    reply: refs.some((r) => r.type === "replied_to"),
+    repost: refs.some((r) => r.type === "retweeted"),
+    quote: refs.some((r) => r.type === "quoted"),
+  };
 }

@@ -7,7 +7,7 @@ import { useSession } from "@/lib/session";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { CopyButton } from "./copy-button";
 
-export type TaskView = { id: string; group: "start" | "daily"; title: string; detail: string; points: number; href?: string; action?: "link-x" | "follow-x" };
+export type TaskView = { id: string; group: "x" | "post" | "daily"; title: string; detail: string; points: number; href?: string; action?: "link-x" | "follow-x" | "like" | "reply" | "repost" | "quote" };
 export type PointsView = {
   points: number;
   rank: number | null;
@@ -15,6 +15,7 @@ export type PointsView = {
   xHandle: string | null;
   followState: "none" | "pending" | "verified";
   done: string[];
+  postId: string | null;
   invitesPaid: number;
   invitesWaiting: number;
 };
@@ -55,6 +56,13 @@ export function PointsClient({
     router.refresh();
   };
   const recordX = async () => call("link_x", "/api/points/x", PRIVY_APP_ID ? await x.getTokens() : {});
+  const postId = p?.postId ?? null;
+  const postUrl = postId ? `https://x.com/${projectX}/status/${postId}` : null;
+  const onX = (href: string, label: string) => (
+    <a href={href} target="_blank" rel="noreferrer" className="btn btn-off h-8 px-3 text-[10.5px]">
+      {label} ↗
+    </a>
+  );
 
   const actionFor = (t: TaskView) => {
     if (!me) return null;
@@ -68,17 +76,12 @@ export function PointsClient({
           Link X
         </button>
       );
-    if (t.action === "follow-x")
-      return (
-        <span className="flex gap-1.5">
-          <a href={`https://x.com/intent/follow?screen_name=${projectX}`} target="_blank" rel="noreferrer" className="btn btn-off h-8 px-3 text-[10.5px]">
-            Follow ↗
-          </a>
-          <button disabled={!!busy || !p?.xHandle} title={p?.xHandle ? undefined : "Link X first"} onClick={() => void call("follow_x", "/api/points/verify-follow")} className="btn btn-on h-8 px-3 text-[10.5px]">
-            {busy === "follow_x" ? "Checking…" : "Check"}
-          </button>
-        </span>
-      );
+    if (t.action === "follow-x") return onX(`https://x.com/intent/follow?screen_name=${projectX}`, "Follow");
+    if (t.group === "post" && !postId) return <span className="mono text-[10.5px] text-dim">Soon</span>;
+    if (t.action === "like") return onX(`https://x.com/intent/like?tweet_id=${postId}`, "Like");
+    if (t.action === "reply") return onX(`https://x.com/intent/tweet?in_reply_to=${postId}`, "Reply");
+    if (t.action === "repost") return onX(`https://x.com/intent/retweet?tweet_id=${postId}`, "Repost");
+    if (t.action === "quote") return onX(`https://x.com/intent/tweet?url=${encodeURIComponent(postUrl ?? "")}`, "Quote");
     if (t.href)
       return (
         <Link href={t.href} className="btn btn-off h-8 px-3 text-[10.5px]">
@@ -88,7 +91,7 @@ export function PointsClient({
     return null;
   };
 
-  const group = (g: "start" | "daily") => tasks.filter((t) => t.group === g);
+  const group = (...g: TaskView["group"][]) => tasks.filter((t) => g.includes(t.group));
   const list = (items: TaskView[]) => (
     <ol className="border-t border-line">
       {items.map((t) => {
@@ -112,8 +115,10 @@ export function PointsClient({
   );
   const link = p ? `${siteUrl}/s/${p.code}` : "";
   const shareText = `I'm on @${projectX}: SocialFi on Elysium. Every profile has a key, every key opens a holders chat.`;
-  const start = group("start");
-  const startDone = start.filter((t) => done.has(t.id)).length;
+  const xTasks = group("x", "post");
+  const xDone = xTasks.filter((t) => done.has(t.id)).length;
+  // One check for everything: with X linked it also checks X (follow and the pinned post); otherwise just this site.
+  const check = () => (p?.xHandle ? call("sync", "/api/points/verify-x") : call("sync", "/api/points/sync"));
 
   return (
     <>
@@ -125,7 +130,7 @@ export function PointsClient({
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3.5 sm:px-6">
-          <button disabled={!!busy} onClick={() => void call("sync", "/api/points/sync")} className="btn btn-off h-9 px-4 text-[11px]">
+          <button disabled={!!busy} onClick={() => void check()} className="btn btn-off h-9 px-4 text-[11px]">
             {busy === "sync" ? "Checking…" : "Check my tasks"}
           </button>
           {msg && <span className="mono text-[11.5px] text-soft">{msg}</span>}
@@ -134,12 +139,21 @@ export function PointsClient({
 
       <section className="pb-6 pt-5">
         <div className="flex items-baseline justify-between px-4 pb-3 sm:px-5">
-          <span className="label">Get started</span>
+          <span className="label">On X</span>
           <span className="mono text-[11px] text-muted">
-            {startDone}/{start.length} done
+            {xDone}/{xTasks.length} done
           </span>
         </div>
-        {list(start)}
+        {postUrl && (
+          <a href={postUrl} target="_blank" rel="noreferrer" className="mx-4 mb-3 flex items-center justify-between border border-white/15 px-3.5 py-2.5 text-[13px] text-soft hover:text-text sm:mx-5">
+            <span>
+              Pinned post by <b className="text-text">@{projectX}</b>
+            </span>
+            <span className="mono text-[11px]">Open ↗</span>
+          </a>
+        )}
+        {list(xTasks)}
+        {me && <p className="mono px-4 pt-3 text-[11px] text-muted sm:px-5">Done something on X? Tap Check my tasks. A new pinned post means a new round.</p>}
       </section>
 
       <section className="pb-6">
@@ -153,7 +167,7 @@ export function PointsClient({
       <section id="invite" className="scroll-mt-16 border-t border-line px-4 pb-8 pt-5 sm:px-5">
         <span className="label">Invite friends</span>
         <p className="mt-2 max-w-lg text-[14px] leading-relaxed text-soft">
-          <b className="text-text">+{invitePoints}</b> for each friend who joins through your link, links X and finishes {inviteAfter} starter tasks. Sign-ups from your own network don&apos;t count.
+          <b className="text-text">+{invitePoints}</b> for each friend who joins through your link, links X and finishes {inviteAfter} tasks. Sign-ups from your own network don&apos;t count.
         </p>
         {me && p ? (
           <div className="mt-4 space-y-3">
