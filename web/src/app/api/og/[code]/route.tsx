@@ -75,7 +75,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ fontFamily: "Newsreader", fontWeight: 500, fontSize: 72, lineHeight: 1.04, maxWidth: 820 }}>{SITE.tagline}</div>
             <div style={{ fontFamily: "Inter", fontSize: 28, color: "#D4D4D4" }}>
-              {u?.who ? `@${u.who} saved you a spot.` : "Rooms for holders. Calls with receipts. Keys that share the fees."}
+              {u?.who ? `@${u.who} saved you a spot.` : "Every profile has a key. Every key opens a holders chat."}
             </div>
           </div>
 
