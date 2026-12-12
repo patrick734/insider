@@ -17,7 +17,7 @@ import {RoomSwap} from "../src/RoomSwap.sol";
 ///   POOL_FEE      Montra pools' fee field (default 0x800000, the dynamic-fee flag)
 ///   TICK_SPACING  Montra pools' tick spacing (default 200)
 ///   SWAP_FEE_BPS  in-app swap fee to the host's splitter (default 100 = 1%, at most 200)
-///   KEY_PRICE_SCALE  multiplies the key curve (base: first key 0.002); default 100, so the first key costs 0.2 HYPE
+///   KEY_PRICE_SCALE  multiplies the key curve (base: first key 0.002); default 10, so the first key costs 0.02 HYPE
 ///   WRAPPED       wrapped HYPE, only used to unwrap stray deposits in splitters (default none)
 contract Deploy is Script {
     function run() external {
@@ -30,7 +30,7 @@ contract Deploy is Script {
         int24 tickSpacing = int24(vm.envOr("TICK_SPACING", int256(200)));
         uint16 swapFeeBps = uint16(vm.envOr("SWAP_FEE_BPS", uint256(100)));
         address wrapped = vm.envOr("WRAPPED", address(0));
-        uint256 priceScale = vm.envOr("KEY_PRICE_SCALE", uint256(100));
+        uint256 priceScale = vm.envOr("KEY_PRICE_SCALE", uint256(10));
 
         vm.startBroadcast();
         RoomKeys keys = new RoomKeys(owner, treasury, priceScale);

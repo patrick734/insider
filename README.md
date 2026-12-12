@@ -28,7 +28,7 @@ services/indexer/   Reads the contracts and room coins into Postgres; confirms s
 - **Chain:** Elysium mainnet (chain 99901, native coin HYPE). Coins launch on Montra and trade in its Uniswap v4
   pools (native HYPE against the coin, Montra's hook, dynamic fee, tick spacing 200).
 - **Keys (RoomKeys):** price `(0.002 + 0.00015·s + 0.000002·min(s,40)²) × PRICE_SCALE` HYPE (scale set at deploy;
-  100 by default, so the first key is 0.2 HYPE); 8% fee (4% host, 2% protocol, 2% holders); a flip
+  10 by default, so the first key is 0.02 HYPE); 8% fee (4% host, 2% protocol, 2% holders); a flip
   fee from 4% down to 0 over 24 hours that goes to holders; creator's first key locked; 2-5 minute creator-only
   window; at most 5 keys and 10% of supply per buy; 30-minute sell cooldown. Holder rewards stream over 3 days, so
   buying right before a payout earns little. Fee changes are timelocked (2 days) and hard-capped (10%).

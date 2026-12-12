@@ -2,7 +2,7 @@
  * The key curve, mirrored from RoomKeys.sol so prices show without a chain read. All values in wei of the native coin.
  * NEXT_PUBLIC_KEY_PRICE_SCALE must match the deployed RoomKeys' PRICE_SCALE (the deploy script prints it).
  */
-const SCALE = BigInt(process.env.NEXT_PUBLIC_KEY_PRICE_SCALE || "100");
+const SCALE = BigInt(process.env.NEXT_PUBLIC_KEY_PRICE_SCALE || "10");
 const P0 = 2_000_000_000_000_000n * SCALE; // 0.002 × scale
 const ALPHA = 150_000_000_000_000n * SCALE; // 0.00015 × scale
 const BETA = 2_000_000_000_000n * SCALE; // 0.000002 × scale
