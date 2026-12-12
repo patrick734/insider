@@ -22,7 +22,7 @@ export function ReplyBox({ postId }: { postId: string }) {
     <div className="flex gap-2 border-b border-line px-4 py-3 sm:px-5">
       <input value={body} onChange={(e) => setBody(e.target.value.slice(0, 500))} onKeyDown={(e) => e.key === "Enter" && void reply()} placeholder="Post your reply" className="input min-w-0 flex-1" />
       <button disabled={!body.trim()} onClick={() => void reply()} className="btn btn-on h-10">
-        REPLY
+        Reply
       </button>
       {error && <p className="mono text-[11px] text-accent-soft">{error}</p>}
     </div>

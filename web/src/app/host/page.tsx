@@ -21,10 +21,10 @@ export default async function Host() {
   return (
     <>
       <Main>
-        <PageHeader title="Host a room" sub="FOUNDING HOSTS" />
+        <PageHeader title="Host a room" sub="Founding hosts" />
         <section className="panel mx-4 mt-4 p-5 sm:mx-5">
           <Corners />
-          <span className="label">// HOW HOSTING PAYS</span>
+          <span className="label">How hosting pays</span>
           <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-body">
             {[
               "Your room's holders chat, call trades and swap the coin without leaving the room.",
@@ -69,20 +69,20 @@ async function Dashboard({ hostAddress, rooms }: { hostAddress: string; rooms: R
     <>
       <div className="mx-4 mt-4 grid grid-cols-2 gap-2 sm:mx-5 sm:grid-cols-4">
         {[
-          ["KEY FEES EARNED", eth(String(earned.key_fees))],
-          ["SWAP FEES EARNED", eth(String(earned.swap_fees))],
-          ["PAID TO HOLDERS", eth(String(earned.to_holders))],
-          ["KEY HOLDERS", String(earned.holders)],
+          ["Key fees earned", eth(String(earned.key_fees))],
+          ["Swap fees earned", eth(String(earned.swap_fees))],
+          ["Paid to holders", eth(String(earned.to_holders))],
+          ["Key holders", String(earned.holders)],
         ].map(([k, v]) => (
           <div key={k} className="panel p-3">
-            <span className="mono text-[9.5px] tracking-[0.12em] text-muted">{k}</span>
+            <span className="mono text-[9.5px] text-muted">{k}</span>
             <b className="mono mt-1.5 block text-lg">{v}</b>
           </div>
         ))}
       </div>
       <p className="mono mx-4 mt-2 text-[10.5px] text-dim sm:mx-5">Withdraw key fees from Wallet. Swap fees arrive in your wallet when a room&apos;s splitter pays out.</p>
       <section className="mt-4">
-        <span className="label px-4 sm:px-5">// YOUR ROOMS</span>
+        <span className="label px-4 sm:px-5">Your rooms</span>
         <div className="divide-line mt-2 border-y border-line">
           {rooms.map((r, i) => (
             <Link key={r.id} href={`/rooms/${r.slug}`} className="flex items-center gap-3 px-4 py-3 text-text hover:text-text sm:px-5">

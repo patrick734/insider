@@ -54,8 +54,8 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
   if (!me)
     return (
       <div className="border-b border-line px-4 py-6 sm:px-6">
-        <button onClick={login} disabled={signingIn} className="btn btn-on h-12 px-6 text-[13px] shadow-[0_0_30px_rgba(46,168,255,0.6)]">
-          {signingIn ? "SIGNING YOU IN…" : error ? "TRY AGAIN" : "JOIN WITH X"}
+        <button onClick={login} disabled={signingIn} className="btn btn-on h-12 px-6 text-[13px]">
+          {signingIn ? "Signing you in…" : error ? "Try again" : "Join with X"}
         </button>
         <p className={`mono mt-3 text-[11px] ${error ? "text-accent-soft" : "text-dim"}`}>{error ?? "Sign in with X. Your wallet can come later."}</p>
       </div>
@@ -64,9 +64,9 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
   const link = w?.code ? `${siteUrl}/s/${w.code}` : "";
   const shareText = `I'm on the @${projectX} founder list. Rooms for coin holders on Base, with receipts on every call.`;
   const step = (done: boolean, n: string, title: string, children: React.ReactNode) => (
-    <div className={`panel p-4 ${done ? "" : "border-accent/50"}`}>
+    <div className={`panel p-4 ${done ? "" : "border-white/15"}`}>
       <div className="flex items-center gap-3">
-        <span className={`mono grid h-7 w-7 flex-none place-items-center text-[11px] font-bold ${done ? "bg-accent text-on-accent" : "border border-accent/50 text-accent"}`}>{done ? "✓" : n}</span>
+        <span className={`mono grid h-7 w-7 flex-none place-items-center text-[11px] font-bold ${done ? "bg-accent text-on-accent" : "border border-white/15 text-accent"}`}>{done ? "✓" : n}</span>
         <b className="flex-1">{title}</b>
       </div>
       <div className="mt-3 pl-10">{children}</div>
@@ -76,33 +76,33 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
   return (
     <section className="space-y-2.5 border-b border-line px-4 py-6 sm:px-6">
       {w?.founderNo && (
-        <div className="panel mb-4 border-accent p-4 shadow-[0_0_30px_rgba(46,168,255,0.35)]">
+        <div className="panel mb-4 p-4">
           <Corners />
-          <span className="label">// YOU&apos;RE IN</span>
-          <b className="mono glow mt-1 block text-2xl text-accent">FOUNDER #{w.founderNo}</b>
+          <span className="label">You&apos;re in</span>
+          <b className="serif mt-1 block text-3xl text-parchment">Founder #{w.founderNo}</b>
           <span className="text-sm text-muted">Your badge shows on your profile when the app opens.</span>
         </div>
       )}
       {step(!!w?.xHandle, "1", w?.xHandle ? `X linked: @${w.xHandle}` : "Link your X account", w?.xHandle ? <span className="text-sm text-muted">One spot per X account.</span> : (
         x.username ? (
           <button disabled={busy} onClick={() => void recordX()} className="btn btn-on">
-            {busy ? "CHECKING…" : `CONFIRM @${x.username}`}
+            {busy ? "Checking…" : `Confirm @${x.username}`}
           </button>
         ) : (
           <button disabled={busy} onClick={x.link} className="btn btn-on">
-            LINK X
+            Link X
           </button>
         )
       ))}
       {step(w?.followState === "verified", "2", `Follow @${projectX} on X`, w?.followState === "verified" ? <span className="text-sm text-muted">Follow checked. You&apos;re verified.</span> : (
         <div className="flex flex-wrap items-center gap-2">
           <a href={`https://x.com/intent/follow?screen_name=${projectX}`} target="_blank" rel="noreferrer" className="btn btn-off">
-            FOLLOW ON X ↗
+            Follow on X ↗
           </a>
           <button disabled={busy || !w?.xHandle} onClick={() => void call("/api/waitlist/verify-follow")} className="btn btn-on">
-            {busy ? "CHECKING…" : "I'VE FOLLOWED"}
+            {busy ? "Checking…" : "I've followed"}
           </button>
-          {w?.followState === "pending" && <span className="mono text-[11px] text-accent-soft">PENDING CHECK</span>}
+          {w?.followState === "pending" && <span className="mono text-[11px] text-accent-soft">Pending check</span>}
         </div>
       ))}
       {step(false, "3", "Share your link", (
@@ -112,14 +112,14 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
             <CopyButton text={link} />
           </div>
           <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link)}`} target="_blank" rel="noreferrer" className="btn btn-off">
-            POST ON X ↗
+            Post on X ↗
           </a>
           <div className="mono flex flex-wrap gap-x-5 gap-y-1 pt-1 text-[11.5px] text-muted">
             <span>
-              <b className="text-text">{w?.verifiedInvites ?? 0}</b> VERIFIED INVITES
+              <b className="text-text">{w?.verifiedInvites ?? 0}</b> verified invites
             </span>
             <span>
-              <b className="text-text">{w?.pendingInvites ?? 0}</b> WAITING TO VERIFY
+              <b className="text-text">{w?.pendingInvites ?? 0}</b> waiting to verify
             </span>
             <span>
               RANK <b className="text-text">{w?.rank ? `#${w.rank}` : "—"}</b>

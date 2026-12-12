@@ -16,8 +16,8 @@ export default async function Bookmarks() {
   return (
     <>
       <Main>
-        <PageHeader title="Bookmarks" sub="ONLY YOU CAN SEE THESE" />
-        {posts.length ? <PostList posts={posts} /> : <Empty title="// NOTHING SAVED YET">Tap the bookmark on any post to keep it here.</Empty>}
+        <PageHeader title="Bookmarks" sub="Only you can see these" />
+        {posts.length ? <PostList posts={posts} /> : <Empty title="Nothing saved yet">Tap the bookmark on any post to keep it here.</Empty>}
       </Main>
       <Rail />
     </>

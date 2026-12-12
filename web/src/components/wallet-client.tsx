@@ -64,35 +64,35 @@ export function WalletClient(p: Props) {
   return (
     <>
       <div className="mono flex items-center gap-2.5 px-4 pt-3.5 text-xs text-muted sm:px-5">
-        <span>WALLET</span>
+        <span>Wallet</span>
         <b className="font-medium text-text">{shortAddr(p.address)}</b>
         <button
           aria-label="Copy address"
           onClick={() => (navigator.clipboard.writeText(p.address), setCopied(true), setTimeout(() => setCopied(false), 1500))}
           className="text-accent-soft"
         >
-          {copied ? "COPIED" : <Icon name="copy" size={14} />}
+          {copied ? "Copied" : <Icon name="copy" size={14} />}
         </button>
       </div>
       <section className="panel mx-4 mt-3.5 p-4 sm:mx-5 sm:p-5">
         <Corners />
-        <span className="label">// BALANCE</span>
+        <span className="label">Balance</span>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3.5">
-          <b className="mono glow text-[34px] font-bold sm:text-[40px]">{balance === null ? "—" : eth(balance)}</b>
-          <span className="mono text-sm text-muted">ETH ON {chain.name.toUpperCase()}</span>
+          <b className="mono text-[34px] font-bold sm:text-[40px]">{balance === null ? "—" : eth(balance)}</b>
+          <span className="mono text-sm text-muted">ETH on {chain.name}</span>
         </div>
         <span className="mono mt-1.5 block text-xs text-accent">{BigInt(p.earned.week) > 0n ? `${eth(p.earned.week, { sign: true })} earned from rooms, keys and tips this week` : "Earn from hosting rooms, your keys and tips."}</span>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button onClick={() => setDeposit(true)} className="btn btn-on h-[38px] px-[18px]">
-            DEPOSIT
+            Deposit
           </button>
           <a href={`${chain.blockExplorers?.default.url}/address/${p.address}`} target="_blank" rel="noreferrer" className="btn btn-off h-[38px] px-[18px]">
-            HISTORY ↗
+            History ↗
           </a>
           <Link href="/explore?tab=tokens" className="btn btn-off h-[38px] px-[18px]">
-            SWAP
+            Swap
           </Link>
-          <button disabled={claimable === 0n} onClick={() => void claimAll()} className="btn btn-off h-[38px] border-accent px-[18px] text-accent-soft">
+          <button disabled={claimable === 0n} onClick={() => void claimAll()} className="btn btn-off h-[38px] px-[18px]">
             CLAIM {claimable > 0n ? eth(claimable) : ""}
           </button>
         </div>
@@ -101,17 +101,17 @@ export function WalletClient(p: Props) {
       {deposit && <DepositSheet address={p.address} balance={balance} onClose={() => setDeposit(false)} />}
       <div className="mx-4 mt-2.5 grid grid-cols-3 gap-2 sm:mx-5 sm:gap-2.5">
         {[
-          ["ROOM FEES · 30D", p.earned.roomFees],
-          ["KEY FEES · 30D", p.earned.keyFees],
-          ["TIPS · 30D", p.earned.tips],
+          ["Room fees · 30d", p.earned.roomFees],
+          ["Key fees · 30d", p.earned.keyFees],
+          ["Tips · 30d", p.earned.tips],
         ].map(([k, v]) => (
           <div key={k} className="panel p-3 sm:p-3.5">
-            <span className="mono text-[8.5px] tracking-[0.12em] text-muted sm:text-[10px]">{k}</span>
+            <span className="mono text-[8.5px] text-muted sm:text-[10px]">{k}</span>
             <b className="mono mt-1.5 block text-[15px] sm:text-[19px]">{eth(v)}</b>
           </div>
         ))}
       </div>
-      <Tabs tabs={p.tabs} className="mt-4 border-b border-accent/22" />
+      <Tabs tabs={p.tabs} className="mt-4 border-b border-white/10" />
 
       {p.tab === "tokens" && (
         <div className="divide-line">
@@ -147,7 +147,7 @@ export function WalletClient(p: Props) {
           {p.activity.length === 0 && <p className="px-5 py-6 font-sans text-sm text-muted">Nothing yet.</p>}
           {p.activity.map((a) => (
             <a key={a.txHash + a.kind} href={`${chain.blockExplorers?.default.url}/tx/${a.txHash}`} target="_blank" rel="noreferrer" className="grid grid-cols-[60px_1fr_auto_40px] items-center gap-3 px-4 py-3 text-soft sm:px-5">
-              <span className={a.buy ? "font-bold text-accent" : "text-[#BFC9D4]"}>{a.kind === "tip" ? "TIP" : a.buy ? "BUY" : "SELL"}</span>
+              <span className={a.buy ? "font-bold text-accent" : "text-soft"}>{a.kind === "tip" ? "Tip" : a.buy ? "Buy" : "Sell"}</span>
               <span className="truncate">
                 {a.kind === "key" ? `${a.amount} key${a.amount === "1" ? "" : "s"} of @${a.other ?? "?"}` : a.kind === "swap" ? `$${a.other ?? "coin"} swap` : `@${a.other ?? "?"}`}
               </span>

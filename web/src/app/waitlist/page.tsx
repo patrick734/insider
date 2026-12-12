@@ -21,22 +21,22 @@ export default async function Waitlist() {
         <section className="relative overflow-hidden border-b border-line px-4 pb-8 pt-10 sm:px-6">
           <div className="art pointer-events-none absolute inset-0 opacity-60" style={{ ["--x" as string]: "85%", ["--y" as string]: "10%" }} />
           <div className="relative">
-            <span className="label">// FOUNDER WAITLIST</span>
-            <h1 className="mt-3 max-w-xl text-[34px] font-bold leading-[1.05] sm:text-[44px]">{SITE.tagline}</h1>
+            <span className="label">Founder waitlist</span>
+            <h1 className="serif mt-3 max-w-xl text-[38px] leading-[1.05] sm:text-[52px]">{SITE.tagline}</h1>
             <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-soft">
               Rooms for the people already holding a coin. Live calls with receipts. Keys that share in a room&apos;s fees. The first {FOUNDER_SPOTS} verified members are the founders.
             </p>
             <div className="panel mt-6 max-w-md p-4">
               <Corners />
               <div className="flex items-baseline justify-between">
-                <span className="mono text-[10.5px] tracking-[0.14em] text-muted">FOUNDER SPOTS LEFT</span>
+                <span className="mono text-[10.5px] text-muted">Founder spots left</span>
                 <span className="mono text-[11px] text-dim">
-                  {taken}/{FOUNDER_SPOTS} TAKEN
+                  {taken}/{FOUNDER_SPOTS} taken
                 </span>
               </div>
-              <b className="mono glow mt-1 block text-[40px] leading-none text-accent">{left}</b>
+              <b className="serif mt-1 block text-[44px] leading-none text-parchment">{left}</b>
               <span className="mt-3 block h-1.5 bg-accent/10">
-                <span className="block h-full bg-accent shadow-[0_0_10px_rgba(46,168,255,0.7)]" style={{ width: `${Math.round((taken / FOUNDER_SPOTS) * 100)}%` }} />
+                <span className="block h-full bg-accent" style={{ width: `${Math.round((taken / FOUNDER_SPOTS) * 100)}%` }} />
               </span>
             </div>
             <p className="mono mt-4 text-[11px] leading-relaxed text-muted">No token. No points. No airdrop. Founders get a badge and early access, nothing else.</p>
@@ -45,7 +45,7 @@ export default async function Waitlist() {
 
         <WaitlistClient initial={mine} projectX={PROJECT_X_HANDLE} siteUrl={SITE.url} />
 
-        <Section label="// HOW IT WORKS">
+        <Section label="How it works">
           <div className="grid gap-2 px-4 pb-2 sm:grid-cols-2 sm:px-5">
             {[
               ["01", "Sign in with X", "One spot per X account. A wallet is optional now and needed later for higher tiers."],
@@ -62,7 +62,7 @@ export default async function Waitlist() {
           </div>
         </Section>
 
-        <Section label="// LEADERBOARD · VERIFIED INVITES">
+        <Section label="Leaderboard · verified invites">
           {board.length === 0 ? (
             <p className="px-5 pb-8 text-sm text-muted">No verified invites yet. Be first on the board.</p>
           ) : (
@@ -75,13 +75,13 @@ export default async function Waitlist() {
                     <b className="truncate">{displayName(r)}</b>
                     <span className="mono truncate text-[11px] text-muted">
                       {r.xHandle ? `@${r.xHandle} on X` : `@${r.handle}`}
-                      {r.founderNo ? ` · FOUNDER #${r.founderNo}` : ""}
-                      {r.held ? " · IN REVIEW" : ""}
+                      {r.founderNo ? ` · Founder #${r.founderNo}` : ""}
+                      {r.held ? " · In review" : ""}
                     </span>
                   </span>
                   <span className="mono flex flex-col items-end text-[11px]">
                     <b className="text-[15px] text-accent">{r.points}</b>
-                    <span className="text-dim">VERIFIED</span>
+                    <span className="text-dim">Verified</span>
                   </span>
                 </div>
               ))}

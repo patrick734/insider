@@ -31,7 +31,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
   const [saved, setSaved] = useState(post.bookmarked);
   const [busy, setBusy] = useState(false);
   const u = post.user;
-  // A strong verified record (10+ trades, 60%+ wins over 30 days) makes the call card glow.
+  // A strong verified record (10+ trades, 60%+ wins over 30 days) makes the call card.
   const trusted = !!u.record && u.record.trades >= 10 && u.record.winRate >= 0.6;
 
   const toggle = async (what: "like" | "repost" | "bookmark") => {
@@ -71,18 +71,18 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         <Avatar user={u} size={compactCards ? 36 : 42} on={u.isOfficial || (!!u.pnlWei && BigInt(u.pnlWei) > 10n ** 18n)} />
       </Link>
       <div className="min-w-0 flex-1">
-        {post.pinned && <div className="mono mb-1 text-[10.5px] tracking-[0.14em] text-muted">▲ PINNED</div>}
+        {post.pinned && <div className="mb-1 text-[12px] text-muted">Pinned</div>}
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 leading-tight">
           <Link href={profileHref(u)} className="text-[15px] font-semibold text-text hover:text-text">
             {displayName(u)}
           </Link>
-          {u.isOfficial && <span className="mono bg-accent px-1.5 text-[9.5px] font-bold tracking-[0.12em] text-on-accent">OFFICIAL</span>}
+          {u.isOfficial && <span className="rounded-full bg-parchment px-2 text-[11px] font-semibold text-[#17130b]">Official</span>}
           <span className="mono text-xs text-muted">
             {u.handle ? `@${u.handle}` : ""} · {ago(post.createdAt)}
           </span>
           {u.pnlWei && (
-            <span title="Profit on trades checked on-chain, last 30 days" className="mono border border-accent/50 px-1.5 text-[10px] tracking-[0.08em] text-accent-soft">
-              PNL {eth(u.pnlWei, { sign: true })} ✓
+            <span title="Profit on trades checked on-chain, last 30 days" className="mono rounded-full border border-white/15 px-2 text-[11px] text-accent-soft">
+              PnL {eth(u.pnlWei, { sign: true })} ✓
             </span>
           )}
           {post.room && (
@@ -96,7 +96,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         {post.media.length > 0 && (
           <div className={`mt-3 grid gap-1 ${post.media.length > 1 ? "grid-cols-2" : ""}`}>
             {post.media.map((src) => (
-              <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden border border-accent/25">
+              <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden border border-white/10">
                 <img src={src} alt="" loading="lazy" className={`w-full object-cover ${post.media.length > 1 ? "aspect-square" : "max-h-[420px]"}`} />
               </a>
             ))}
@@ -106,8 +106,8 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         {post.trade && (
           <div className={`panel mt-3 px-3.5 py-3 ${trusted ? "trusted" : ""}`}>
             <div className="flex items-center gap-3 sm:gap-3.5">
-              <span className={`mono flex-none px-2 py-1 text-[10.5px] font-bold tracking-[0.12em] ${post.trade.side === "sell" ? "bg-pink text-[#22000f]" : "bg-accent text-on-accent"}`}>
-                {post.trade.side === "sell" ? "SOLD" : "BOUGHT"}
+              <span className={`mono flex-none px-2 py-1 text-[10.5px] font-bold ${post.trade.side === "sell" ? "bg-pink text-[#22000f]" : "bg-accent text-on-accent"}`}>
+                {post.trade.side === "sell" ? "Sold" : "Bought"}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <b className="text-sm font-semibold">
@@ -119,19 +119,19 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
               </div>
               {post.trade.changePct !== null && (
                 <div className="mono flex flex-col items-end gap-0.5">
-                  <b className={`text-[16px] ${post.trade.changePct >= 0 ? "glow text-accent" : "text-[#ff6fb4]"}`}>{pct(post.trade.changePct)}</b>
-                  <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.1em] text-dim">
+                  <b className={`text-[16px] ${post.trade.changePct >= 0 ? "text-accent" : "text-[#ff6fb4]"}`}>{pct(post.trade.changePct)}</b>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-dim">
                     {post.trade.nowMcUsd && <span className="dot !h-1.5 !w-1.5" />}
-                    {post.trade.nowMcUsd ? "LIVE SINCE CALL" : "SINCE CALL"}
+                    {post.trade.nowMcUsd ? "Live since call" : "Since call"}
                   </span>
                 </div>
               )}
             </div>
-            <div className="mono mt-2.5 flex items-center justify-between border-t border-accent/10 pt-2 text-[10px] tracking-[0.08em] text-dim">
-              <span>{post.trade.txHash ? "CHECKED ON BASE ✓" : "RECORDED AT POST TIME"}</span>
+            <div className="mono mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-dim">
+              <span>{post.trade.txHash ? "Checked on base ✓" : "Recorded at post time"}</span>
               {u.record && u.record.trades > 0 && (
                 <span className={trusted ? "text-accent-soft" : ""}>
-                  {Math.round(u.record.winRate * 100)}% WIN · {u.record.trades} CALLS · 30D
+                  {Math.round(u.record.winRate * 100)}% win rate · {u.record.trades} calls · 30d
                 </span>
               )}
             </div>
@@ -139,20 +139,20 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         )}
 
         {post.live?.isLive && (
-          <Link href={`/rooms/${post.live.slug}`} className="mt-3 flex items-center gap-3 border border-accent bg-gradient-to-r from-accent/14 to-accent/3 px-3.5 py-3 text-text hover:text-text">
-            <span className="mono inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.14em] text-accent">
+          <Link href={`/rooms/${post.live.slug}`} className="mt-3 flex items-center gap-3 rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-3 text-text hover:text-text">
+            <span className="mono inline-flex items-center gap-1.5 text-[10.5px] font-bold text-accent">
               <span className="dot" />
-              LIVE
+              Live
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <b className="truncate font-semibold">
                 {post.live.title} · {post.live.liveTitle ?? "live now"}
               </b>
               <span className="mono text-[10.5px] text-muted">
-                {presenceText(post.live).text.toUpperCase()} · {post.live.access === "gated" ? "HOLDERS ONLY" : "OPEN"}
+                {presenceText(post.live).text} · {post.live.access === "gated" ? "Holders only" : "Open"}
               </span>
             </span>
-            <span className="btn btn-on h-[30px] px-3">JOIN</span>
+            <span className="btn btn-on h-[30px] px-3">Join</span>
           </Link>
         )}
 
@@ -169,8 +169,8 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
             <Icon name="like" size={17} />
             {compact(likes)}
           </button>
-          <button onClick={() => void tip()} disabled={busy} className="inline-flex items-center gap-1.5 border border-accent/35 px-2 py-0.5 text-accent-soft hover:bg-accent/10">
-            Ξ TIP{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
+          <button onClick={() => void tip()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 hover:bg-white/[0.06] hover:text-text">
+            Ξ Tip{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
           </button>
           <span className="hidden items-center gap-1.5 sm:inline-flex">
             <Icon name="views" size={17} />

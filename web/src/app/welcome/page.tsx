@@ -22,25 +22,25 @@ export default async function Welcome() {
   const [{ rooms, people }] = await sql()`select (select count(*) from rooms)::int as rooms, (select count(*) from users where handle is not null)::int as people`;
   return (
     <Main>
-      <div className="relative overflow-hidden border-b border-accent/20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(46,168,255,0.22),transparent_65%)]" />
+      <div className="relative overflow-hidden border-b border-white/10">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,135,171,0.22),transparent_65%)]" />
         <div className="relative mx-auto max-w-xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
           <LogoMark size={52} />
-          <span className="label mt-6 block">// WELCOME IN</span>
+          <span className="label mt-6 block">Welcome in</span>
           <h1 className="mt-2 text-[30px] font-bold leading-[1.08] sm:text-[38px]">
             Welcome to {SITE.name}
             {me.xHandle ? <span className="text-accent">, @{me.xHandle}</span> : null}.
           </h1>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-soft">{SITE.tagline} Three quick steps and you&apos;re in a room.</p>
-          <div className="mono mt-5 flex gap-5 text-[11px] tracking-[0.1em] text-muted">
+          <div className="mono mt-5 flex gap-5 text-[11px] text-muted">
             <span>
-              <b className="text-text">{Number(people)}</b> MEMBERS
+              <b className="text-text">{Number(people)}</b> members
             </span>
             <span>
-              <b className="text-text">{Number(rooms)}</b> ROOMS
+              <b className="text-text">{Number(rooms)}</b> rooms
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="dot !h-1.5 !w-1.5" /> BASE
+              <span className="dot !h-1.5 !w-1.5" /> Base
             </span>
           </div>
         </div>

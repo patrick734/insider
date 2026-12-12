@@ -37,7 +37,7 @@ export default async function AdminWaitlist() {
   const left = await foundersLeft();
   const stat = (k: string, v: string | number) => (
     <div className="panel p-3">
-      <span className="mono text-[9.5px] tracking-[0.12em] text-muted">{k}</span>
+      <span className="mono text-[9.5px] text-muted">{k}</span>
       <b className="mono mt-1 block text-xl">{v}</b>
     </div>
   );
@@ -53,11 +53,11 @@ export default async function AdminWaitlist() {
         {stat("APP ACCESS", totals.access)}
       </div>
 
-      <Section label="// TOP 20">
+      <Section label="Top 20">
         <div className="overflow-x-auto px-4 sm:px-5">
           <table className="mono w-full min-w-[820px] text-[12px]">
             <thead>
-              <tr className="text-left text-[10px] tracking-[0.12em] text-dim">
+              <tr className="text-left text-[10px] text-dim">
                 {["#", "MEMBER", "X FOLLOWERS", "X AGE", "VERIFIED INVITES", "REJECTED", "SAME NETWORK", "STATUS", ""].map((h) => (
                   <th key={h} className="px-2 py-2 font-normal">
                     {h}
@@ -67,7 +67,7 @@ export default async function AdminWaitlist() {
             </thead>
             <tbody>
               {top.map((u, i) => (
-                <tr key={String(u.id)} className="border-t border-accent/10">
+                <tr key={String(u.id)} className="border-t border-white/10">
                   <td className="px-2 py-2.5 text-dim">{i + 1}</td>
                   <td className="px-2 py-2.5">
                     <b className="text-text">@{(u.x_handle as string) ?? (u.handle as string)}</b>
@@ -90,7 +90,7 @@ export default async function AdminWaitlist() {
         </div>
       </Section>
 
-      <Section label="// SAME-NETWORK CLUSTERS (3+ SIGN-UPS)">
+      <Section label="Same-network clusters (3+ sign-ups)">
         <div className="space-y-1.5 px-4 pb-2 sm:px-5">
           {clusters.length === 0 && <p className="text-sm text-muted">None.</p>}
           {clusters.map((c) => (

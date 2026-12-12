@@ -36,12 +36,12 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-      <section role="dialog" aria-label="Deposit" className="relative max-h-[92vh] w-full max-w-md overflow-y-auto border-t border-accent bg-[#02070D] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(46,168,255,0.22)] sm:border sm:p-5">
+      <section role="dialog" aria-label="Deposit" className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0e0d0b] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(99,135,171,0.22)] sm:border sm:p-5">
         <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35 sm:hidden" />
         <div className="flex items-center justify-between">
-          <span className="label">// DEPOSIT</span>
+          <span className="label">Deposit</span>
           <button onClick={onClose} className="mono text-[11px] text-muted hover:text-text">
-            CLOSE ✕
+            Close ✕
           </button>
         </div>
 
@@ -60,14 +60,14 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
 
         <div className="mono mt-4 grid grid-cols-2 gap-2 text-[10.5px]">
           <div className="panel p-2.5">
-            <span className="block tracking-[0.12em] text-muted">NETWORK</span>
+            <span className="block text-muted">Network</span>
             <b className="mt-1 flex items-center gap-1.5 text-[12.5px] text-text">
               <span className="dot !h-1.5 !w-1.5" />
-              {chain.name.toUpperCase()} · {chain.id}
+              {chain.name} · {chain.id}
             </b>
           </div>
           <div className="panel p-2.5">
-            <span className="block tracking-[0.12em] text-muted">BALANCE</span>
+            <span className="block text-muted">Balance</span>
             <b className="mt-1 block text-[12.5px] text-text">{balance === null ? "—" : `${eth(balance, { symbol: false })} ETH`}</b>
           </div>
         </div>
@@ -77,8 +77,8 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
           <div className="h-[184px] w-[184px] bg-white p-1.5" aria-label="QR code of your wallet address">
             {qr ? <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} /> : null}
           </div>
-          <span className="mono block text-[10px] tracking-[0.12em] text-muted">
-            {walletKind === "made" ? "WALLET MADE FOR YOUR SIGN-IN" : walletKind === "connected" ? "YOUR CONNECTED WALLET" : "YOUR WALLET"}
+          <span className="mono block text-[10px] text-muted">
+            {walletKind === "made" ? "Wallet made for your sign-in" : walletKind === "connected" ? "Your connected wallet" : "Your wallet"}
           </span>
           <code className="mono block w-full break-all text-center text-[13px] leading-relaxed text-text">{address}</code>
         </div>
@@ -89,10 +89,10 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={copy} className="btn btn-on h-11">
-            {copied ? "COPIED" : "COPY ADDRESS"}
+            {copied ? "Copied" : "Copy address"}
           </button>
           <a href={`${chain.blockExplorers?.default.url}/address/${address}`} target="_blank" rel="noreferrer" className="btn btn-off h-11">
-            BASESCAN ↗
+            Basescan ↗
           </a>
         </div>
       </section>

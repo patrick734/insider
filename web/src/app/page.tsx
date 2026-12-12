@@ -36,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <Composer rooms={myRooms.map((r) => ({ id: String(r.id), title: r.title as string }))} autoFocus={sp.compose === "1"} />
         {live.length > 0 && (
           <section aria-label="Live rooms" className="border-b border-line pb-4 pt-3.5">
-            <div className="label px-4 pb-2.5 sm:px-5">// LIVE NOW</div>
+            <div className="label px-4 pb-2.5 sm:px-5">Live now</div>
             <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 sm:px-5">
               {live.map((r) => (
                 <Link key={r.id} href={`/rooms/${r.slug}`} {...heatProps(r.heat)} className={`panel heat flex w-[156px] flex-none flex-col gap-1.5 p-2.5 text-text hover:text-text`}>
@@ -56,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           </section>
         )}
         {posts.length === 0 ? (
-          <Empty title={tab === "following" ? "// NOTHING FROM PEOPLE YOU FOLLOW YET" : "// NO POSTS YET"}>
+          <Empty title={tab === "following" ? "Nothing from people you follow yet" : "No posts yet"}>
             {tab === "following" ? "Follow hosts and callers from Explore, and their posts show up here." : "Be the first: post a call above."}
           </Empty>
         ) : (

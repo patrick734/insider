@@ -240,7 +240,7 @@ export default function Page() {
   return (
     <>
       <Main>
-        <PageHeader title="Terms" sub={`LAST UPDATED ${UPDATED.toUpperCase()}`} />
+        <PageHeader title="Terms" sub={`Last updated ${UPDATED}`} />
         <LegalDoc
           summary={[
             `${SITE.name} is software on Base. You keep your own wallet; we never ask for your seed phrase.`,

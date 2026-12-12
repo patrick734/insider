@@ -27,9 +27,9 @@ export const MORE: { href: string; label: string; icon: IconName; tag?: string }
   { href: "/watchlist", label: "Watchlist", icon: "star" },
   { href: "/wallet?tab=keys", label: "Keys portfolio", icon: "key" },
   { href: "/explore?tab=users", label: "Leaderboard", icon: "board" },
-  { href: "/waitlist", label: "Invite & earn", icon: "plus", tag: "FOUNDERS" },
+  { href: "/waitlist", label: "Invite & earn", icon: "plus", tag: "Founders" },
   { href: "/fees", label: "Fee discounts", icon: "discount" },
-  { href: "/launch", label: "Launch a coin", icon: "rocket", tag: "LATER" },
+  { href: "/launch", label: "Launch a coin", icon: "rocket", tag: "Later" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
@@ -60,9 +60,9 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
         <LogoMark />
         <Wordmark />
       </Link>
-      <Link href="/host" className="mb-3.5 block border border-accent bg-accent/8 p-3 shadow-[0_0_18px_rgba(46,168,255,0.15)]">
-        <span className="label block text-[10px]">// FOUNDING HOSTS</span>
-        <span className="mono mt-1 block text-[13px] font-bold tracking-[0.1em] text-text">HOST A ROOM. EARN THE FEES.</span>
+      <Link href="/host" className="mb-3.5 block rounded-lg border border-white/12 bg-white/[0.04] p-3">
+        <span className="label block text-[10px]">Founding hosts</span>
+        <span className="mt-1 block text-[13.5px] font-semibold text-text">Host a room. Earn the fees.</span>
       </Link>
       {MAIN.map((n) => {
         const on = isActive(path, n.href);
@@ -71,7 +71,7 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
           <Link
             key={n.href}
             href={n.href}
-            className={`flex h-11 items-center gap-3.5 border-l-2 px-3 text-[15px] ${on ? "border-accent bg-accent/10 font-bold text-text" : "border-transparent font-medium text-[#9FB3C6] hover:text-text"}`}
+            className={`flex h-11 items-center gap-3.5 border-l-2 px-3 text-[15px] ${on ? "rounded-md border-transparent bg-white/[0.07] font-semibold text-text" : "border-transparent font-medium text-soft hover:text-text"}`}
           >
             <Icon name={n.icon} />
             <span className="flex-1">{n.label}</span>
@@ -82,23 +82,23 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
       <button
         onClick={() => setMore((m) => !m)}
         aria-expanded={more}
-        className={`flex h-11 items-center gap-3.5 border-l-2 px-3 text-left text-[15px] ${more ? "border-accent bg-accent/10 font-bold text-text" : "border-transparent font-medium text-[#9FB3C6] hover:text-text"}`}
+        className={`flex h-11 items-center gap-3.5 border-l-2 px-3 text-left text-[15px] ${more ? "rounded-md border-transparent bg-white/[0.07] font-semibold text-text" : "border-transparent font-medium text-soft hover:text-text"}`}
       >
         <Icon name="more" />
         More
       </button>
       {more && (
-        <div role="menu" className="mb-1.5 mt-1 border border-accent/40 bg-[#02070D] shadow-[0_0_30px_rgba(46,168,255,0.15)]">
+        <div role="menu" className="mb-1.5 mt-1 border border-white/15 bg-[#0e0d0b]">
           {MORE.map((m) => (
-            <Link key={m.href} href={m.href} role="menuitem" className="flex justify-between border-t border-accent/10 px-3.5 py-2.5 text-sm text-soft first:border-t-0 hover:text-text">
+            <Link key={m.href} href={m.href} role="menuitem" className="flex justify-between border-t border-white/10 px-3.5 py-2.5 text-sm text-soft first:border-t-0 hover:text-text">
               {m.label}
-              {m.tag && <span className="mono text-[10px] tracking-[0.1em] text-dim">{m.tag}</span>}
+              {m.tag && <span className="mono text-[10px] text-dim">{m.tag}</span>}
             </Link>
           ))}
         </div>
       )}
-      <Link href="/?compose=1" className="btn btn-on mt-3.5 h-[46px] text-[13px] tracking-[0.18em]">
-        POST
+      <Link href="/?compose=1" className="btn btn-on mt-3.5 h-[46px] text-[13px]">
+        Post
       </Link>
       <div className="mt-auto flex items-center gap-2.5 pt-6">
         {me ? (
@@ -130,18 +130,18 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
   // Inside a room or a chat the composer takes the bottom of the screen.
   const immersive = /^\/rooms\/[^/]+$/.test(path) || /^\/messages\/[^/]+$/.test(path);
   const tabs: { href: string; label: string; icon: IconName; badge?: number }[] = [
-    { href: "/", label: "HOME", icon: "home" },
-    { href: "/explore", label: "EXPLORE", icon: "explore" },
-    { href: "/rooms", label: "ROOMS", icon: "rooms" },
-    { href: "/notifications", label: "ALERTS", icon: "bell", badge: counts.notifications },
-    { href: "/messages", label: "MESSAGES", icon: "messages", badge: counts.messages },
+    { href: "/", label: "Home", icon: "home" },
+    { href: "/explore", label: "Explore", icon: "explore" },
+    { href: "/rooms", label: "Rooms", icon: "rooms" },
+    { href: "/notifications", label: "Alerts", icon: "bell", badge: counts.notifications },
+    { href: "/messages", label: "Messages", icon: "messages", badge: counts.messages },
   ];
   return (
     <>
       {!immersive && (
-        <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between border-b border-accent/22 bg-black/90 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between border-b border-white/10 bg-black/60 px-4 backdrop-blur-md lg:hidden">
           {me ? (
-            <button onClick={() => setOpen(true)} aria-label="Open menu" className="tile h-8 w-8 border-accent text-[11px] text-accent">
+            <button onClick={() => setOpen(true)} aria-label="Open menu" className="tile h-8 w-8 text-[13px] text-soft">
               <Avatar user={me} size={32} />
             </button>
           ) : (
@@ -154,18 +154,18 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
             <Wordmark size={13} />
           </Link>
           {me ? (
-            <Link href="/wallet" aria-label="Wallet" className="mono flex h-[30px] items-center gap-1.5 border border-accent/40 px-2.5 text-[11.5px] text-text">
+            <Link href="/wallet" aria-label="Wallet" className="mono flex h-[30px] items-center gap-1.5 border border-white/15 px-2.5 text-[11.5px] text-text">
               <span className="dot !h-1.5 !w-1.5" />
-              {balanceWei ? eth(balanceWei) : "WALLET"}
+              {balanceWei ? eth(balanceWei) : "Wallet"}
             </Link>
           ) : (
             waitlist ? (
               <Link href="/waitlist" className="btn btn-on h-[30px] px-3 text-[10px]">
-                JOIN · {foundersLeft} LEFT
+                Join · {foundersLeft} left
               </Link>
             ) : (
               <button onClick={login} className="btn btn-on h-[30px] px-3 text-[10px]">
-                SIGN IN
+                Sign in
               </button>
             )
           )}
@@ -173,14 +173,14 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
       )}
 
       {!immersive && (
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(64px+env(safe-area-inset-bottom))] border-t border-accent/25 bg-black/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(64px+env(safe-area-inset-bottom))] border-t border-white/10 bg-black/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
           {tabs.map((t) => {
             const on = isActive(path, t.href);
             return (
-              <Link key={t.href} href={t.href} aria-label={t.label} className={`relative flex flex-1 flex-col items-center justify-center gap-1 ${on ? "text-accent drop-shadow-[0_0_6px_rgba(46,168,255,0.6)]" : "text-muted"}`}>
+              <Link key={t.href} href={t.href} aria-label={t.label} className={`relative flex flex-1 flex-col items-center justify-center gap-1 ${on ? "text-accent drop-" : "text-muted"}`}>
                 <span className={`absolute -top-px left-[28%] right-[28%] h-0.5 ${on ? "bg-accent" : ""}`} />
                 <Icon name={t.icon} size={22} />
-                <span className="mono text-[9.5px] tracking-[0.12em]">{t.label}</span>
+                <span className="mono text-[9.5px]">{t.label}</span>
                 {!!t.badge && <span className="mono absolute left-[calc(50%+6px)] top-1.5 bg-accent px-1 text-[9px] font-bold text-on-accent">{t.badge}</span>}
               </Link>
             );
@@ -191,8 +191,8 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <aside aria-label="Menu" className="absolute inset-y-0 left-0 flex w-[304px] flex-col border-r border-accent/45 bg-[#02070D] shadow-[0_0_40px_rgba(46,168,255,0.2)]">
-            <div className="border-b border-accent/16 px-[18px] pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
+          <aside aria-label="Menu" className="absolute inset-y-0 left-0 flex w-[304px] flex-col border-r border-white/15 bg-[#0e0d0b]">
+            <div className="border-b border-white/10 px-[18px] pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
               {me ? (
                 <>
                   <Avatar user={me} size={44} />
@@ -205,7 +205,7 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
             </div>
             {me && (
               <Link href="/wallet" className="panel mx-[18px] mb-1 mt-3.5 flex items-center justify-between px-3 py-2.5 text-text">
-                <span className="mono text-[10px] tracking-[0.14em] text-muted">WALLET</span>
+                <span className="mono text-[10px] text-muted">Wallet</span>
                 <b className="mono text-[15px]">{balanceWei ? eth(balanceWei) : "—"}</b>
               </Link>
             )}
@@ -221,21 +221,21 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
                     <Icon name={m.icon} size={19} />
                   </span>
                   <span className="flex-1">{m.label}</span>
-                  {"tag" in m && m.tag && <span className="mono text-[9.5px] tracking-[0.1em] text-dim">{m.tag}</span>}
+                  {"tag" in m && m.tag && <span className="mono text-[9.5px] text-dim">{m.tag}</span>}
                 </Link>
               ))}
             </div>
-            <Link href="/host" className="mx-[18px] block border border-accent bg-accent/8 p-3">
-              <span className="label block text-[9.5px]">// FOUNDING HOSTS</span>
-              <span className="mono mt-0.5 block text-xs font-bold tracking-[0.08em] text-text">HOST A ROOM. EARN THE FEES.</span>
+            <Link href="/host" className="mx-[18px] block rounded-lg border border-white/12 bg-white/[0.04] p-3">
+              <span className="label block text-[9.5px]">Founding hosts</span>
+              <span className="mt-0.5 block text-[13px] font-semibold text-text">Host a room. Earn the fees.</span>
             </Link>
             <div className="mono flex justify-between px-[18px] pb-[calc(24px+env(safe-area-inset-bottom))] pt-4 text-[11px] text-muted">
               <Link href="/settings" className="text-muted">
-                SETTINGS
+                Settings
               </Link>
               {me && (
                 <button onClick={() => void logout()} className="text-muted">
-                  LOG OUT
+                  Log out
                 </button>
               )}
             </div>
@@ -267,8 +267,8 @@ export function useBalance(): string | null {
 function SignInButton() {
   const { login, signingIn } = useSession();
   return (
-    <button onClick={login} disabled={signingIn} className="btn btn-on h-11 w-full shadow-[0_0_24px_rgba(46,168,255,0.55)]">
-      {signingIn ? "SIGNING IN…" : "SIGN IN"}
+    <button onClick={login} disabled={signingIn} className="btn btn-on h-11 w-full">
+      {signingIn ? "Signing in…" : "Sign in"}
     </button>
   );
 }
@@ -278,13 +278,13 @@ function JoinWaitlist({ left }: { left: number }) {
   const { login } = useSession();
   return (
     <div className="w-full">
-      <Link href="/waitlist" className="btn btn-on h-11 w-full shadow-[0_0_24px_rgba(46,168,255,0.55)]">
-        JOIN WAITLIST
+      <Link href="/waitlist" className="btn btn-on h-11 w-full">
+        Join waitlist
       </Link>
-      <span className="mono mt-1.5 flex justify-between text-[10px] tracking-[0.1em] text-muted">
-        <span>{left} FOUNDER SPOTS LEFT</span>
+      <span className="mono mt-1.5 flex justify-between text-[10px] text-muted">
+        <span>{left} founder spots left</span>
         <button onClick={login} className="text-accent">
-          SIGN IN
+          Sign in
         </button>
       </span>
     </div>

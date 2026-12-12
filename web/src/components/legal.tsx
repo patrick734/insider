@@ -9,7 +9,7 @@ export function LegalDoc({ summary, clauses }: { summary: React.ReactNode[]; cla
     <>
       <section className="panel art m-4 p-6 sm:m-5">
         <Corners />
-        <span className="label">// SHORT VERSION</span>
+        <span className="label">Short version</span>
         <ul className="mt-3 max-w-xl space-y-1.5 text-[14.5px] leading-relaxed text-soft">
           {summary.map((s, i) => (
             <li key={i} className="flex gap-2.5">
@@ -23,15 +23,15 @@ export function LegalDoc({ summary, clauses }: { summary: React.ReactNode[]; cla
 
       <nav className="mx-4 mb-2 flex flex-wrap gap-x-3 gap-y-1.5 sm:mx-5">
         {clauses.map((c, i) => (
-          <a key={c.id} href={`#${c.id}`} className="mono text-[11px] tracking-[0.06em] text-muted hover:text-accent-soft">
-            {String(i + 1).padStart(2, "0")} {c.title.toUpperCase()}
+          <a key={c.id} href={`#${c.id}`} className="text-[12.5px] text-muted hover:text-accent-soft">
+            {String(i + 1).padStart(2, "0")} {c.title}
           </a>
         ))}
       </nav>
 
       <article className="px-4 pb-10 sm:px-5">
         {clauses.map((c, i) => (
-          <section key={c.id} id={c.id} className="scroll-mt-28 border-t border-accent/15 py-5">
+          <section key={c.id} id={c.id} className="scroll-mt-28 border-t border-white/10 py-5">
             <h2 className="flex items-baseline gap-3 text-[16px] font-bold">
               <span className="mono text-[12px] text-accent">{String(i + 1).padStart(2, "0")}</span>
               {c.title}

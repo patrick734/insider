@@ -26,11 +26,11 @@ type Market = { priceUsd: number | null; mcUsd: number | null; change24h: number
 type Stats = { vol24hWei: string; toHolders24hWei: string; holders: number; keySupply: number };
 
 const TAG_STYLE: Record<string, string> = {
-  HOST: "bg-accent text-on-accent font-bold",
-  MOD: "border border-accent text-accent",
-  HOLDER: "border border-[#2A4058] text-[#9FB3C6]",
+  HOST: "rounded-sm bg-parchment text-[#17130b] font-semibold",
+  MOD: "rounded-sm bg-white/10 text-soft",
+  HOLDER: "rounded-sm bg-white/[0.06] text-muted",
 };
-const tagClass = (badge: string | null) => (badge?.startsWith("KEY") ? "border border-accent text-accent" : TAG_STYLE[badge ?? "HOLDER"] ?? TAG_STYLE.HOLDER);
+const tagClass = (badge: string | null) => (badge?.startsWith("KEY") ? "rounded-sm bg-accent/20 text-accent-soft" : TAG_STYLE[badge ?? "HOLDER"] ?? TAG_STYLE.HOLDER);
 
 // ------------------------------------------------------------------ socket
 
@@ -167,25 +167,25 @@ export function RoomClient(props: {
   };
 
   return (
-    <main className="min-w-0 flex-1 border-accent/18 bg-black/55 lg:border-r">
+    <main className="min-w-0 flex-1 border-white/10 bg-black/30 lg:border-r">
       {/* Header */}
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-2.5 border-b border-accent/22 bg-black/90 px-4 backdrop-blur sm:px-5">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-2.5 border-b border-white/10 bg-black/60 px-4 backdrop-blur-md sm:px-5">
         <Link href="/rooms" aria-label="Back" className="mono text-lg text-text lg:hidden">
           ←
         </Link>
         <CoinTile symbol={room.coinSymbol ?? room.slug} size={34} on />
         <span className="flex min-w-0 flex-1 flex-col">
           <b className="truncate text-base">{room.title}</b>
-          <span className="mono truncate text-[10px] tracking-[0.1em] text-accent">
-            {online > 0 ? `● ${online} ONLINE` : <span className="text-muted">{presenceText({ ...room, online }).text.toUpperCase()}</span>} · <span className="text-muted">{room.access === "gated" ? "HOLDERS ONLY" : "OPEN"}</span>
-            {connected ? "" : access.ok && me ? <span className="text-dim"> · CONNECTING…</span> : ""}
+          <span className="mono truncate text-[10px] text-accent">
+            {online > 0 ? `● ${online} online` : <span className="text-muted">{presenceText({ ...room, online }).text}</span>} · <span className="text-muted">{room.access === "gated" ? "Holders only" : "Open"}</span>
+            {connected ? "" : access.ok && me ? <span className="text-dim"> · Connecting…</span> : ""}
           </span>
         </span>
         <button onClick={() => setSheet("keys")} className="btn btn-off h-[30px] px-2.5 text-[10px] xl:hidden">
-          KEYS
+          Keys
         </button>
         <Link href={profileHref(room.host)} className="hidden items-center gap-2 text-text sm:flex">
-          <span className="mono text-[11px] text-muted">HOST</span>
+          <span className="mono text-[11px] text-muted">Host</span>
           <Avatar user={room.host} size={28} />
         </Link>
       </header>
@@ -193,22 +193,22 @@ export function RoomClient(props: {
       <div className="flex">
         <div className="flex min-h-[calc(100dvh-56px)] min-w-0 flex-1 flex-col">
           {/* Stats */}
-          <div className="grid grid-cols-4 border-b border-accent/14">
+          <div className="grid grid-cols-4 border-b border-white/10">
             {[
-              ["MCAP", usd(market?.mcUsd ?? null), ""],
-              ["24H", pct(market?.change24h ?? null), (market?.change24h ?? 0) >= 0 ? "glow text-accent" : "text-muted"],
-              ["HOLDERS", stats.holders ? String(stats.holders) : "—", ""],
-              ["TO KEYS 24H", eth(stats.toHolders24hWei), "text-accent-soft"],
+              ["Market cap", usd(market?.mcUsd ?? null), ""],
+              ["24h", pct(market?.change24h ?? null), (market?.change24h ?? 0) >= 0 ? "text-accent-soft" : "text-muted"],
+              ["Holders", stats.holders ? String(stats.holders) : "—", ""],
+              ["To keys 24h", eth(stats.toHolders24hWei), "text-accent-soft"],
             ].map(([k, v, c]) => (
               <div key={k} className="px-4 py-2.5 sm:px-5">
-                <span className="mono block text-[9px] tracking-[0.14em] text-muted">{k}</span>
+                <span className="mono block text-[9px] text-muted">{k}</span>
                 <b className={`mono mt-0.5 block text-sm font-bold sm:text-base ${c}`}>{v}</b>
               </div>
             ))}
           </div>
 
           {/* Chart */}
-          <div className="border-b border-accent/14 px-4 py-3 sm:px-5">
+          <div className="border-b border-white/10 px-4 py-3 sm:px-5">
             {market?.spark?.length ? (
               <Spark values={market.spark} />
             ) : (
@@ -220,20 +220,20 @@ export function RoomClient(props: {
 
           {/* Live bar */}
           {live.isLive && (
-            <div className="mx-4 mt-3 flex items-center gap-3 border border-accent bg-gradient-to-r from-accent/14 to-accent/3 px-3.5 py-2.5 sm:mx-5">
-              <span className="mono inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.14em] text-accent">
+            <div className="mx-4 mt-3 flex items-center gap-3 rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-2.5 sm:mx-5">
+              <span className="mono inline-flex items-center gap-1.5 text-[10.5px] font-bold text-accent">
                 <span className="dot" />
-                LIVE
+                Live
               </span>
               <b className="flex-1 truncate text-sm">{live.title ?? "Live now"}</b>
-              <span className="mono text-[10.5px] text-muted">{online} IN THE ROOM</span>
+              <span className="mono text-[10.5px] text-muted">{online} in the room</span>
             </div>
           )}
 
           {/* Tabs */}
-          <nav role="tablist" className="mt-2 flex border-b border-accent/22">
+          <nav role="tablist" className="mt-2 flex border-b border-white/10">
             {(["chat", "trades", "holders", "calls"] as const).map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="tab flex-1 text-center">
+              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="tab flex-1 text-center capitalize">
                 {t}
               </button>
             ))}
@@ -259,7 +259,7 @@ export function RoomClient(props: {
 
           {/* Composer (sticky on mobile) */}
           {access.ok && me && tab === "chat" && (
-            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-accent/25 bg-black/95 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 lg:sticky lg:px-5 lg:pb-3">
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-white/10 bg-black/95 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 lg:sticky lg:px-5 lg:pb-3">
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value.slice(0, 1000))}
@@ -273,7 +273,7 @@ export function RoomClient(props: {
               </button>
               {room.coinAddress && (
                 <button onClick={() => setSheet("trade")} className="btn btn-off h-[42px] px-3 lg:hidden">
-                  TRADE
+                  Trade
                 </button>
               )}
             </div>
@@ -281,7 +281,7 @@ export function RoomClient(props: {
         </div>
 
         {/* Right panel (desktop) */}
-        <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[340px] flex-none flex-col gap-3 overflow-y-auto border-l border-accent/18 p-4 xl:flex [&>*]:flex-none">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[340px] flex-none flex-col gap-3 overflow-y-auto border-l border-white/10 p-4 xl:flex [&>*]:flex-none">
           <KeysPanel room={room} me={me} supplyHint={stats.keySupply} heldHint={access.keys} onDone={() => router.refresh()} />
           {room.coinAddress && <TradePanel room={room} me={me} onDone={() => router.refresh()} />}
           {isHost && <HostTools room={room} live={live} gate={props.gate} onChange={() => router.refresh()} />}
@@ -291,7 +291,7 @@ export function RoomClient(props: {
       {sheet && (
         <div className="fixed inset-0 z-50 xl:hidden">
           <button aria-label="Close" onClick={() => setSheet(null)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <section role="dialog" className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto border-t border-accent bg-[#02070D] px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_40px_rgba(46,168,255,0.22)]">
+          <section role="dialog" className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-xl border-t border-white/12 bg-[#0e0d0b] px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_40px_rgba(99,135,171,0.22)]">
             <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35" />
             {sheet === "keys" && <KeysPanel room={room} me={me} supplyHint={stats.keySupply} heldHint={access.keys} onDone={() => (setSheet(null), router.refresh())} />}
             {sheet === "trade" && <TradePanel room={room} me={me} onDone={() => (setSheet(null), router.refresh())} />}
@@ -304,7 +304,7 @@ export function RoomClient(props: {
         </div>
       )}
 
-      {notice && <div className="mono fixed bottom-24 left-1/2 z-50 -translate-x-1/2 border border-accent bg-[#02070D] px-4 py-2.5 text-xs text-text shadow-[0_0_24px_rgba(46,168,255,0.3)] lg:bottom-6">{notice}</div>}
+      {notice && <div className="mono fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-md border border-white/15 bg-[#0e0d0b] px-4 py-2.5 text-xs text-text lg:bottom-6">{notice}</div>}
     </main>
   );
 }
@@ -321,12 +321,12 @@ function Spark({ values }: { values: number[] }) {
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-[92px] w-full" role="img" aria-label="Price over the last 24 hours">
       <defs>
         <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2EA8FF" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#2EA8FF" stopOpacity="0" />
+          <stop offset="0" stopColor="#6387AB" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#6387AB" stopOpacity="0" />
         </linearGradient>
       </defs>
       <polygon points={`0,${h} ${pts} ${w},${h}`} fill="url(#spark)" />
-      <polyline points={pts} fill="none" stroke="#2EA8FF" strokeWidth="2" style={{ filter: "drop-shadow(0 0 4px rgba(46,168,255,0.8))" }} />
+      <polyline points={pts} fill="none" stroke="#A9C0D9" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -334,10 +334,10 @@ function Spark({ values }: { values: number[] }) {
 function ChatLine({ m, canMod, onMod }: { m: ChatMessage; canMod: boolean; onMod: (a: unknown) => void }) {
   const trade = m.kind === "trade";
   return (
-    <div className={`group flex flex-col gap-0.5 border-l-2 px-4 py-2 sm:px-5 ${trade ? "border-accent/50 bg-accent/4" : "border-transparent"}`}>
+    <div className={`group flex flex-col gap-0.5 border-l-2 px-4 py-2 sm:px-5 ${trade ? "border-white/15 bg-accent/4" : "border-transparent"}`}>
       <span className="mono flex items-center gap-2 text-[10.5px]">
-        <span className={`px-1.5 text-[9.5px] tracking-[0.1em] ${trade ? (m.meta?.side === "sell" ? "border border-dim text-[#BFC9D4]" : "bg-accent/20 text-accent-soft") : tagClass(m.user?.badge ?? null)}`}>
-          {trade ? String(m.meta?.side ?? "trade").toUpperCase() : (m.user?.badge ?? "")}
+        <span className={`px-1.5 text-[9.5px] ${trade ? (m.meta?.side === "sell" ? "border border-dim text-soft" : "bg-accent/20 text-accent-soft") : tagClass(m.user?.badge ?? null)}`}>
+          {trade ? String(m.meta?.side ?? "trade") : (m.user?.badge ?? "")}
         </span>
         {m.user ? (
           <Link href={profileHref(m.user)} className="font-semibold text-text">
@@ -349,9 +349,9 @@ function ChatLine({ m, canMod, onMod }: { m: ChatMessage; canMod: boolean; onMod
         <span className="text-dim">{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
         {canMod && m.user && (
           <span className="ml-auto hidden gap-2 text-dim group-hover:flex">
-            <button onClick={() => onMod({ type: "delete", messageId: m.id })}>DELETE</button>
-            <button onClick={() => onMod({ type: "mute", userId: m.user!.id, minutes: 30 })}>MUTE 30M</button>
-            <button onClick={() => confirm("Remove this person from the room?") && onMod({ type: "ban", userId: m.user!.id })}>REMOVE</button>
+            <button onClick={() => onMod({ type: "delete", messageId: m.id })}>Delete</button>
+            <button onClick={() => onMod({ type: "mute", userId: m.user!.id, minutes: 30 })}>Mute 30m</button>
+            <button onClick={() => confirm("Remove this person from the room?") && onMod({ type: "ban", userId: m.user!.id })}>Remove</button>
           </span>
         )}
       </span>
@@ -366,7 +366,7 @@ function GateCard(p: { room: RoomLite; access: Access; gate: { coin: string | nu
     <div className="p-4 sm:p-5">
       <div className="panel p-5">
         <Corners />
-        <span className="label">// {p.access.reason === "banned" ? "REMOVED" : "HOLDERS ONLY"}</span>
+        <span className="label">{p.access.reason === "banned" ? "Removed" : "Holders only"}</span>
         <h2 className="mt-2 text-xl font-bold">{p.access.reason === "banned" ? "The host removed you from this room." : `Get into the ${p.room.title}`}</h2>
         {p.access.reason !== "banned" && (
           <>
@@ -386,15 +386,15 @@ function GateCard(p: { room: RoomLite; access: Access; gate: { coin: string | nu
               {p.signedIn ? (
                 <>
                   <button onClick={p.onKeys} className="btn btn-on">
-                    BUY A KEY
+                    Buy a key
                   </button>
                   <button onClick={p.onRecheck} className="btn btn-off">
-                    CHECK AGAIN
+                    Check again
                   </button>
                 </>
               ) : (
                 <button onClick={p.onLogin} className="btn btn-on">
-                  SIGN IN TO JOIN
+                  Sign in to join
                 </button>
               )}
             </div>
@@ -412,7 +412,7 @@ function Trades({ trades }: { trades: Trade[] }) {
     <div className="mono divide-line text-[12px]">
       {trades.map((t) => (
         <div key={t.txHash + t.amount} className="grid grid-cols-[70px_1fr_auto_44px] items-center gap-3 px-4 py-2.5 sm:px-5">
-          <span className={t.side === "buy" ? "font-bold text-accent" : "text-[#BFC9D4]"}>{t.side === "buy" ? "▲ BUY" : "▼ SELL"}</span>
+          <span className={t.side === "buy" ? "font-bold text-accent" : "text-soft"}>{t.side === "buy" ? "Buy" : "Sell"}</span>
           <span className="truncate text-soft">
             {t.who} · {t.amount} key{t.amount === 1 ? "" : "s"}
           </span>
@@ -433,9 +433,9 @@ function Holders({ holders, host }: { holders: Holder[]; host: string }) {
         <Link key={h.address} href={`/u/${h.handle ?? h.address}`} className="flex items-center gap-3 px-4 py-2.5 text-text hover:text-text sm:px-5">
           <span className="mono w-6 text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</span>
           <span className="flex-1 truncate">@{h.handle ?? h.address.slice(0, 8)}</span>
-          <span className={`mono px-1.5 text-[9.5px] tracking-[0.1em] ${h.address === host ? TAG_STYLE.HOST : "border border-accent text-accent"}`}>{h.address === host ? "HOST" : `KEY×${h.balance}`}</span>
+          <span className={`mono px-1.5 text-[9.5px] ${h.address === host ? TAG_STYLE.HOST : "rounded-sm bg-accent/20 text-accent-soft"}`}>{h.address === host ? "Host" : `${h.balance} key${h.balance === 1 ? "" : "s"}`}</span>
           <span className="hidden h-1.5 w-24 bg-accent/10 sm:block">
-            <span className="block h-full bg-accent shadow-[0_0_8px_rgba(46,168,255,0.6)]" style={{ width: `${Math.round((h.balance / top) * 100)}%` }} />
+            <span className="block h-full bg-accent" style={{ width: `${Math.round((h.balance / top) * 100)}%` }} />
           </span>
         </Link>
       ))}
@@ -548,7 +548,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
         <span className="flex min-w-0 flex-1 flex-col">
           <b className="truncate">@{room.host.handle}&apos;s keys</b>
           <span className="mono text-[10.5px] text-muted">
-            {noMarket ? "NOT OPEN YET" : `${supply} KEYS · NEXT ${eth(priceAt(supply))}`}
+            {noMarket ? "Not open yet" : `${supply} keys · next ${eth(priceAt(supply))}`}
           </span>
         </span>
       </div>
@@ -558,7 +558,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
           <div className="mt-3.5">
             <p className="text-sm leading-relaxed text-soft">Open your keys: you buy and keep key 1. Holders get your room and a share of its fees.</p>
             <button disabled={busy || !live} onClick={() => void run("Keys opened", () => write("createMarket", [room.coinAddress ?? zeroAddress], (buyTotal(0n, 1n) * 101n) / 100n))} className="btn btn-on mt-3 h-11 w-full">
-              {live ? `OPEN KEYS · ${eth(buyTotal(0n, 1n))}` : "KEYS AREN'T LIVE YET"}
+              {live ? `Open keys · ${eth(buyTotal(0n, 1n))}` : "Keys aren't live yet"}
             </button>
           </div>
         ) : (
@@ -566,21 +566,21 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
         )
       ) : (
         <>
-          <div className="mt-3.5 grid grid-cols-2 border border-accent/30">
+          <div className="mt-3.5 grid grid-cols-2 overflow-hidden rounded-md border border-white/15">
             {(["buy", "sell"] as const).map((s) => (
-              <button key={s} onClick={() => (setSide(s), setN(1))} className={`mono h-10 text-xs font-bold tracking-[0.16em] ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
-                {s.toUpperCase()}
+              <button key={s} onClick={() => (setSide(s), setN(1))} className={`h-10 text-[13px] font-semibold ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
+                {s === "buy" ? "Buy" : "Sell"}
               </button>
             ))}
           </div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="mono text-[10px] tracking-[0.14em] text-muted">KEYS · MAX {max}</span>
+            <span className="mono text-[10px] text-muted">Keys · max {max}</span>
             <span className="flex items-center">
               <button
                 aria-label="One fewer"
                 disabled={amount <= 1n}
                 onClick={() => setN(Math.max(1, Number(amount) - 1))}
-                className="mono grid h-9 w-9 place-items-center border border-accent/40 text-accent-soft disabled:opacity-30"
+                className="grid h-9 w-9 place-items-center rounded-md border border-white/15 text-text disabled:opacity-30"
               >
                 −
               </button>
@@ -589,7 +589,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
                 aria-label="One more"
                 disabled={Number(amount) >= max}
                 onClick={() => setN(Math.min(Math.max(1, max), Number(amount) + 1))}
-                className="mono grid h-9 w-9 place-items-center bg-accent text-on-accent disabled:opacity-30"
+                className="grid h-9 w-9 place-items-center rounded-md border border-white/15 text-text disabled:opacity-30"
               >
                 +
               </button>
@@ -605,17 +605,17 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
           )}
           <div className="mono mt-3 space-y-1 text-[11.5px] text-muted">
             <div className="flex justify-between">
-              <span>{side === "buy" ? `YOU PAY (INCL. ${feePct}% FEE)` : "YOU GET (AFTER FEES)"}</span>
+              <span>{side === "buy" ? `You pay (incl. ${feePct}% fee)` : "You get (after fees)"}</span>
               <b className="text-text">{eth(total)}</b>
             </div>
             {side === "sell" && flipBps > 0n && (
               <div className="flex justify-between">
-                <span>FLIP FEE (DECAYS OVER 24H)</span>
+                <span>Flip fee (decays over 24h)</span>
                 <span className="text-accent-soft">{(Number(flipBps) / 100).toFixed(2)}%</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span>YOU HOLD</span>
+              <span>You hold</span>
               <span className="text-soft">{mine.toString()}</span>
             </div>
           </div>
@@ -629,15 +629,15 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
             }
             className={`btn mt-3 h-11 w-full text-xs ${side === "buy" ? "btn-on" : "btn-sell"}`}
           >
-            {!live ? "KEYS AREN'T LIVE YET" : busy ? "CONFIRM IN WALLET…" : `${side === "buy" ? "BUY" : "SELL"} ${amount} KEY${amount === 1n ? "" : "S"}`}
+            {!live ? "Keys aren't live yet" : busy ? "Confirm in wallet…" : `${side === "buy" ? "Buy" : "Sell"} ${amount} key${amount === 1n ? "" : "s"}`}
           </button>
           {rewards > 0n && (
-            <div className="mt-3 flex items-center justify-between border-t border-accent/16 pt-3">
+            <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
               <span className="mono text-[11px] text-muted">
-                ROOM REWARDS <b className="text-accent">{eth(rewards)}</b>
+                Room rewards <b className="text-accent">{eth(rewards)}</b>
               </span>
               <button disabled={busy} onClick={() => void run("Claim", () => write("claimRewards", [host]))} className="btn btn-off h-8 px-3">
-                CLAIM
+                Claim
               </button>
             </div>
           )}
@@ -715,23 +715,23 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
       <Corners />
       <div className="flex items-center justify-between">
         <b className="text-[17px]">Trade ${symbol}</b>
-        <span className="mono text-[10px] text-muted">IN THIS ROOM</span>
+        <span className="mono text-[10px] text-muted">In this room</span>
       </div>
-      <div className="mt-3 grid grid-cols-2 border border-accent/30">
+      <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-white/15">
         {(["buy", "sell"] as const).map((s) => (
-          <button key={s} onClick={() => (setSide(s), setQuote(null), setAmount(s === "buy" ? "0.01" : "1000"))} className={`mono h-10 text-xs font-bold tracking-[0.16em] ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
-            {s.toUpperCase()}
+          <button key={s} onClick={() => (setSide(s), setQuote(null), setAmount(s === "buy" ? "0.01" : "1000"))} className={`h-10 text-[13px] font-semibold ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
+            {s === "buy" ? "Buy" : "Sell"}
           </button>
         ))}
       </div>
       <label className="panel mt-3 block px-3.5 py-3">
-        <span className="mono text-[10px] tracking-[0.14em] text-muted">{side === "buy" ? "YOU PAY (ETH)" : `YOU SELL (${symbol})`}</span>
+        <span className="mono text-[10px] text-muted">{side === "buy" ? "You pay (ETH)" : `You sell (${symbol})`}</span>
         <input value={amount} onChange={(e) => (setAmount(e.target.value.replace(/[^0-9.]/g, "")), setQuote(null))} inputMode="decimal" className="mono mt-1 w-full bg-transparent text-[26px] font-bold outline-none" />
       </label>
       {side === "buy" && (
         <div className="mt-2 grid grid-cols-4 gap-1.5">
           {["0.01", "0.05", "0.1", "0.5"].map((v) => (
-            <button key={v} onClick={() => (setAmount(v), setQuote(null))} className={`mono h-8 border text-xs ${amount === v ? "border-accent bg-accent/14 text-text" : "border-accent/25 text-accent-soft"}`}>
+            <button key={v} onClick={() => (setAmount(v), setQuote(null))} className={`mono h-8 border text-xs ${amount === v ? "border-accent bg-accent/14 text-text" : "border-white/10 text-accent-soft"}`}>
               {v}
             </button>
           ))}
@@ -740,17 +740,17 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
       {quote && (
         <div className="mono mt-3 space-y-1 text-[11.5px] text-muted">
           <div className="flex justify-between">
-            <span>YOU GET ABOUT</span>
+            <span>You get about</span>
             <b className="text-text">{side === "buy" ? `${Number(formatEther(BigInt(quote.buyAmount))).toLocaleString()} ${symbol}` : eth(quote.buyAmount)}</b>
           </div>
           <div className="flex justify-between">
-            <span>ROOM FEE · HOST + KEY HOLDERS</span>
+            <span>Room fee · host + key holders</span>
             <span className="text-accent-soft">1%</span>
           </div>
         </div>
       )}
-      <button disabled={busy || raw === 0n} onClick={() => void (quote ? execute() : getQuote())} className={`btn mt-3 h-12 w-full text-[13px] tracking-[0.18em] ${side === "buy" ? "btn-on" : "btn-sell"}`}>
-        {busy ? "WORKING…" : quote ? `EXECUTE ${side.toUpperCase()}` : "GET QUOTE"}
+      <button disabled={busy || raw === 0n} onClick={() => void (quote ? execute() : getQuote())} className={`btn mt-3 h-12 w-full text-[13px] ${side === "buy" ? "btn-on" : "btn-sell"}`}>
+        {busy ? "Working…" : quote ? `Confirm ${side}` : "Get quote"}
       </button>
       {msg && <p className="mono mt-2.5 text-[11px] text-accent-soft">{msg}</p>}
     </section>
@@ -787,44 +787,44 @@ function HostTools({ room, live, gate, onChange }: { room: RoomLite; live: { isL
 
   return (
     <section className="panel p-4">
-      <span className="label">// HOST TOOLS</span>
+      <span className="label">Host tools</span>
       <div className="mt-3 flex gap-2">
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What's the call about?" className="input h-9 min-w-0 flex-1 text-sm" />
         <button onClick={() => void patch(live.isLive ? { isLive: false } : { isLive: true, liveTitle: title || "Live now" })} className={`btn h-9 ${live.isLive ? "btn-sell" : "btn-on"}`}>
-          {live.isLive ? "END LIVE" : "GO LIVE"}
+          {live.isLive ? "End live" : "Go live"}
         </button>
       </div>
       <div className="mono mt-3 flex items-center justify-between text-[11px] text-muted">
-        <span>SLOW MODE</span>
-        <select onChange={(e) => void patch({ slowModeSeconds: Number(e.target.value) })} defaultValue="" className="border border-accent/30 bg-black px-1.5 py-1 text-text">
+        <span>Slow mode</span>
+        <select onChange={(e) => void patch({ slowModeSeconds: Number(e.target.value) })} defaultValue="" className="border border-white/15 bg-black px-1.5 py-1 text-text">
           <option value="" disabled>
-            SET…
+            Set…
           </option>
           {[0, 5, 15, 30, 60, 300].map((s) => (
             <option key={s} value={s}>
-              {s ? `${s}s` : "OFF"}
+              {s ? `${s}s` : "Off"}
             </option>
           ))}
         </select>
       </div>
       <div className="mono mt-2 flex items-center justify-between text-[11px] text-muted">
-        <span>ACCESS</span>
+        <span>Access</span>
         <span className="flex gap-1.5">
           <button onClick={() => void patch({ access: "gated" })} className={`chip ${room.access === "gated" ? "chip-on" : ""}`}>
-            HOLDERS
+            Holders
           </button>
           <button onClick={() => void patch({ access: "open" })} className={`chip ${room.access === "open" ? "chip-on" : ""}`}>
-            OPEN
+            Open
           </button>
         </span>
       </div>
       {room.coinAddress && contractsDeployed() && (
-        <div className="mt-3 border-t border-accent/16 pt-3">
-          <span className="mono text-[10px] tracking-[0.14em] text-muted">COIN HOLDERS GET IN WITH AT LEAST</span>
+        <div className="mt-3 border-t border-white/10 pt-3">
+          <span className="mono text-[10px] text-muted">Coin holders get in with at least</span>
           <div className="mt-1.5 flex gap-2">
             <input value={threshold} onChange={(e) => setThreshold(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" className="input mono h-9 min-w-0 flex-1 text-sm" />
             <button onClick={() => void setGate()} className="btn btn-off h-9">
-              SET
+              Set
             </button>
           </div>
         </div>

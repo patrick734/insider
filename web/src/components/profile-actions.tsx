@@ -39,10 +39,10 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
   const sheetEl = sheet ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <button aria-label="Close" onClick={() => setSheet(false)} className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-          <section role="dialog" aria-label={`Buy ${displayName(p)}'s keys`} className="relative w-full max-w-md border-t border-accent bg-[#02070D] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(46,168,255,0.22)] sm:border">
+          <section role="dialog" aria-label={`Buy ${displayName(p)}'s keys`} className="relative w-full max-w-md rounded-t-xl border-t border-white/12 bg-[#0e0d0b] p-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(99,135,171,0.22)] sm:border">
             <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35 sm:hidden" />
             <KeysPanel room={room} me={me} supplyHint={p.keySupply} onDone={() => (setSheet(false), router.refresh())} />
-            <div className="label mt-4 text-[10px]">// WHAT KEYS GET YOU</div>
+            <div className="label mt-4 text-[10px]">What keys get you</div>
             {[`${displayName(p)}'s key chat, with calls before they hit the timeline`, "A share of the room's swap and key fees, streamed to holders", "Entry to holders-only calls in the room"].map((t) => (
               <div key={t} className="mt-2 flex gap-2.5 text-sm leading-snug text-body">
                 <span className="dot mt-1.5 flex-none" />
@@ -59,10 +59,10 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
       <>
         <span className="flex flex-wrap gap-2 pb-1 sm:justify-end">
           <Link href="/settings" className="btn btn-off">
-            EDIT PROFILE
+            Edit profile
           </Link>
-          <button onClick={() => setSheet(true)} className="btn btn-on shadow-[0_0_24px_rgba(46,168,255,0.55)]">
-            {p.keySupply > 0 ? "YOUR KEYS" : "OPEN YOUR KEYS"}
+          <button onClick={() => setSheet(true)} className="btn btn-on">
+            {p.keySupply > 0 ? "Your keys" : "Open your keys"}
           </button>
         </span>
         {sheetEl}
@@ -94,22 +94,22 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
     <>
       <span className="flex flex-wrap gap-1.5 pb-1 sm:justify-end sm:gap-2">
         <button onClick={() => void tip()} className="btn btn-off px-2.5 sm:px-3.5">
-          Ξ TIP
+          Ξ Tip
         </button>
         <Link href={me ? `/messages/${p.handle ?? p.address}` : "#"} onClick={(e) => !me && (e.preventDefault(), login())} className="btn btn-off px-2.5 sm:px-3.5">
-          MESSAGE
+          Message
         </Link>
-        <button onClick={() => void follow()} className={`btn px-2.5 sm:px-3.5 ${following ? "btn-off" : "btn-off border-accent"}`}>
-          {following ? "FOLLOWING" : "FOLLOW"}
+        <button onClick={() => void follow()} className={`btn px-2.5 sm:px-3.5 ${following ? "btn-off" : "btn-on"}`}>
+          {following ? "Following" : "Follow"}
         </button>
         <span className="flex items-center gap-2.5">
-          <button onClick={() => (me ? setSheet(true) : login())} className="btn btn-on h-11 px-5 text-[12.5px] shadow-[0_0_30px_rgba(46,168,255,0.7)]">
-            {p.keySupply > 0 ? `BUY KEY · ${eth(priceAt(BigInt(p.keySupply)))}` : "KEYS"}
+          <button onClick={() => (me ? setSheet(true) : login())} className="btn btn-on px-4">
+            {p.keySupply > 0 ? `Buy key · ${eth(priceAt(BigInt(p.keySupply)))}` : "Keys"}
           </button>
           {p.keyHolders > 0 && (
             <span className="mono flex flex-col leading-tight">
               <b className="text-sm text-text">{p.keyHolders}</b>
-              <span className="text-[9.5px] tracking-[0.12em] text-muted">HOLDERS</span>
+              <span className="text-[9.5px] text-muted">Holders</span>
             </span>
           )}
         </span>

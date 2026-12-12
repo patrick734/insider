@@ -5,7 +5,7 @@ export type TabLink = { label: string; href: string; selected: boolean };
 /** Sticky page header with an optional row of tabs (links, so each tab has its own URL). */
 export function PageHeader({ title, sub, right, tabs, back }: { title: React.ReactNode; sub?: string; right?: React.ReactNode; tabs?: TabLink[]; back?: string }) {
   return (
-    <header className="sticky top-[52px] z-20 border-b border-accent/22 bg-black/90 backdrop-blur lg:top-0">
+    <header className="sticky top-[52px] z-20 border-b border-white/10 bg-black/60 backdrop-blur-md lg:top-0">
       <div className={`flex items-center justify-between gap-3 px-4 pt-3.5 sm:px-5 sm:pt-4 ${tabs ? "" : "pb-3.5"}`}>
         <div className="flex min-w-0 items-center gap-3">
           {back && (
@@ -14,8 +14,8 @@ export function PageHeader({ title, sub, right, tabs, back }: { title: React.Rea
             </Link>
           )}
           <div className="min-w-0">
-            <h1 className="truncate text-[19px] font-bold sm:text-[21px]">{title}</h1>
-            {sub && <span className="mono mt-0.5 block text-[10.5px] tracking-[0.06em] text-muted">{sub}</span>}
+            <h1 className="serif truncate text-[25px] leading-tight sm:text-[29px]">{title}</h1>
+            {sub && <span className="mt-0.5 block text-[12.5px] text-muted">{sub}</span>}
           </div>
         </div>
         {right}
@@ -40,7 +40,7 @@ export function Tabs({ tabs, className = "", stretch = false }: { tabs: TabLink[
 /** The center column. `wide` drops the 680px cap (rooms, chats). */
 export function Main({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <main className={`min-w-0 flex-1 border-accent/18 bg-black/55 pb-24 lg:border-r lg:pb-0 ${wide ? "" : "lg:max-w-[680px]"}`}>{children}</main>
+    <main className={`min-w-0 flex-1 border-white/10 bg-black/30 pb-24 lg:border-r lg:pb-0 ${wide ? "" : "lg:max-w-[680px]"}`}>{children}</main>
   );
 }
 
@@ -66,9 +66,9 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 }
 
 export const BaseChip = () => (
-  <span className="mono inline-flex h-7 items-center gap-1.5 border border-accent/35 px-2.5 text-[10.5px] tracking-[0.14em] text-accent-soft">
+  <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-white/12 px-2.5 text-[12px] text-soft">
     <span className="dot !h-1.5 !w-1.5" />
-    BASE
+    Base
   </span>
 );
 

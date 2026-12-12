@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { RefCapture } from "@/components/ref-capture";
 import { OnboardingGate } from "@/components/onboarding-gate";
 import { MobileChrome, SideNav } from "@/components/nav";
 import { LogoMark, Wordmark } from "@/components/icons";
+import { SiteFooter } from "@/components/footer";
+import { TopScene } from "@/components/top-scene";
 import { getMe } from "@/server/auth";
 import { unreadCounts } from "@/server/queries";
 import { SITE } from "@/lib/config";
@@ -15,7 +17,8 @@ import { hasAppAccess, isPublicPath, waitlistMode } from "@/server/access";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-grotesk" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const newsreader = Newsreader({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-newsreader" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
@@ -36,12 +39,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const gated = waitlistMode() && !isPublicPath(path) && !(await hasAppAccess(me));
   if (gated) redirect("/waitlist");
   const appOpen = !waitlistMode() || (await hasAppAccess(me));
+  // Inside a room or a chat the composer owns the bottom of the screen, so no footer there.
+  const immersive = /^\/rooms\/[^/]+$/.test(path) || /^\/messages\/[^/]+$/.test(path);
   return (
-    <html lang="en" className={`${grotesk.variable} ${jetbrains.variable}`}>
-      <body>
+    <html lang="en" className={`${inter.variable} ${newsreader.variable} ${jetbrains.variable}`}>
+      <body className="relative isolate">
+        <TopScene />
         <Providers me={me}>
           {demoLoginEnabled() && (
-            <div className="mono bg-accent px-4 py-1 text-center text-[10.5px] font-bold tracking-[0.14em] text-on-accent">DEMO · SAMPLE DATA<span className="hidden sm:inline"> · SIGN IN AS ANY SAMPLE ACCOUNT</span></div>
+            <div className="bg-parchment px-4 py-1 text-center text-[12px] font-medium text-[#17130b]">Demo · sample data<span className="hidden sm:inline"> · sign in as any sample account</span></div>
           )}
           <RefCapture />
           {appOpen ? (
@@ -49,23 +55,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <OnboardingGate />
               <MobileChrome counts={counts} foundersLeft={left} waitlist={waitlistMode()} />
               <div className="mx-auto flex w-full max-w-[1320px] items-start">
-                <div className="hidden flex-none border-r border-accent/18 bg-black/55 lg:block">
+                <div className="hidden flex-none border-r border-white/10 bg-black/30 lg:block">
                   <SideNav counts={counts} foundersLeft={left} waitlist={waitlistMode()} />
                 </div>
                 {children}
               </div>
+              {!immersive && <SiteFooter />}
             </>
           ) : (
             // Waitlist-first: just the logo bar and the page (waitlist, terms, privacy).
             <>
-              <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-accent/22 bg-black/90 px-4 backdrop-blur sm:px-6">
+              <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-black/60 px-4 backdrop-blur-md sm:px-6">
                 <a href="/waitlist" className="flex items-center gap-2.5 text-text hover:text-text">
                   <LogoMark size={26} />
                   <Wordmark size={13} />
                 </a>
-                <span className="mono text-[10.5px] tracking-[0.12em] text-muted">{left} FOUNDER SPOTS LEFT</span>
+                <span className="text-[12.5px] text-muted">{left} founder spots left</span>
               </header>
               <div className="mx-auto flex w-full max-w-[1100px] items-start">{children}</div>
+              <SiteFooter />
             </>
           )}
         </Providers>

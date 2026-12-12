@@ -8,17 +8,17 @@ export function Sparkline({ values, width = 72, height = 22, className = "" }: {
   const up = values[values.length - 1] >= values[0];
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden="true">
-      <polyline points={pts} fill="none" stroke={up ? "#2EA8FF" : "#FF4FA3"} strokeWidth={1.8} strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 3px ${up ? "rgba(46,168,255,.7)" : "rgba(255,79,163,.7)"})` }} />
+      <polyline points={pts} fill="none" stroke={up ? "#A9C0D9" : "#D08A5C"} strokeWidth={1.8} strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** Props that make a room card glow with its heat (see .heat in globals.css). */
+/** Props that make a room card with its heat (see .heat in globals.css). */
 export function heatProps(heat: number) {
   return { style: { ["--heat" as string]: heat }, "data-hot": heat >= 0.35 ? "1" : "0", className: "heat" };
 }
 
 export function HotChip({ heat }: { heat: number }) {
   if (heat < 0.6) return null;
-  return <span className="mono rounded-sm bg-pink/15 px-1.5 text-[9.5px] font-bold tracking-[0.12em] text-[#ff8cc3]">HOT</span>;
+  return <span className="mono rounded-sm bg-pink/15 px-1.5 text-[9.5px] font-bold text-[#ff8cc3]">Hot</span>;
 }

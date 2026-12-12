@@ -25,10 +25,10 @@ export default async function Watchlist() {
   return (
     <>
       <Main>
-        <PageHeader title="Watchlist" sub="PRICES FROM BASE, REFRESHED EVERY MINUTE" />
+        <PageHeader title="Watchlist" sub="Prices from Base, refreshed every minute" />
         <AddCoin />
         {rows.length === 0 ? (
-          <Empty title="// NOTHING ON YOUR WATCHLIST">Star coins in Explore → Tokens, or add one by address above.</Empty>
+          <Empty title="Nothing on your watchlist">Star coins in Explore → Tokens, or add one by address above.</Empty>
         ) : (
           <div className="divide-line border-t border-line">
             {rows.map((c, i) => {
@@ -46,7 +46,7 @@ export default async function Watchlist() {
                   </span>
                   {c.slug ? (
                     <Link href={`/rooms/${c.slug}`} className="btn btn-off h-8 px-2.5 text-[10px]">
-                      ROOM
+                      Room
                     </Link>
                   ) : null}
                   <WatchButton coin={c.address as string} watching />

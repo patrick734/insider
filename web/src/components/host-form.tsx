@@ -17,7 +17,7 @@ export function HostForm({ signedIn, hasHandle }: { signedIn: boolean; hasHandle
     return (
       <div className="px-5 py-8 text-center">
         <button onClick={login} className="btn btn-on">
-          SIGN IN TO HOST
+          Sign in to host
         </button>
       </div>
     );
@@ -40,7 +40,7 @@ export function HostForm({ signedIn, hasHandle }: { signedIn: boolean; hasHandle
 
   return (
     <div className="space-y-3 px-4 py-5 sm:px-5">
-      <span className="label">// OPEN A ROOM</span>
+      <span className="label">Open a room</span>
       <input
         value={f.title}
         onChange={(e) => setF({ ...f, title: e.target.value, slug: f.slug || "" })}
@@ -56,17 +56,17 @@ export function HostForm({ signedIn, hasHandle }: { signedIn: boolean; hasHandle
       <input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} maxLength={120} placeholder="What the room is about (optional)" className="input" />
       <input value={f.coin} onChange={(e) => setF({ ...f, coin: e.target.value.trim() })} placeholder="Community coin address on Base (optional)" className="input mono text-xs" />
       <div className="mono flex items-center gap-2 text-[11px] text-muted">
-        WHO CAN CHAT
+        Who can chat
         <button onClick={() => setF({ ...f, access: "gated" })} className={`chip ${f.access === "gated" ? "chip-on" : ""}`}>
-          HOLDERS ONLY
+          Holders only
         </button>
         <button onClick={() => setF({ ...f, access: "open" })} className={`chip ${f.access === "open" ? "chip-on" : ""}`}>
-          ANYONE
+          Anyone
         </button>
       </div>
       {error && <p className="mono text-[11px] text-accent-soft">{error}</p>}
       <button disabled={busy || !f.title.trim() || f.slug.length < 2} onClick={() => void create()} className="btn btn-on h-11 w-full">
-        {busy ? "OPENING…" : "OPEN THE ROOM"}
+        {busy ? "Opening…" : "Open the room"}
       </button>
       <p className="mono text-[10.5px] leading-relaxed text-dim">After it opens, set the coin balance that lets holders in and open your keys from the room&apos;s host tools.</p>
     </div>

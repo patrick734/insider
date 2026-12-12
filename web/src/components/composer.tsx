@@ -54,7 +54,7 @@ export function Composer({ rooms, autoFocus = false }: { rooms: { id: string; ti
 
   return (
     <section aria-label="Write a post" className="flex gap-3 border-b border-line px-4 py-4 sm:px-5">
-      {me ? <Avatar user={me} size={42} on /> : <span className="tile tile-on h-[42px] w-[42px] text-[13px]">?</span>}
+      {me ? <Avatar user={me} size={42} on /> : <span className="tile !rounded-full h-[42px] w-[42px] text-[13px]">?</span>}
       <div className="min-w-0 flex-1">
         <textarea
           value={body}
@@ -68,7 +68,7 @@ export function Composer({ rooms, autoFocus = false }: { rooms: { id: string; ti
         {images.length > 0 && (
           <div className="mb-3 flex gap-2">
             {images.map((im) => (
-              <span key={im.id} className="relative h-20 w-20 overflow-hidden border border-accent/30">
+              <span key={im.id} className="relative h-20 w-20 overflow-hidden border border-white/15">
                 <img src={im.url} alt="" className="h-full w-full object-cover" />
                 <button onClick={() => setImages((x) => x.filter((y) => y.id !== im.id))} aria-label="Remove image" className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center bg-black/80 text-text">
                   <Icon name="close" size={12} />
@@ -77,30 +77,30 @@ export function Composer({ rooms, autoFocus = false }: { rooms: { id: string; ti
             ))}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2 border-t border-accent/10 pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
           <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => void upload(e.target.files)} />
           <button
             onClick={() => (me ? picker.current?.click() : login())}
             disabled={uploading || images.length >= 4}
-            className="mono border border-accent/30 px-2 py-1 text-[10.5px] tracking-[0.1em] text-accent-soft disabled:opacity-40"
+            className="rounded-md border border-white/15 px-2.5 py-1 text-[12.5px] text-soft hover:text-text disabled:opacity-40"
           >
-            {uploading ? "UPLOADING…" : "IMG"}
+            {uploading ? "Uploading…" : "Image"}
           </button>
           <span className="mono text-[10.5px] text-dim">{body.length}/500</span>
           <span className="flex-1" />
-          <label className="mono flex items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-muted">
-            POST TO
-            <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="border border-accent/30 bg-black px-1.5 py-1 font-bold text-text outline-none">
-              <option value="">TIMELINE</option>
+          <label className="mono flex items-center gap-1.5 text-[10.5px] text-muted">
+            Post to
+            <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="rounded-md border border-white/12 bg-[#0e0d0b] px-2 py-1 text-[13px] text-text outline-none">
+              <option value="">Timeline</option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.title.toUpperCase()}
+                  {r.title}
                 </option>
               ))}
             </select>
           </label>
           <button onClick={() => void post()} disabled={busy || uploading || (!body.trim() && !images.length)} className="btn btn-on">
-            {busy ? "POSTING…" : "POST"}
+            {busy ? "Posting…" : "Post"}
           </button>
         </div>
         {error && <p className="mono mt-2 text-[11px] text-accent-soft">{error}</p>}

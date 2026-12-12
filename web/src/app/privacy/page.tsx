@@ -161,7 +161,7 @@ export default function Page() {
   return (
     <>
       <Main>
-        <PageHeader title="Privacy" sub={`LAST UPDATED ${UPDATED.toUpperCase()}`} />
+        <PageHeader title="Privacy" sub={`Last updated ${UPDATED}`} />
         <LegalDoc
           summary={[
             "We collect what the Service needs: your wallet or X account, your profile and what you post.",

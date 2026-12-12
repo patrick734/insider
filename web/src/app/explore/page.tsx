@@ -55,8 +55,8 @@ function ComingSoon({ what, line }: { what: string; line: string }) {
     <div className="p-4 sm:p-5">
       <div className="panel art flex min-h-[260px] flex-col justify-end p-6" style={{ ["--x" as string]: "75%", ["--y" as string]: "25%" }}>
         <Corners />
-        <span className="label">// COMING SOON</span>
-        <h2 className="glow mono mt-2 text-4xl font-bold tracking-[0.06em]">{what.toUpperCase()}</h2>
+        <span className="label">Coming soon</span>
+        <h2 className="serif mt-2 text-4xl">{what}</h2>
         <p className="mt-3 max-w-md text-[15px] leading-relaxed text-soft">{line}</p>
       </div>
     </div>
@@ -68,9 +68,9 @@ async function ExploreTab() {
   const stats = await Promise.all(rooms.map((r) => roomStats(r.host.address, r.coinAddress)));
   return (
     <>
-      <Section label="// TOP EARNERS · VERIFIED PNL · 7D" right={<Link href="/explore?tab=users&sort=earners" className="mono text-[11px]">LEADERBOARD →</Link>}>
+      <Section label="Top earners · verified PnL · 7d" right={<Link href="/explore?tab=users&sort=earners" className="mono text-[11px]">Leaderboard →</Link>}>
         {earners.length === 0 ? (
-          <Empty title="// NO VERIFIED TRADES YET" />
+          <Empty title="No verified trades yet" />
         ) : (
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 sm:grid sm:grid-cols-3 sm:px-5">
             {earners.map((e) => (
@@ -83,20 +83,20 @@ async function ExploreTab() {
                     <span className="mono truncate text-[11px] text-muted">@{e.handle}</span>
                   </span>
                 </span>
-                <b className="mono glow text-[22px] text-accent">{eth(e.pnlWei, { sign: true })}</b>
-                <span className="mono text-[10.5px] tracking-[0.06em] text-muted">
-                  WIN {Math.round(e.winRate * 100)}% · {e.trades} TRADES
+                <b className="mono text-[22px] text-accent">{eth(e.pnlWei, { sign: true })}</b>
+                <span className="mono text-[10.5px] text-muted">
+                  {Math.round(e.winRate * 100)}% win rate · {e.trades} trades
                 </span>
-                <span className="flex items-center justify-between border-t border-accent/12 pt-2">
-                  <span className="mono text-[11px] text-accent-soft">{e.keySupply ? `${e.keySupply} KEYS` : "NO KEYS YET"}</span>
-                  <span className="btn btn-on h-[26px] px-2.5 text-[10px]">{e.keySupply ? "BUY KEY" : "VIEW"}</span>
+                <span className="flex items-center justify-between border-t border-white/10 pt-2">
+                  <span className="mono text-[11px] text-accent-soft">{e.keySupply ? `${e.keySupply} keys` : "No keys yet"}</span>
+                  <span className="btn btn-on h-[26px] px-2.5 text-[10px]">{e.keySupply ? "Buy key" : "View"}</span>
                 </span>
               </Link>
             ))}
           </div>
         )}
       </Section>
-      <Section label="// TRENDING ROOMS" right={<Link href="/rooms" className="mono text-[11px]">ALL ROOMS →</Link>}>
+      <Section label="Trending rooms" right={<Link href="/rooms" className="mono text-[11px]">All rooms →</Link>}>
         <div className="grid gap-2.5 px-4 sm:grid-cols-2 sm:px-5">
           {rooms.map((r, i) => (
             <Link key={r.id} href={`/rooms/${r.slug}`} {...heatProps(r.heat)} className="panel heat flex flex-col gap-2.5 p-3.5 text-text hover:text-text">
@@ -105,7 +105,7 @@ async function ExploreTab() {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <b className="truncate text-[15px] font-semibold">{r.title}</b>
                   <span className="mono truncate text-[11px] text-muted">
-                    host @{r.host.handle} · {r.access === "gated" ? "HOLDERS ONLY" : "OPEN"}
+                    host @{r.host.handle} · {r.access === "gated" ? "Holders only" : "Open"}
                   </span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
@@ -114,12 +114,12 @@ async function ExploreTab() {
                 </span>
               </span>
               <Sparkline values={r.keySpark} width={260} height={26} className="w-full" />
-              <span className="mono grid grid-cols-2 gap-1.5 text-[10.5px] tracking-[0.04em] text-muted">
+              <span className="mono grid grid-cols-2 gap-1.5 text-[10.5px] text-muted">
                 <span>
-                  KEY VOL 24H<b className="mt-0.5 block text-[13px] text-text">{eth(stats[i].vol24hWei)}</b>
+                  Key volume 24h<b className="mt-0.5 block text-[13px] text-text">{eth(stats[i].vol24hWei)}</b>
                 </span>
                 <span>
-                  TO KEY HOLDERS<b className="mt-0.5 block text-[13px] text-accent-soft">{eth(stats[i].toHolders24hWei)}</b>
+                  To key holders<b className="mt-0.5 block text-[13px] text-accent-soft">{eth(stats[i].toHolders24hWei)}</b>
                 </span>
               </span>
             </Link>
@@ -145,21 +145,21 @@ async function TokensTab() {
       <div className="p-4 sm:p-5">
         <div className="panel art flex items-center justify-between gap-4 p-4" style={{ ["--x" as string]: "85%", ["--y" as string]: "50%" }}>
           <div>
-            <span className="label text-[10px]">// LAUNCH FROM A ROOM</span>
+            <span className="label text-[10px]">Launch from a room</span>
             <p className="mt-1 font-bold">Rooms will launch their own community coins.</p>
             <p className="mono mt-1 text-[11px] text-muted">Coming after rooms are busy. For now, link any Base coin to your room.</p>
           </div>
           <Link href="/host" className="btn btn-on flex-none">
-            HOST A ROOM
+            Host a room
           </Link>
         </div>
       </div>
       <div className="flex items-center gap-2 px-4 pb-3 sm:px-5">
-        <span className="chip chip-on">ALL</span>
-        <span className="chip">BASE</span>
+        <span className="chip chip-on">All</span>
+        <span className="chip">Base</span>
       </div>
       {list.length === 0 ? (
-        <Empty title="// NO COINS LINKED YET" />
+        <Empty title="No coins linked yet" />
       ) : (
         <div className="divide-line border-t border-line">
           {list.map((c) => (
@@ -174,10 +174,10 @@ async function TokensTab() {
               <WatchButton coin={c.address} watching={watching.has(c.address)} />
               {c.room ? (
                 <Link href={`/rooms/${c.room.slug}`} className="btn btn-off h-[30px] px-3 text-[10px]">
-                  {c.room.online > 0 ? `ROOM · ${c.room.online} ONLINE` : "ROOM"}
+                  {c.room.online > 0 ? `Room · ${c.room.online} online` : "Room"}
                 </Link>
               ) : (
-                <span className="mono text-[10.5px] text-dim">NO ROOM</span>
+                <span className="mono text-[10.5px] text-dim">No room</span>
               )}
             </div>
           ))}
@@ -213,7 +213,7 @@ async function UsersTab({ sort }: { sort: "top" | "new" | "earners" }) {
               <span className="flex min-w-0 flex-1 flex-col">
                 <b className="truncate font-semibold">{displayName(e)}</b>
                 <span className="mono truncate text-[11px] text-muted">
-                  @{e.handle} · WIN {Math.round(e.winRate * 100)}%
+                  @{e.handle} · {Math.round(e.winRate * 100)}% win rate
                 </span>
               </span>
               <b className="mono text-accent">{eth(e.pnlWei, { sign: true })}</b>
@@ -240,7 +240,7 @@ async function UsersTab({ sort }: { sort: "top" | "new" | "earners" }) {
             </span>
             <span className="mono flex flex-col items-end text-[11px]">
               <b className="text-text">{u.keySupply}</b>
-              <span className="text-dim">KEYS</span>
+              <span className="text-dim">Keys</span>
             </span>
           </Link>
         ))}
@@ -257,7 +257,7 @@ async function SearchResults({ q }: { q: string }) {
   ]);
   return (
     <>
-      <Section label={`// RESULTS FOR "${q.slice(0, 40).toUpperCase()}"`} />
+      <Section label={`Results for "${q.slice(0, 40)}"`} />
       {rooms.map((r) => (
         <Link key={r.slug as string} href={`/rooms/${r.slug}`} className="flex items-center gap-3 border-t border-line px-4 py-3 text-text hover:text-text sm:px-5">
           <CoinTile symbol={(r.symbol as string) ?? (r.slug as string)} />
@@ -274,7 +274,7 @@ async function SearchResults({ q }: { q: string }) {
           </Link>
         );
       })}
-      {people.length + rooms.length === 0 && <Empty title="// NOTHING MATCHED" />}
+      {people.length + rooms.length === 0 && <Empty title="Nothing matched" />}
     </>
   );
 }

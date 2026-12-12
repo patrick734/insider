@@ -25,7 +25,7 @@ export default async function Rooms({ searchParams }: { searchParams: Promise<{ 
           title="Rooms"
           right={
             <Link href="/host" className="btn btn-on">
-              HOST A ROOM
+              Host a room
             </Link>
           }
           tabs={[
@@ -34,7 +34,7 @@ export default async function Rooms({ searchParams }: { searchParams: Promise<{ 
           ]}
         />
         {list.length === 0 ? (
-          <Empty title={tab === "mine" ? "// YOU'RE NOT IN ANY ROOMS YET" : "// NO ROOMS YET"}>
+          <Empty title={tab === "mine" ? "You're not in any rooms yet" : "No rooms yet"}>
             {tab === "mine" ? "Rooms you join show up here, with their chats in Messages." : "Founding hosts are opening the first rooms."}
           </Empty>
         ) : (
@@ -49,9 +49,9 @@ export default async function Rooms({ searchParams }: { searchParams: Promise<{ 
                     <b className="truncate text-[15px] font-semibold">{r.title}</b>
                     <HotChip heat={r.heat} />
                     {r.isLive && (
-                      <span className="mono inline-flex items-center gap-1 text-[9.5px] font-bold tracking-[0.14em] text-accent">
+                      <span className="mono inline-flex items-center gap-1 text-[9.5px] font-bold text-accent">
                         <span className="dot !h-1.5 !w-1.5" />
-                        LIVE
+                        Live
                       </span>
                     )}
                   </span>
@@ -62,7 +62,7 @@ export default async function Rooms({ searchParams }: { searchParams: Promise<{ 
                 <Sparkline values={r.keySpark} className="hidden sm:block" />
                 <span className="mono flex flex-col items-end text-[11px]">
                   <Presence room={r} />
-                  <span className="text-dim">{r.access === "gated" ? "HOLDERS" : "OPEN"}</span>
+                  <span className="text-dim">{r.access === "gated" ? "Holders" : "Open"}</span>
                 </span>
               </Link>
             ))}

@@ -12,7 +12,7 @@ export default function Page() {
         <PageHeader title="Launch a coin" />
         <section className="panel art m-4 min-h-[200px] p-6 sm:m-5">
           <Corners />
-          <span className="label">// LATER</span>
+          <span className="label">Later</span>
           <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-soft">Rooms will be able to launch their own community coin from a post. This comes after rooms are busy, so for now link any Base coin to your room.</p>
         </section>
       </Main>

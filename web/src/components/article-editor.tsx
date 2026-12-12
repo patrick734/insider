@@ -32,7 +32,7 @@ export function ArticleEditor() {
       <textarea value={f.body} onChange={set("body")} rows={14} placeholder="Write it here." className="input h-auto py-3 leading-relaxed" />
       {error && <p className="mono text-[11px] text-accent-soft">{error}</p>}
       <button disabled={busy || !f.title.trim() || f.body.trim().length < 200} onClick={() => void publish()} className="btn btn-on h-11 w-full">
-        {f.body.trim().length < 200 ? `${200 - f.body.trim().length} MORE CHARACTERS TO PUBLISH` : busy ? "PUBLISHING…" : "PUBLISH"}
+        {f.body.trim().length < 200 ? `${200 - f.body.trim().length} more characters to publish` : busy ? "Publishing…" : "Publish"}
       </button>
     </div>
   );

@@ -33,7 +33,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           tabs={TABS.map(([k, label]) => ({ label: unread(k) ? `${label} · ${unread(k)}` : label, href: `/messages?tab=${k}`, selected: k === tab }))}
         />
         {list.length === 0 && (
-          <Empty title={tab === "dm" ? "// NO DMS YET" : tab === "key" ? "// NO KEY CHATS YET" : "// NO ROOM CHATS YET"}>
+          <Empty title={tab === "dm" ? "No DMs yet" : tab === "key" ? "No key chats yet" : "No room chats yet"}>
             {tab === "dm"
               ? "Open someone's profile and tap Message."
               : tab === "key"
@@ -50,9 +50,9 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                   <b className="truncate font-semibold">{t.title}</b>
                   <span className="mono flex-none text-[11px] text-dim">{t.lastAt ? ago(t.lastAt) : ""}</span>
                 </span>
-                <span className="mono text-[10px] uppercase tracking-[0.06em] text-muted">{t.meta}</span>
+                <span className="text-[11.5px] text-muted">{t.meta}</span>
                 <span className="flex justify-between gap-2">
-                  <span className="truncate text-[13.5px] text-[#9FB3C6]">{t.last ?? "No messages yet"}</span>
+                  <span className="truncate text-[13.5px] text-soft">{t.last ?? "No messages yet"}</span>
                   {t.unread > 0 && <span className="mono flex-none bg-accent px-1.5 text-[10px] font-bold text-on-accent">{t.unread}</span>}
                 </span>
               </span>

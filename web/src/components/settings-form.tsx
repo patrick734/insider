@@ -57,22 +57,22 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
   return (
     <div className="space-y-4 px-4 py-5 sm:px-5">
       <div>
-        <span className="mono mb-2 block text-[10px] tracking-[0.14em] text-muted">PHOTO</span>
+        <span className="mono mb-2 block text-[10px] text-muted">Photo</span>
         <div className="flex items-center gap-4">
           <Avatar user={{ ...me, avatarUrl }} size={76} />
           <div className="flex flex-wrap gap-2">
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
             <button disabled={photoBusy} onClick={() => file.current?.click()} className="btn btn-on h-9 px-3.5">
-              {photoBusy ? "SAVING…" : "UPLOAD PHOTO"}
+              {photoBusy ? "Saving…" : "Upload photo"}
             </button>
             {x.username && (
               <button disabled={photoBusy} onClick={() => void pickX()} className="btn btn-off h-9 px-3.5">
-                USE X PHOTO
+                Use X photo
               </button>
             )}
             {avatarUrl && (
               <button disabled={photoBusy} onClick={() => void pickGenerated()} className="btn btn-off h-9 px-3.5">
-                REMOVE PHOTO
+                Remove photo
               </button>
             )}
           </div>
@@ -80,18 +80,18 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
         <span className="mono mt-2 block text-[10px] text-dim">{photoMsg ?? "JPEG, PNG, WebP or GIF, up to 5 MB."}</span>
       </div>
       <div>
-        <span className="mono mb-2 block text-[10px] tracking-[0.14em] text-muted">BANNER</span>
-        <div className="art relative h-[96px] overflow-hidden border border-accent/30">
+        <span className="mono mb-2 block text-[10px] text-muted">Banner</span>
+        <div className="art relative h-[96px] overflow-hidden border border-white/15">
           {bannerUrl && <img src={bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <input ref={bannerFile} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && void uploadTo("banner", e.target.files[0])} />
           <button disabled={photoBusy} onClick={() => bannerFile.current?.click()} className="btn btn-off h-9 px-3.5">
-            UPLOAD BANNER
+            Upload banner
           </button>
           {bannerUrl && (
             <button disabled={photoBusy} onClick={() => void removeBanner()} className="btn btn-off h-9 px-3.5">
-              REMOVE BANNER
+              Remove banner
             </button>
           )}
         </div>
@@ -105,24 +105,24 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
           </span>
           {!x.username && (
             <button onClick={x.link} className="btn btn-on h-9 flex-none px-3.5">
-              CONNECT X
+              Connect X
             </button>
           )}
         </div>
       )}
-      <Field label="HANDLE">
+      <Field label="Handle">
         <div className="flex items-center gap-1">
           <span className="mono text-muted">@</span>
           <input value={f.handle} onChange={(e) => setF({ ...f, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} maxLength={20} className="input" />
         </div>
       </Field>
-      <Field label="NAME">
+      <Field label="Name">
         <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={40} className="input" />
       </Field>
-      <Field label="BIO">
+      <Field label="Bio">
         <textarea value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} maxLength={280} rows={3} className="input h-auto py-2.5" />
       </Field>
-      <Field label="X HANDLE">
+      <Field label="X handle">
         <input value={f.xHandle} readOnly={xLocked} onChange={(e) => setF({ ...f, xHandle: e.target.value })} maxLength={30} placeholder="optional" className={`input ${xLocked ? "opacity-60" : ""}`} />
         {xLocked && <span className="mono mt-1 block text-[10px] text-dim">Linked through your X sign-in.</span>}
       </Field>
@@ -131,14 +131,14 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
           <b className="block text-sm">Show my verified PnL</b>
           <span className="text-xs text-muted">Profit on trades made through {SITE.name}, checked on-chain. Hide it any time.</span>
         </span>
-        <input type="checkbox" checked={f.pnlVisible} onChange={(e) => setF({ ...f, pnlVisible: e.target.checked })} className="h-5 w-5 accent-[#2EA8FF]" />
+        <input type="checkbox" checked={f.pnlVisible} onChange={(e) => setF({ ...f, pnlVisible: e.target.checked })} className="h-5 w-5 accent-[#6387AB]" />
       </label>
       <button onClick={() => void save()} className="btn btn-on h-11 w-full">
-        SAVE
+        Save
       </button>
       {msg && <p className="mono text-[11px] text-accent-soft">{msg}</p>}
       <button onClick={() => void logout()} className="btn btn-off w-full">
-        LOG OUT
+        Log out
       </button>
     </div>
   );
@@ -147,7 +147,7 @@ export function SettingsForm({ me, pnlVisible, bannerUrl: initialBanner }: { me:
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mono mb-1.5 block text-[10px] tracking-[0.14em] text-muted">{label}</span>
+      <span className="mono mb-1.5 block text-[10px] text-muted">{label}</span>
       {children}
     </label>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyButton({ text, label = "COPY" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -13,7 +13,7 @@ export function CopyButton({ text, label = "COPY" }: { text: string; label?: str
       }}
       className="btn btn-on h-10"
     >
-      {done ? "COPIED" : label}
+      {done ? "Copied" : label}
     </button>
   );
 }

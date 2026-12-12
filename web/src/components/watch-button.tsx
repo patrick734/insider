@@ -18,7 +18,7 @@ export function WatchButton({ coin, watching: initial }: { coin: string; watchin
     router.refresh();
   };
   return (
-    <button onClick={() => void toggle()} aria-pressed={on} aria-label={on ? "Remove from watchlist" : "Add to watchlist"} className={on ? "text-accent drop-shadow-[0_0_6px_rgba(46,168,255,0.6)]" : "text-dim hover:text-text"}>
+    <button onClick={() => void toggle()} aria-pressed={on} aria-label={on ? "Remove from watchlist" : "Add to watchlist"} className={on ? "text-accent drop-" : "text-dim hover:text-text"}>
       <Icon name="star" size={18} />
     </button>
   );
@@ -41,7 +41,7 @@ export function AddCoin() {
       <div className="flex gap-2">
         <input value={coin} onChange={(e) => setCoin(e.target.value)} placeholder="Coin address on Base (0x…)" className="input mono min-w-0 flex-1 text-xs" />
         <button onClick={() => void add()} disabled={!/^0x[0-9a-fA-F]{40}$/.test(coin.trim())} className="btn btn-on h-10">
-          ADD
+          Add
         </button>
       </div>
       {error && <p className="mono mt-2 text-[11px] text-accent-soft">{error}</p>}

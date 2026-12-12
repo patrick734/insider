@@ -42,9 +42,9 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.6 }: { name: 
   );
 }
 
-export function LogoMark({ size = 30, color = "#2EA8FF", glow = true }: { size?: number; color?: string; glow?: boolean }) {
+export function LogoMark({ size = 30, color = "#EADAB1" }: { size?: number; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" style={glow ? { filter: "drop-shadow(0 0 8px rgba(46,168,255,0.65))" } : undefined}>
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path d="M6 18V6h12M46 6h12v12M58 46v12H46M18 58H6V46" stroke={color} strokeWidth={4} strokeLinecap="square" />
       <circle cx="32" cy="26" r="8" fill={color} />
       <path d="M27.5 30h9l3 16h-15z" fill={color} />
@@ -53,12 +53,12 @@ export function LogoMark({ size = 30, color = "#2EA8FF", glow = true }: { size?:
 }
 
 export function Wordmark({ size = 14 }: { size?: number }) {
+  const dot = SITE.domain.indexOf(".");
+  const name = dot > 0 ? SITE.domain.slice(0, dot) : SITE.name.toLowerCase();
   return (
-    <span className="mono font-bold" style={{ letterSpacing: "0.16em", fontSize: size }}>
-      {SITE.mark}
-      <span className="text-accent font-medium" style={{ letterSpacing: "0.02em" }}>
-        {SITE.tld}
-      </span>
+    <span className="serif leading-none text-text" style={{ fontSize: Math.round(size * 1.6) }}>
+      {name}
+      <span className="text-sand/70">{SITE.tld}</span>
     </span>
   );
 }

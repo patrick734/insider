@@ -33,7 +33,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
   return (
     <>
       <Main>
-        <header className="sticky top-[52px] z-20 flex items-center gap-3.5 border-b border-accent/22 bg-black/90 px-4 py-2.5 backdrop-blur sm:px-5 lg:top-0">
+        <header className="sticky top-[52px] z-20 flex items-center gap-3.5 border-b border-white/10 bg-black/60 px-4 py-2.5 backdrop-blur-md sm:px-5 lg:top-0">
           <Link href="/" aria-label="Back" className="mono text-base text-text">
             ←
           </Link>
@@ -42,21 +42,20 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <span className="mono text-[11px] text-muted">{p.keyHolders} key holders</span>
           </span>
         </header>
-        <div className="art relative h-[128px] border-b border-accent/35 sm:h-[170px]" style={{ ["--x" as string]: "78%", ["--y" as string]: "30%" }}>
+        <div className="art relative h-[128px] border-b border-white/15 sm:h-[170px]" style={{ ["--x" as string]: "78%", ["--y" as string]: "30%" }}>
           {p.bannerUrl && <img src={p.bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          {mainRoom?.coinSymbol && <span className="mono absolute bottom-2.5 right-4 text-2xl font-bold tracking-[0.06em] text-text/90 [text-shadow:0_0_20px_rgba(46,168,255,0.9)] sm:text-[34px]">${mainRoom.coinSymbol}</span>}
-        </div>
+                  </div>
         <section className="border-b border-line px-4 pb-4 sm:px-5">
           <div className="-mt-9 flex flex-col gap-3 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
-            <span className="relative z-10 self-start border-4 border-black shadow-[0_0_26px_rgba(46,168,255,0.6)]">
+            <span className="relative z-10 self-start rounded-full border-4 border-black">
               <Avatar user={p} size={88} on />
             </span>
             <ProfileActions profile={p} isMe={isMe} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <b className="text-[22px] font-bold">{displayName(p)}</b>
-            {p.isOfficial && <span className="mono bg-accent px-1.5 text-[9.5px] font-bold tracking-[0.12em] text-on-accent">OFFICIAL</span>}
-            {p.pnl && <span className="mono border border-accent/50 px-1.5 py-0.5 text-[10px] tracking-[0.1em] text-accent-soft">PNL VERIFIED ✓</span>}
+            {p.isOfficial && <span className="rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-[#17130b]">Official</span>}
+            {p.pnl && <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11.5px] text-accent-soft">PnL verified ✓</span>}
           </div>
           <span className="mono text-xs text-muted">
             {p.handle ? `@${p.handle}` : shortAddr(p.address)}
@@ -81,8 +80,8 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           {/* Key holders lead: they're the people paying to be in this person's room. */}
           <div className="mt-3.5 flex flex-wrap items-end gap-x-6 gap-y-2">
             <span className="flex items-baseline gap-2">
-              <b className="mono glow text-[28px] leading-none text-accent">{compact(p.keyHolders)}</b>
-              <span className="mono text-[11px] tracking-[0.12em] text-accent-soft">KEY HOLDERS</span>
+              <b className="serif text-[28px] leading-none text-parchment">{compact(p.keyHolders)}</b>
+              <span className="text-[13px] text-soft">key holders</span>
             </span>
             <span className="mono flex flex-wrap gap-x-[18px] gap-y-1 pb-0.5 text-xs text-muted">
               <span>
@@ -100,13 +99,13 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <div className="panel mt-4 grid grid-cols-2 sm:grid-cols-4">
               <Corners />
               {[
-                ["PNL · 30D", eth(p.pnl.pnlWei, { sign: true }), "glow text-accent"],
-                ["WIN RATE", `${Math.round(p.pnl.winRate * 100)}%`, ""],
-                ["TRADES", String(p.pnl.trades), ""],
-                ["BEST CALL", p.pnl.bestCoin ? `$${p.pnl.bestCoin} ${p.pnl.bestPct !== null ? `+${Math.round(p.pnl.bestPct)}%` : ""}` : "—", "text-[15px]"],
+                ["PnL · 30d", eth(p.pnl.pnlWei, { sign: true }), "text-accent"],
+                ["Win rate", `${Math.round(p.pnl.winRate * 100)}%`, ""],
+                ["Trades", String(p.pnl.trades), ""],
+                ["Best call", p.pnl.bestCoin ? `$${p.pnl.bestCoin} ${p.pnl.bestPct !== null ? `+${Math.round(p.pnl.bestPct)}%` : ""}` : "—", "text-[15px]"],
               ].map(([k, v, c]) => (
-                <div key={k} className="border-l border-t border-accent/10 px-3.5 py-3 sm:border-t-0">
-                  <span className="mono text-[10px] tracking-[0.14em] text-muted">{k}</span>
+                <div key={k} className="border-l border-t border-white/10 px-3.5 py-3 sm:border-t-0">
+                  <span className="mono text-[10px] text-muted">{k}</span>
                   <b className={`mono mt-1.5 block text-lg ${c}`}>{v}</b>
                 </div>
               ))}
@@ -114,7 +113,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           )}
         </section>
         <Tabs
-          className="border-b border-accent/22"
+          className="border-b border-white/10"
           tabs={[
             { label: "Posts", href: base, selected: tab === "posts" },
             { label: "Calls", href: `${base}?tab=calls`, selected: tab === "calls" },
@@ -129,14 +128,14 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
                   <CoinTile symbol={r.coinSymbol ?? r.slug} size={42} on={r.isLive} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <b>{r.title}</b>
-                    <span className="mono text-[11px] text-muted">{r.access === "gated" ? "HOLDERS ONLY" : "OPEN"}</span>
+                    <span className="mono text-[11px] text-muted">{r.access === "gated" ? "Holders only" : "Open"}</span>
                   </span>
                   <Presence room={r} className="text-[11px]" />
                 </Link>
               ))}
             </div>
           ) : (
-            <Empty title="// NO ROOMS YET" />
+            <Empty title="No rooms yet" />
           )
         ) : posts.length ? (
           <>
@@ -144,7 +143,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <PostList posts={posts} />
           </>
         ) : (
-          <Empty title={tab === "calls" ? "// NO CALLS YET" : "// NO POSTS YET"} />
+          <Empty title={tab === "calls" ? "No calls yet" : "No posts yet"} />
         )}
       </Main>
       <Rail />
@@ -162,33 +161,33 @@ function Receipts({ posts }: { posts: Post[] }) {
   return (
     <section className="border-b border-line px-4 py-4 sm:px-5">
       <div className="flex items-baseline justify-between">
-        <span className="label">// RECEIPTS</span>
+        <span className="label">Receipts</span>
         <span className="mono text-[11px] text-muted">
-          {hits}/{changes.length} IN PROFIT{avg !== null ? ` · AVG ${pct(avg)}` : ""}
+          {hits}/{changes.length} in profit{avg !== null ? ` · avg ${pct(avg)}` : ""}
         </span>
       </div>
       <div className="panel mt-2.5 overflow-x-auto">
         <table className="mono w-full text-[12px]">
           <thead>
-            <tr className="text-left text-[10px] tracking-[0.12em] text-dim">
-              <th className="px-3 py-2 font-normal">CALL</th>
-              <th className="px-3 py-2 font-normal">ENTRY MC</th>
-              <th className="px-3 py-2 font-normal">NOW</th>
-              <th className="px-3 py-2 text-right font-normal">SINCE CALL</th>
-              <th className="px-3 py-2 text-right font-normal">WHEN</th>
+            <tr className="text-left text-[10px] text-dim">
+              <th className="px-3 py-2 font-normal">Call</th>
+              <th className="px-3 py-2 font-normal">Entry MC</th>
+              <th className="px-3 py-2 font-normal">Now</th>
+              <th className="px-3 py-2 text-right font-normal">Since call</th>
+              <th className="px-3 py-2 text-right font-normal">When</th>
             </tr>
           </thead>
           <tbody>
             {calls.map((c) => {
               const t = c.trade!;
               return (
-                <tr key={c.id} className="border-t border-accent/8">
+                <tr key={c.id} className="border-t border-white/10">
                   <td className="px-3 py-2.5">
-                    <span className={t.side === "sell" ? "text-[#ff8cc3]" : "text-accent"}>{t.side === "sell" ? "SOLD" : "BOUGHT"}</span> <b className="text-text">${t.symbol}</b>
+                    <span className={t.side === "sell" ? "text-[#ff8cc3]" : "text-accent"}>{t.side === "sell" ? "Sold" : "Bought"}</span> <b className="text-text">${t.symbol}</b>
                   </td>
                   <td className="px-3 py-2.5 text-soft">{usd(t.mcUsd)}</td>
                   <td className="px-3 py-2.5 text-soft">{t.nowMcUsd ? usd(t.nowMcUsd) : "—"}</td>
-                  <td className={`px-3 py-2.5 text-right font-bold ${t.changePct !== null && t.changePct < 0 ? "text-[#ff6fb4]" : "glow text-accent"}`}>{pct(t.changePct)}</td>
+                  <td className={`px-3 py-2.5 text-right font-bold ${t.changePct !== null && t.changePct < 0 ? "text-[#ff6fb4]" : "text-accent"}`}>{pct(t.changePct)}</td>
                   <td className="px-3 py-2.5 text-right text-dim">{ago(c.createdAt)}</td>
                 </tr>
               );

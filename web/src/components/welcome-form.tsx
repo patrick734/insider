@@ -13,9 +13,9 @@ type Host = { id: string; address: string; handle: string | null; name: string |
 type Step = "profile" | "wallet" | "follow";
 
 const STEPS: { id: Step; label: string }[] = [
-  { id: "profile", label: "PROFILE" },
-  { id: "wallet", label: "WALLET" },
-  { id: "follow", label: "FOLLOW" },
+  { id: "profile", label: "Profile" },
+  { id: "wallet", label: "Wallet" },
+  { id: "follow", label: "Follow" },
 ];
 
 const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
@@ -74,10 +74,10 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
 
   return (
     <>
-      <ol className="mono mt-6 grid grid-cols-3 gap-1.5 text-[10.5px] tracking-[0.12em]">
+      <ol className="mono mt-6 grid grid-cols-3 gap-1.5 text-[10.5px]">
         {STEPS.map((s, i) => (
           <li key={s.id}>
-            <span className={`block h-1 ${i <= at ? "bg-accent shadow-[0_0_10px_rgba(46,168,255,0.7)]" : "bg-accent/15"}`} />
+            <span className={`block h-1 ${i <= at ? "bg-accent" : "bg-accent/15"}`} />
             <span className={`mt-2 block ${i === at ? "text-accent" : i < at ? "text-soft" : "text-dim"}`}>
               {String(i + 1).padStart(2, "0")} {s.label}
             </span>
@@ -103,10 +103,10 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
           </div>
 
           <label className="mt-5 block">
-            <span className="mono mb-1.5 flex justify-between text-[10px] tracking-[0.14em] text-muted">
-              HANDLE
+            <span className="mono mb-1.5 flex justify-between text-[10px] text-muted">
+              Handle
               <span className={check === "free" ? "text-accent" : check === "taken" ? "text-[#FF6B8B]" : "text-dim"}>
-                {check === "checking" ? "CHECKING…" : check === "free" ? "✓ AVAILABLE" : check === "taken" ? "TAKEN" : ""}
+                {check === "checking" ? "Checking…" : check === "free" ? "✓ Available" : check === "taken" ? "Taken" : ""}
               </span>
             </span>
             <div className="flex items-center gap-1">
@@ -116,12 +116,12 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
             <span className="mono mt-1 block text-[10px] text-dim">3 to 20 letters, numbers or underscores.</span>
           </label>
           <label className="mt-4 block">
-            <span className="mono mb-1.5 block text-[10px] tracking-[0.14em] text-muted">NAME (OPTIONAL)</span>
+            <span className="mono mb-1.5 block text-[10px] text-muted">Name (optional)</span>
             <input value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="What people call you" className="input" />
           </label>
           {error && <p className="mono mt-3 text-[11px] text-accent-soft">{error}</p>}
-          <button disabled={busy || handle.length < 3 || check === "taken" || check === "checking"} onClick={() => void save()} className="btn btn-on mt-5 h-12 w-full shadow-[0_0_24px_rgba(46,168,255,0.5)]">
-            {busy ? "SAVING…" : "CONTINUE"}
+          <button disabled={busy || handle.length < 3 || check === "taken" || check === "checking"} onClick={() => void save()} className="btn btn-on mt-5 h-12 w-full">
+            {busy ? "Saving…" : "Continue"}
           </button>
         </section>
       )}
@@ -135,23 +135,23 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
           <div className="panel mt-5 p-4">
             <Corners />
             <div className="flex items-center justify-between gap-3">
-              <span className="mono text-[10px] tracking-[0.14em] text-muted">{walletKind === "connected" ? "CONNECTED WALLET" : "YOUR WALLET"}</span>
-              <span className="mono flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-accent-soft">
-                <span className="dot !h-1.5 !w-1.5" /> BASE
+              <span className="mono text-[10px] text-muted">{walletKind === "connected" ? "Connected wallet" : "Your wallet"}</span>
+              <span className="mono flex items-center gap-1.5 text-[10px] text-accent-soft">
+                <span className="dot !h-1.5 !w-1.5" /> Base
               </span>
             </div>
             <b className="mono mt-2 block text-[17px]">{shortAddr(me.address)}</b>
             <div className="mt-3 flex items-baseline gap-2">
-              <b className="mono glow text-[28px]">{balance === null ? "—" : eth(balance, { symbol: false })}</b>
+              <b className="mono text-[28px]">{balance === null ? "—" : eth(balance, { symbol: false })}</b>
               <span className="mono text-xs text-muted">ETH</span>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button onClick={() => setDeposit(true)} className="btn btn-on h-12 shadow-[0_0_24px_rgba(46,168,255,0.5)]">
-              DEPOSIT
+            <button onClick={() => setDeposit(true)} className="btn btn-on h-12">
+              Deposit
             </button>
             <button onClick={() => setStep("follow")} className="btn btn-off h-12">
-              {balance && balance > 0n ? "CONTINUE" : "LATER"}
+              {balance && balance > 0n ? "Continue" : "Later"}
             </button>
           </div>
           {deposit && <DepositSheet address={me.address} balance={balance} onClose={() => setDeposit(false)} />}
@@ -176,18 +176,18 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
                     </span>
                   </span>
                   <button disabled={follows.has(h.id)} onClick={() => void follow(h.id)} className={`btn h-8 px-3 ${follows.has(h.id) ? "btn-off" : "btn-on"}`}>
-                    {follows.has(h.id) ? "FOLLOWING" : "FOLLOW"}
+                    {follows.has(h.id) ? "Following" : "Follow"}
                   </button>
                 </div>
               ))}
             </div>
           )}
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <button onClick={() => router.push(hosts.length ? "/rooms" : "/host")} className="btn btn-on h-12 shadow-[0_0_24px_rgba(46,168,255,0.5)]">
-              {hosts.length ? "FIND A ROOM" : "HOST A ROOM"}
+            <button onClick={() => router.push(hosts.length ? "/rooms" : "/host")} className="btn btn-on h-12">
+              {hosts.length ? "Find a room" : "Host a room"}
             </button>
             <Link href="/explore" className="btn btn-off h-12">
-              EXPLORE
+              Explore
             </Link>
           </div>
         </section>

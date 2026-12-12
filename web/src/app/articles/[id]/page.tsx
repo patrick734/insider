@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
-import { Corners, Main, PageHeader } from "@/components/page";
+import { Main, PageHeader } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { ArticleEditor } from "@/components/article-editor";
 import { article } from "@/server/queries";
 import { getMe } from "@/server/auth";
-import { ago, displayName, profileHref } from "@/lib/format";
+import { ago, displayName, profileHref, tagLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -37,13 +37,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
       <Main>
         <PageHeader title="Article" back="/articles" />
         <article className="px-4 py-5 sm:px-6">
-          <div className="art relative h-[160px] border border-accent/40 sm:h-[220px]">
-            <Corners />
-            <span className="mono absolute bottom-4 left-5 text-4xl font-bold text-text [text-shadow:0_0_24px_rgba(46,168,255,0.8)] sm:text-5xl">{a.coverLabel ?? a.tag}</span>
-          </div>
-          <span className="mono mt-4 block text-[10.5px] tracking-[0.14em] text-accent">{a.tag}</span>
-          <h1 className="mt-1.5 text-[26px] font-bold leading-tight">{a.title}</h1>
-          {a.dek && <p className="mt-2 text-base leading-relaxed text-[#9FB3C6]">{a.dek}</p>}
+          <div className="art relative h-[160px] overflow-hidden rounded-lg border border-white/12 sm:h-[220px]" />
+          <span className="mt-4 block text-[12.5px] text-accent-soft">{tagLabel(a.tag)}</span>
+          <h1 className="serif mt-1 text-[30px] leading-tight sm:text-[34px]">{a.title}</h1>
+          {a.dek && <p className="mt-2 text-base leading-relaxed text-soft">{a.dek}</p>}
           <Link href={profileHref(a.user)} className="mono mt-4 flex items-center gap-2.5 text-xs text-muted">
             <Avatar user={a.user} size={30} on />
             <b className="font-sans text-sm text-text">{displayName(a.user)}</b> · {ago(a.publishedAt)}

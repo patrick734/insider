@@ -62,3 +62,10 @@ export function pct(n: number | null | undefined): string {
 }
 
 export const profileHref = (u: { handle: string | null; address: string }) => `/u/${u.handle ?? u.address}`;
+
+/** Stored tags and kinds are upper-case keys ("ROOMS", "PNL"); show them as words. */
+export function tagLabel(t: string | null | undefined): string {
+  if (!t) return "";
+  if (t === "PNL") return "PnL";
+  return t.charAt(0) + t.slice(1).toLowerCase();
+}
