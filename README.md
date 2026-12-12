@@ -1,7 +1,8 @@
 # Insider
 
-SocialFi on Elysium: rooms, receipts, keys. Insider has holder-gated coin rooms with live chat, access keys that share in the room's
-fees, in-app swaps that pay the host, and verified on-chain PnL.
+SocialFi on Elysium: posts, keys, receipts. Insider is a social feed where everyone has keys: holding someone's key
+gets you into their holders chat and a share of their fees. Posts and coin calls carry on-chain receipts, in-app swaps
+pay the person you swapped from, and PnL is verified from the chain.
 
 ## Layout
 

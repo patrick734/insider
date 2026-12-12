@@ -50,7 +50,7 @@ function clauses(): Clause[] {
       id: "what",
       title: "What the Service is",
       body: [
-        `${n} is software. It lets you sign in, chat in rooms for coins on Elysium, post calls, trade room keys and swap coins. The keys, fee-sharing, swaps and access rules run in public smart contracts on Elysium that anyone can read and use directly. The Service is one way to reach them.`,
+        `${n} is software. It lets you sign in, post, follow people, chat with key holders, post calls, trade people's keys and swap coins. The keys, fee-sharing, swaps and access rules run in public smart contracts on Elysium that anyone can read and use directly. The Service is one way to reach them.`,
         `${n} is non-custodial. We never hold your coins, HYPE or keys, and we never ask for your seed phrase or private key. Anyone who does is not us. Every transaction is signed by you in your own wallet and settles on Elysium. Once confirmed it can't be reversed by us or anyone else.`,
       ],
     },
@@ -83,12 +83,12 @@ function clauses(): Clause[] {
         "A room key is an on-chain item from the RoomKeys contract. It gives access to a room and a share of that room's fees while you hold it. It is not a share in a coin, a room or in us. It is not a promise of any payment or return. What key holders receive depends on activity in the room.",
         "The contract sets the price on a fixed curve: it rises as keys are bought and falls as they are sold. The rules below are written into the contracts and apply to everyone:",
         [
-          "Key trades pay an 8% fee: 4% to the room's host, 2% to the room's key holders and 2% to us.",
-          "Selling within 24 hours of your last buy in that room adds a flip fee. It starts at 4% and falls to 0 over the 24 hours, and it goes to the room's key holders.",
+          "Key trades pay an 8% fee: 4% to the person whose keys they are, 2% to their key holders and 2% to us.",
+          "Selling within 24 hours of your last buy of that person's keys adds a flip fee. It starts at 4% and falls to 0 over the 24 hours, and it goes to their key holders.",
           "Rewards to key holders are paid out gradually over 3 days.",
-          "After you buy you can't sell that room's keys for 30 minutes.",
-          "Each buy is capped at 5 keys, and at 10% of the room's keys in existence (at least 1).",
-          "Just after a room opens, only its host can buy for a few minutes. The host's first key can never be sold.",
+          "After you buy you can't sell that person's keys for 30 minutes.",
+          "Each buy is capped at 5 keys, and at 10% of that person's keys in existence (at least 1).",
+          "Just after someone opens their keys, only they can buy for a few minutes. Their first key can never be sold.",
           "We can change fee splits only within limits set in the contract (never above 10% in total), and every change waits 2 days before it applies. The contract shows it publicly during that time.",
         ],
       ],
@@ -97,14 +97,14 @@ function clauses(): Clause[] {
       id: "swaps",
       title: "Swaps",
       body: [
-        "Swaps in rooms are routed through third-party liquidity (for example 0x and the pools it reaches). They pay a 1% fee: 60% to the room's host, 20% to its key holders and 20% to us. Prices move between quote and confirmation, and your swap settles within the slippage you accept in your wallet. We don't control those third-party protocols or the coins traded.",
+        "In-app swaps go through our RoomSwap contract into Montra's Uniswap v4 pools on Elysium. They pay a 1% fee: 60% to the person whose holders chat or profile you swapped from, 20% to their key holders and 20% to us. Prices move between quote and confirmation, and a swap only goes through if you get at least the minimum shown before you confirm. We don't control those third-party protocols or the coins traded.",
       ],
     },
     {
       id: "content",
       title: "Calls, posts and your content",
       body: [
-        "Calls, posts, messages and room descriptions are the views of the people who write them, not ours. A call's receipt shows on-chain prices: the market cap when it was posted and now. A receipt, a win rate or a badge is not an endorsement of the person or the coin.",
+        "Calls, posts, messages and chat descriptions are the views of the people who write them, not ours. A call's receipt shows on-chain prices: the market cap when it was posted and now. A receipt, a win rate or a badge is not an endorsement of the person or the coin.",
         `You keep ownership of what you post. You give ${n} a worldwide, royalty-free licence to host, show, copy and share it as part of running and promoting the Service. The licence ends when it's deleted, except for copies others have already shared or that we keep for legal reasons.`,
         "You must have the right to post what you post.",
       ],
@@ -244,7 +244,7 @@ export default function Page() {
         <LegalDoc
           summary={[
             `${SITE.name} is software on Elysium. You keep your own wallet; we never ask for your seed phrase.`,
-            "Keys give you room access and a share of that room’s fees.",
+            "Keys give you their holders chat and a share of their fees.",
             "Calls are people’s own views, not advice.",
             "Founders get a badge and early access. No token, no points, no airdrop.",
             "Keep it fair: no market manipulation, scams or gaming the waitlist.",

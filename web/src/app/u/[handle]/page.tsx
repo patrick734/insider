@@ -1,15 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Avatar, CoinTile } from "@/components/avatar";
-import { Presence } from "@/components/presence";
+import { Avatar } from "@/components/avatar";
+import { KeyTradeRow } from "@/components/key-trade";
 import { Corners, Empty, Main, Tabs } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { PostList } from "@/components/post";
 import { ProfileActions } from "@/components/profile-actions";
 import { getMe } from "@/server/auth";
 import { postsByUser, profile } from "@/server/queries";
-import { ago, compact, displayName, eth, pct, shortAddr, usd } from "@/lib/format";
+import { holdersOf, holdingsOf, keyTrades, type KeyHolding } from "@/server/social";
+import { priceAt } from "@/lib/curve";
+import { ago, compact, displayName, eth, pct, profileHref, shortAddr, usd } from "@/lib/format";
 import type { Post } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -19,17 +21,29 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   return p ? { title: displayName(p), description: p.bio ?? undefined } : {};
 }
 
-export default async function ProfilePage({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ tab?: string }> }) {
+const TABS = [
+  ["posts", "Posts"],
+  ["calls", "Calls"],
+  ["trades", "Key trades"],
+  ["holders", "Holders"],
+  ["holding", "Holding"],
+] as const;
+
+export default async function ProfilePage({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ tab?: string; keys?: string }> }) {
   const { handle } = await params;
+  const sp = await searchParams;
   const me = await getMe();
   const p = await profile(handle, me?.id ?? null);
   if (!p) notFound();
-  const want = (await searchParams).tab;
-  const tab = (["posts", "calls", "rooms"] as const).find((t) => t === want) ?? "posts";
-  const posts = tab === "rooms" ? [] : await postsByUser(p.id, me?.id ?? null, tab);
+  const tab = TABS.find(([t]) => t === sp.tab)?.[0] ?? "posts";
+  const [posts, trades, people] = await Promise.all([
+    tab === "posts" || tab === "calls" ? postsByUser(p.id, me?.id ?? null, tab) : Promise.resolve([] as Post[]),
+    tab === "trades" ? keyTrades(50, undefined, p.address) : Promise.resolve([]),
+    tab === "holders" ? holdersOf(p.address) : tab === "holding" ? holdingsOf(p.address) : Promise.resolve([] as KeyHolding[]),
+  ]);
   const base = `/u/${p.handle ?? p.address}`;
   const isMe = me?.id === p.id;
-  const mainRoom = p.rooms[0];
+  const canChat = isMe || p.viewerKeys > 0;
   return (
     <>
       <Main>
@@ -39,7 +53,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           </Link>
           <span className="flex flex-col">
             <b className="text-[17px]">{displayName(p)}</b>
-            <span className="mono text-[11px] text-muted">{p.keyHolders} key holders</span>
+            <span className="mono text-[11px] text-muted">{p.keyHolders} key holders · {p.followers} followers</span>
           </span>
         </header>
         <div className="art relative h-[128px] border-b border-white/15 sm:h-[170px]" style={{ ["--x" as string]: "78%", ["--y" as string]: "30%" }}>
@@ -50,7 +64,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <span className="relative z-10 self-start rounded-full border-4 border-black">
               <Avatar user={p} size={88} on />
             </span>
-            <ProfileActions profile={p} isMe={isMe} />
+            <ProfileActions profile={p} isMe={isMe} openKeys={sp.keys === "1"} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <b className="text-[22px] font-bold">{displayName(p)}</b>
@@ -59,12 +73,6 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           </div>
           <span className="mono text-xs text-muted">
             {p.handle ? `@${p.handle}` : shortAddr(p.address)}
-            {mainRoom && (
-              <>
-                {" "}
-                · host of the <Link href={`/rooms/${mainRoom.slug}`}>{mainRoom.title}</Link>
-              </>
-            )}
             {p.xHandle && (
               <>
                 {" "}
@@ -77,23 +85,38 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             )}
           </span>
           {p.bio && <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-body">{p.bio}</p>}
-          {/* Key holders lead: they're the people paying to be in this person's room. */}
-          <div className="mt-3.5 flex flex-wrap items-end gap-x-6 gap-y-2">
-            <span className="flex items-baseline gap-2">
-              <b className="serif text-[28px] leading-none text-parchment">{compact(p.keyHolders)}</b>
-              <span className="text-[13px] text-soft">key holders</span>
+          <span className="mono mt-3 flex flex-wrap gap-x-[18px] gap-y-1 text-xs text-muted">
+            <span>
+              <b className="text-text">{compact(p.following)}</b> Following
             </span>
-            <span className="mono flex flex-wrap gap-x-[18px] gap-y-1 pb-0.5 text-xs text-muted">
-              <span>
-                <b className="text-text">{compact(p.followers)}</b> Followers
-              </span>
-              <span>
-                <b className="text-text">{compact(p.following)}</b> Following
-              </span>
-              <span>
-                <b className="text-text">{p.rooms.length}</b> Rooms
-              </span>
+            <span>
+              <b className="text-text">{compact(p.followers)}</b> Followers
             </span>
+          </span>
+          {/* Their keys: price, holders, what the viewer holds, and the way into their holders chat. */}
+          <div className="panel mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3.5">
+            <Corners />
+            <span className="flex flex-col">
+              <span className="mono text-[10px] text-muted">Key price</span>
+              <b className="mono mt-1 text-[19px]">{p.keySupply > 0 ? eth(priceAt(BigInt(p.keySupply))) : "Not open"}</b>
+            </span>
+            <span className="flex flex-col">
+              <span className="mono text-[10px] text-muted">Holders</span>
+              <b className="mono mt-1 text-[19px]">{compact(p.keyHolders)}</b>
+            </span>
+            <span className="flex flex-col">
+              <span className="mono text-[10px] text-muted">Keys out</span>
+              <b className="mono mt-1 text-[19px]">{compact(p.keySupply)}</b>
+            </span>
+            {!isMe && p.viewerKeys > 0 && (
+              <span className="flex flex-col">
+                <span className="mono text-[10px] text-muted">You hold</span>
+                <b className="mono mt-1 text-[19px]">{p.viewerKeys}</b>
+              </span>
+            )}
+            <Link href={`${base}/chat`} className={`btn ml-auto h-10 px-4 ${canChat ? "btn-on" : "btn-off"}`}>
+              {canChat ? "Holders chat →" : "Holders chat · key needed"}
+            </Link>
           </div>
           {p.pnl && (
             <div className="panel mt-4 grid grid-cols-2 sm:grid-cols-4">
@@ -112,30 +135,28 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             </div>
           )}
         </section>
-        <Tabs
-          className="border-b border-white/10"
-          tabs={[
-            { label: "Posts", href: base, selected: tab === "posts" },
-            { label: "Calls", href: `${base}?tab=calls`, selected: tab === "calls" },
-            { label: "Rooms", href: `${base}?tab=rooms`, selected: tab === "rooms" },
-          ]}
-        />
-        {tab === "rooms" ? (
-          p.rooms.length ? (
-            <div className="divide-line">
-              {p.rooms.map((r) => (
-                <Link key={r.id} href={`/rooms/${r.slug}`} className="flex items-center gap-3 px-4 py-3.5 text-text hover:text-text sm:px-5">
-                  <CoinTile symbol={r.coinSymbol ?? r.slug} size={42} on={r.isLive} />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <b>{r.title}</b>
-                    <span className="mono text-[11px] text-muted">{r.access === "gated" ? "Holders only" : "Open"}</span>
-                  </span>
-                  <Presence room={r} className="text-[11px]" />
-                </Link>
-              ))}
-            </div>
+        <Tabs className="border-b border-white/10" tabs={TABS.map(([t, label]) => ({ label, href: t === "posts" ? base : `${base}?tab=${t}`, selected: t === tab }))} />
+        {tab === "trades" ? (
+          trades.length ? trades.map((t) => <KeyTradeRow key={t.id} t={t} />) : <Empty title="No key trades yet" />
+        ) : tab === "holders" || tab === "holding" ? (
+          people.length ? (
+            people.map((h) => (
+              <Link key={h.address} href={h.id ? profileHref(h) : "#"} className="flex items-center gap-3 border-b border-line px-4 py-3 text-text hover:bg-white/[0.03] hover:text-text sm:px-5">
+                <Avatar user={h} size={38} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <b className="truncate">{displayName(h)}</b>
+                  <span className="mono truncate text-[11px] text-muted">{h.handle ? `@${h.handle}` : shortAddr(h.address)}</span>
+                </span>
+                <span className="flex flex-col items-end">
+                  <b className="mono text-[13px]">
+                    {h.balance} key{h.balance === 1 ? "" : "s"}
+                  </b>
+                  {tab === "holding" && <span className="mono text-[10.5px] text-muted">{eth(h.priceWei)} each</span>}
+                </span>
+              </Link>
+            ))
           ) : (
-            <Empty title="No rooms yet" />
+            <Empty title={tab === "holders" ? "No holders yet" : "Not holding any keys yet"} />
           )
         ) : posts.length ? (
           <>

@@ -14,17 +14,22 @@ type Counts = { notifications: number; messages: number };
 const MAIN: { href: string; label: string; icon: IconName; badge?: keyof Counts }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/explore", label: "Explore", icon: "explore" },
-  { href: "/rooms", label: "Rooms", icon: "rooms" },
+  { href: "/live", label: "Live", icon: "live" },
   { href: "/notifications", label: "Notifications", icon: "bell", badge: "notifications" },
   { href: "/messages", label: "Messages", icon: "messages", badge: "messages" },
+  { href: "/bookmarks", label: "Bookmarks", icon: "bookmark" },
+];
+
+/** Money side of the app: people's keys, coins, the wallet. */
+const ECOSYSTEM: { href: string; label: string; icon: IconName }[] = [
+  { href: "/keys", label: "Keys", icon: "key" },
+  { href: "/watchlist", label: "Coins", icon: "trade" },
   { href: "/wallet", label: "Wallet", icon: "wallet" },
-  { href: "/announcements", label: "Announcements", icon: "announce" },
-  { href: "/articles", label: "Articles", icon: "articles" },
 ];
 
 export const MORE: { href: string; label: string; icon: IconName; tag?: string }[] = [
-  { href: "/bookmarks", label: "Bookmarks", icon: "bookmark" },
-  { href: "/watchlist", label: "Watchlist", icon: "star" },
+  { href: "/articles", label: "Articles", icon: "articles" },
+  { href: "/announcements", label: "Announcements", icon: "announce" },
   { href: "/wallet?tab=keys", label: "Keys portfolio", icon: "key" },
   { href: "/explore?tab=users", label: "Leaderboard", icon: "board" },
   { href: "/waitlist", label: "Invite & earn", icon: "plus", tag: "Founders" },
@@ -60,9 +65,9 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
         <LogoMark />
         <Wordmark />
       </Link>
-      <Link href="/host" className="mb-3.5 block rounded-lg border border-white/12 bg-white/[0.04] p-3">
-        <span className="label block text-[10px]">Founding hosts</span>
-        <span className="mt-1 block text-[13.5px] font-semibold text-text">Host a room. Earn the fees.</span>
+      <Link href={me ? `/u/${me.handle ?? me.address}?keys=1` : "/keys"} className="mb-3.5 block rounded-lg border border-white/12 bg-white/[0.04] p-3">
+        <span className="label block text-[10px]">Your keys</span>
+        <span className="mt-1 block text-[13.5px] font-semibold text-text">Open your keys. Earn on every trade.</span>
       </Link>
       {MAIN.map((n) => {
         const on = isActive(path, n.href);
@@ -76,6 +81,20 @@ export function SideNav({ counts: initial, foundersLeft, waitlist = true }: { co
             <Icon name={n.icon} />
             <span className="flex-1">{n.label}</span>
             {badge > 0 && <span className="mono bg-accent px-1.5 text-[10px] font-bold text-on-accent">{badge > 99 ? "99+" : badge}</span>}
+          </Link>
+        );
+      })}
+      <span className="label px-3 pb-1 pt-4 text-[10px]">Ecosystem</span>
+      {ECOSYSTEM.map((n) => {
+        const on = isActive(path, n.href);
+        return (
+          <Link
+            key={n.href}
+            href={n.href}
+            className={`flex h-11 items-center gap-3.5 border-l-2 px-3 text-[15px] ${on ? "rounded-md border-transparent bg-white/[0.07] font-semibold text-text" : "border-transparent font-medium text-soft hover:text-text"}`}
+          >
+            <Icon name={n.icon} />
+            <span className="flex-1">{n.label}</span>
           </Link>
         );
       })}
@@ -128,11 +147,11 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
     setOpen(false);
   }, [path]);
   // Inside a room or a chat the composer takes the bottom of the screen.
-  const immersive = /^\/rooms\/[^/]+$/.test(path) || /^\/messages\/[^/]+$/.test(path);
+  const immersive = /^\/rooms\/[^/]+$/.test(path) || /^\/u\/[^/]+\/chat$/.test(path) || /^\/messages\/[^/]+$/.test(path);
   const tabs: { href: string; label: string; icon: IconName; badge?: number }[] = [
     { href: "/", label: "Home", icon: "home" },
     { href: "/explore", label: "Explore", icon: "explore" },
-    { href: "/rooms", label: "Rooms", icon: "rooms" },
+    { href: "/keys", label: "Keys", icon: "key" },
     { href: "/notifications", label: "Alerts", icon: "bell", badge: counts.notifications },
     { href: "/messages", label: "Messages", icon: "messages", badge: counts.messages },
   ];
@@ -212,8 +231,9 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
             <div className="flex-1 overflow-y-auto py-1.5">
               {[
                 { href: me ? `/u/${me.handle ?? me.address}` : "/settings", label: "Profile", icon: "user" as IconName },
-                { href: "/announcements", label: "Announcements", icon: "announce" as IconName },
-                { href: "/articles", label: "Articles", icon: "articles" as IconName },
+                { href: "/live", label: "Live", icon: "live" as IconName },
+                { href: "/bookmarks", label: "Bookmarks", icon: "bookmark" as IconName },
+                ...ECOSYSTEM,
                 ...MORE,
               ].map((m) => (
                 <Link key={m.href + m.label} href={m.href} className="flex h-11 items-center gap-3.5 px-[18px] text-[15px] text-soft hover:text-text">
@@ -221,13 +241,13 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
                     <Icon name={m.icon} size={19} />
                   </span>
                   <span className="flex-1">{m.label}</span>
-                  {"tag" in m && m.tag && <span className="mono text-[9.5px] text-dim">{m.tag}</span>}
+                  {"tag" in m && typeof m.tag === "string" && <span className="mono text-[9.5px] text-dim">{m.tag}</span>}
                 </Link>
               ))}
             </div>
-            <Link href="/host" className="mx-[18px] block rounded-lg border border-white/12 bg-white/[0.04] p-3">
-              <span className="label block text-[9.5px]">Founding hosts</span>
-              <span className="mt-0.5 block text-[13px] font-semibold text-text">Host a room. Earn the fees.</span>
+            <Link href={me ? `/u/${me.handle ?? me.address}?keys=1` : "/keys"} className="mx-[18px] block rounded-lg border border-white/12 bg-white/[0.04] p-3">
+              <span className="label block text-[9.5px]">Your keys</span>
+              <span className="mt-0.5 block text-[13px] font-semibold text-text">Open your keys. Earn on every trade.</span>
             </Link>
             <div className="mono flex justify-between px-[18px] pb-[calc(24px+env(safe-area-inset-bottom))] pt-4 text-[11px] text-muted">
               <Link href="/settings" className="text-muted">

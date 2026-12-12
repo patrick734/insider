@@ -91,7 +91,7 @@ export function Composer({ rooms, autoFocus = false }: { rooms: { id: string; ti
           <label className="mono flex items-center gap-1.5 text-[10.5px] text-muted">
             Post to
             <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="rounded-md border border-white/12 bg-[#0a0a0a] px-2 py-1 text-[13px] text-text outline-none">
-              <option value="">Timeline</option>
+              <option value="">Everyone</option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.title}

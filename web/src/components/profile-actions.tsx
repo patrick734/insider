@@ -13,16 +13,16 @@ import { displayName, eth } from "@/lib/format";
 import { KeysPanel } from "./room-client";
 
 /** Buy key, follow, tip and message buttons on a profile, plus the buy-key sheet. */
-export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: boolean }) {
+export function ProfileActions({ profile: p, isMe, openKeys = false }: { profile: Profile; isMe: boolean; openKeys?: boolean }) {
   const { me, login, send } = useSession();
   const router = useRouter();
   const [following, setFollowing] = useState(p.viewerFollows);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState(openKeys);
 
   const room = p.rooms[0] ?? {
     id: "0",
     slug: "",
-    title: `${displayName(p)}'s room`,
+    title: `${displayName(p)} · holders`,
     topic: null,
     access: "gated" as const,
     isLive: false,
@@ -44,7 +44,7 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
             <div className="mx-auto mb-3.5 h-1 w-10 bg-accent-soft/35 sm:hidden" />
             <KeysPanel room={room} me={me} supplyHint={p.keySupply} onDone={() => (setSheet(false), router.refresh())} />
             <div className="label mt-4 text-[10px]">What keys get you</div>
-            {[`${displayName(p)}'s key chat, with calls before they hit the timeline`, "A share of the room's swap and key fees, streamed to holders", "Entry to holders-only calls in the room"].map((t) => (
+            {[`${displayName(p)}'s holders chat, with calls before they hit the timeline`, "A share of their key trading fees and in-app swap fees, streamed to holders", "Holders-only lives and posts"].map((t) => (
               <div key={t} className="mt-2 flex gap-2.5 text-sm leading-snug text-body">
                 <span className="dot mt-1.5 flex-none" />
                 {t}
@@ -54,7 +54,7 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
         </div>
   ) : null;
 
-  // Your own profile: edit it, and open or trade your own keys (the first key is the host's, and it opens the market).
+  // Your own profile: edit it, and open or trade your own keys (the first key is yours, and it opens the market).
   if (isMe)
     return (
       <>

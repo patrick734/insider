@@ -37,7 +37,7 @@ function clauses(): Clause[] {
           "Your wallet address, when you sign in with a wallet.",
           "Your X account, when you sign in with X: your X user ID and handle, profile photo (we keep a copy as your avatar until you change it), follower count, when the account was created, and whether it follows our X account.",
           "Your profile: handle, name, bio, photo and banner. Without a photo you get a generated avatar.",
-          "What you post and do: posts, calls, room messages, articles, images, likes, reposts, tips, bookmarks, watchlists and rooms you join.",
+          "What you post and do: posts, calls, chat messages, articles, images, likes, reposts, tips, bookmarks, watchlists and chats you join.",
           "Direct messages, stored so the people in the conversation can read them.",
           "Waitlist details: your invite code, who invited you, who you invited, your founder number and rank.",
         ],
@@ -84,7 +84,7 @@ function clauses(): Clause[] {
       body: [
         [
           "Your profile, posts, calls and their receipts, your key holdings and your record are public.",
-          "Room messages are visible to the room's members.",
+          "Holders chat messages are visible to that chat's members.",
           "Direct messages are visible to the people in the conversation.",
           "Your handle, founder number and rank can appear on the waitlist leaderboard and share cards.",
           "Anything you do on Elysium is public on the blockchain, whether or not you use the Service.",

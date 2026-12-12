@@ -17,7 +17,7 @@ const FILTERS = [
   ["mentions", "Mentions", ["mention", "reply"]],
   ["trades", "Trades", ["call_up", "tip"]],
   ["keys", "Keys", ["key_bought", "key_sold", "fees_streamed"]],
-  ["rooms", "Rooms", ["room_live"]],
+  ["rooms", "Live", ["room_live"]],
 ] as const;
 
 /** Each notification kind: its tag, whether it's a highlight, and its text. */
@@ -31,9 +31,9 @@ function render(n: Notification): { tag: string; hot: boolean; who: string; what
     case "key_sold":
       return { tag: "Key", hot: true, who, what: `sold ${d.amount} of your keys`, sub: d.priceWei ? `Key price is now ${eth(String(d.priceWei))}` : "", href };
     case "fees_streamed":
-      return { tag: "Fee", hot: true, who: "Room fees", what: "streamed to you", sub: `${eth(String(d.amountWei))} from the ${d.title ?? "room"} · see Wallet`, href: "/wallet?tab=rooms" };
+      return { tag: "Fee", hot: true, who: "Holder fees", what: "streamed to you", sub: `${eth(String(d.amountWei))} from ${d.title ?? "keys you hold"} · see Wallet`, href: "/wallet?tab=rooms" };
     case "room_live":
-      return { tag: "Live", hot: true, who, what: `went live in the ${d.title || "room"}`, sub: "Tap to join", href: `/rooms/${d.room}` };
+      return { tag: "Live", hot: true, who, what: "went live in their holders chat", sub: "Tap to join", href: `/rooms/${d.room}` };
     case "tip":
       return { tag: "Tip", hot: false, who, what: `tipped you ${eth(String(d.amountWei))}`, sub: d.excerpt ? `on: "${d.excerpt}"` : "", href };
     case "mention":

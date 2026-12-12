@@ -11,7 +11,7 @@ import type { Post, RoomLite } from "@/lib/types";
 import type { Me } from "@/lib/session";
 import { readClient, txError, useSession } from "@/lib/session";
 import { buyTotal, maxBuy, priceAt, sellNet } from "@/lib/curve";
-import { ago, eth, pct, profileHref, usdOr } from "@/lib/format";
+import { ago, displayName, eth, pct, profileHref, usdOr } from "@/lib/format";
 import { Avatar, CoinTile } from "./avatar";
 import { Corners } from "./page";
 import { Icon } from "./icons";
@@ -132,7 +132,7 @@ export function RoomClient(props: {
     if (e.type === "error") setNotice(String(e.message));
     if (e.type === "denied") {
       setAccess((a) => ({ ...a, ok: false, reason: "no-key-or-coin" }));
-      setNotice("Your key or coin balance changed, so you've left the room.");
+      setNotice("Your key or coin balance changed, so you've left this chat.");
     }
   });
 
@@ -169,14 +169,14 @@ export function RoomClient(props: {
     <main className="min-w-0 flex-1 border-white/10 bg-black/30 lg:border-r">
       {/* Header */}
       <header className="sticky top-0 z-20 flex h-14 items-center gap-2.5 border-b border-white/10 bg-black/60 px-4 backdrop-blur-md sm:px-5">
-        <Link href="/rooms" aria-label="Back" className="mono text-lg text-text lg:hidden">
+        <Link href={`/u/${room.host.handle ?? room.host.address}`} aria-label="Back" className="mono text-lg text-text lg:hidden">
           ←
         </Link>
-        <CoinTile symbol={room.coinSymbol ?? room.slug} size={34} on />
+        <Avatar user={room.host} size={34} on />
         <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-base">{room.title}</b>
+          <b className="truncate text-base">{displayName(room.host)} · holders chat</b>
           <span className="mono truncate text-[10px] text-accent">
-            {online > 0 ? `● ${online} online` : <span className="text-muted">{presenceText({ ...room, online }).text}</span>} · <span className="text-muted">{room.access === "gated" ? "Holders only" : "Open"}</span>
+            {online > 0 ? `● ${online} online` : <span className="text-muted">{presenceText({ ...room, online }).text}</span>} · <span className="text-muted">{room.access === "gated" ? "Key holders only" : "Open to everyone"}</span>
             {connected ? "" : access.ok && me ? <span className="text-dim"> · Connecting…</span> : ""}
           </span>
         </span>
@@ -212,7 +212,7 @@ export function RoomClient(props: {
               <Spark values={market.spark} />
             ) : (
               <div className="art flex h-[92px] items-end p-3" style={{ ["--x" as string]: "80%", ["--y" as string]: "20%" }}>
-                <span className="mono text-[10.5px] text-muted">{room.coinAddress ? "Chart shows once the coin has a Montra pool on Elysium." : "No coin linked to this room yet."}</span>
+                <span className="mono text-[10.5px] text-muted">{room.coinAddress ? "Chart shows once the coin has a Montra pool on Elysium." : "No coin linked to this chat yet."}</span>
               </div>
             )}
           </div>
@@ -225,7 +225,7 @@ export function RoomClient(props: {
                 Live
               </span>
               <b className="flex-1 truncate text-sm">{live.title ?? "Live now"}</b>
-              <span className="mono text-[10.5px] text-muted">{online} in the room</span>
+              <span className="mono text-[10.5px] text-muted">{online} in the chat</span>
             </div>
           )}
 
@@ -350,7 +350,7 @@ function ChatLine({ m, canMod, onMod }: { m: ChatMessage; canMod: boolean; onMod
           <span className="ml-auto hidden gap-2 text-dim group-hover:flex">
             <button onClick={() => onMod({ type: "delete", messageId: m.id })}>Delete</button>
             <button onClick={() => onMod({ type: "mute", userId: m.user!.id, minutes: 30 })}>Mute 30m</button>
-            <button onClick={() => confirm("Remove this person from the room?") && onMod({ type: "ban", userId: m.user!.id })}>Remove</button>
+            <button onClick={() => confirm("Remove this person from the chat?") && onMod({ type: "ban", userId: m.user!.id })}>Remove</button>
           </span>
         )}
       </span>
@@ -366,13 +366,13 @@ function GateCard(p: { room: RoomLite; access: Access; gate: { coin: string | nu
       <div className="panel p-5">
         <Corners />
         <span className="label">{p.access.reason === "banned" ? "Removed" : "Holders only"}</span>
-        <h2 className="mt-2 text-xl font-bold">{p.access.reason === "banned" ? "The host removed you from this room." : `Get into the ${p.room.title}`}</h2>
+        <h2 className="mt-2 text-xl font-bold">{p.access.reason === "banned" ? "You were removed from this chat." : `Get into ${displayName(p.room.host)}'s holders chat`}</h2>
         {p.access.reason !== "banned" && (
           <>
             <ul className="mt-4 space-y-2.5 text-sm text-body">
               <li className="flex gap-2.5">
                 <span className="dot mt-1.5 flex-none" />
-                Hold at least one of @{p.room.host.handle}&apos;s keys. Keys also earn a share of the room&apos;s fees.
+                Hold at least one of @{p.room.host.handle}&apos;s keys. Keys also earn a share of their fees.
               </li>
               {need && (
                 <li className="flex gap-2.5">
@@ -397,7 +397,7 @@ function GateCard(p: { room: RoomLite; access: Access; gate: { coin: string | nu
                 </button>
               )}
             </div>
-            <p className="mono mt-4 text-[10.5px] leading-relaxed text-dim">Access follows your live balance: sell the key or the coin and you leave the room.</p>
+            <p className="mono mt-4 text-[10.5px] leading-relaxed text-dim">Access follows your live balance: sell the key or the coin and you leave the chat.</p>
           </>
         )}
       </div>
@@ -555,13 +555,13 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
       {noMarket ? (
         isHost ? (
           <div className="mt-3.5">
-            <p className="text-sm leading-relaxed text-soft">Open your keys: you buy and keep key 1. Holders get your room and a share of its fees.</p>
+            <p className="text-sm leading-relaxed text-soft">Open your keys: you buy and keep key 1. Holders get your holders chat and a share of your fees.</p>
             <button disabled={busy || !live} onClick={() => void run("Keys opened", () => write("createMarket", [room.coinAddress ?? zeroAddress], (buyTotal(0n, 1n) * 101n) / 100n))} className="btn btn-on mt-3 h-11 w-full">
               {live ? `Open keys · ${eth(buyTotal(0n, 1n))}` : "Keys aren't live yet"}
             </button>
           </div>
         ) : (
-          <p className="mt-3.5 text-sm text-muted">The host hasn&apos;t opened keys yet. You can still get in by holding the room&apos;s coin.</p>
+          <p className="mt-3.5 text-sm text-muted">They haven&apos;t opened keys yet. If they linked a coin, holding it gets you in.</p>
         )
       ) : (
         <>
@@ -633,7 +633,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
           {rewards > 0n && (
             <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
               <span className="mono text-[11px] text-muted">
-                Room rewards <b className="text-accent">{eth(rewards)}</b>
+                Holder rewards <b className="text-accent">{eth(rewards)}</b>
               </span>
               <button disabled={busy} onClick={() => void run("Claim", () => write("claimRewards", [host]))} className="btn btn-off h-8 px-3">
                 Claim
@@ -712,7 +712,7 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
       <Corners />
       <div className="flex items-center justify-between">
         <b className="text-[17px]">Trade ${symbol}</b>
-        <span className="mono text-[10px] text-muted">In this room</span>
+        <span className="mono text-[10px] text-muted">Fee goes to their holders</span>
       </div>
       <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-white/15">
         {(["buy", "sell"] as const).map((s) => (
@@ -741,7 +741,7 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
             <b className="text-text">{side === "buy" ? `${Number(formatEther(BigInt(quote.buyAmount))).toLocaleString()} ${symbol}` : eth(quote.buyAmount)}</b>
           </div>
           <div className="flex justify-between">
-            <span>Room fee · host + key holders</span>
+            <span>Fee · them + their key holders</span>
             <span className="text-accent-soft">{quote.feeBps / 100}%</span>
           </div>
           <div className="flex justify-between">

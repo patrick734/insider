@@ -9,7 +9,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Insider",
     links: [
       { label: "Explore", href: "/explore" },
-      { label: "Rooms", href: "/rooms" },
+      { label: "Keys", href: "/keys" },
+      { label: "Live", href: "/live" },
       { label: "Articles", href: "/articles" },
       { label: "Announcements", href: "/announcements" },
       { label: "Leaderboard", href: "/explore?tab=users" },
@@ -28,7 +29,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Earn",
     links: [
-      { label: "Host a room", href: "/host" },
+      { label: "Open your keys", href: "/host" },
       { label: "Invite & earn", href: "/waitlist", tag: "Founders" },
       { label: "Fee discounts", href: "/fees" },
       { label: "Launch a coin", href: "/launch", tag: "Later" },
@@ -61,7 +62,7 @@ export function SiteFooter() {
               <LogoMark size={28} />
               <Wordmark size={14} />
             </Link>
-            <p className="mt-4 text-[13px] leading-relaxed text-white/75">{SITE.tagline} Talk in rooms, hold keys, and trade the coins you follow.</p>
+            <p className="mt-4 text-[13px] leading-relaxed text-white/75">{SITE.tagline} Post, hold the keys of people you rate, and trade the coins you follow.</p>
             <a href={`https://x.com/${SITE.xHandle}`} target="_blank" rel="noreferrer" className="mt-5 inline-block text-[13px] text-white/90 hover:text-white">
               @{SITE.xHandle} on X ↗
             </a>

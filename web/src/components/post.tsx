@@ -88,11 +88,13 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
           )}
           {post.room && (
             <span className="mono text-xs text-muted">
-              in <Link href={`/rooms/${post.room.slug}`}>{post.room.title}</Link>
+              in <Link href={`/rooms/${post.room.slug}`}>holders chat</Link>
             </span>
           )}
         </div>
-        <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-normal text-body">{post.body}</p>
+        <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-normal text-body">
+          <RichText text={post.body} />
+        </p>
 
         {post.media.length > 0 && (
           <div className={`mt-3 grid gap-1 ${post.media.length > 1 ? "grid-cols-2" : ""}`}>
@@ -183,5 +185,23 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
         </div>
       </div>
     </article>
+  );
+}
+
+/** Post text with #tags linking to search and @handles linking to profiles. */
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/([#@][A-Za-z0-9_]{2,32})/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 === 1 ? (
+          <Link key={i} href={p.startsWith("#") ? `/explore?q=${encodeURIComponent(p)}` : `/u/${p.slice(1).toLowerCase()}`} className="font-medium text-text underline decoration-white/30 underline-offset-2 hover:decoration-white">
+            {p}
+          </Link>
+        ) : (
+          p
+        ),
+      )}
+    </>
   );
 }

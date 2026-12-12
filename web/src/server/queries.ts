@@ -490,3 +490,18 @@ export async function bookmarked(userId: string): Promise<Post[]> {
     order by b.created_at desc limit 50`;
   return toPosts(rows);
 }
+
+/** Posts by id (search results), newest first. */
+export async function postsByIds(ids: string[], viewerId: string | null): Promise<Post[]> {
+  if (!ids.length) return [];
+  const v = viewerId ?? "0";
+  const rows = await db()`
+    select po.*, ${U()}, ro.slug as room_slug, ro.title as room_title, ro.is_live as room_live,
+           exists(select 1 from post_likes l where l.post_id = po.id and l.user_id = ${v}) as liked,
+           exists(select 1 from reposts rp where rp.post_id = po.id and rp.user_id = ${v}) as reposted,
+           exists(select 1 from bookmarks bm where bm.post_id = po.id and bm.user_id = ${v}) as bookmarked
+    from posts po join users u on u.id = po.user_id ${PNL_JOIN()} left join rooms ro on ro.id = po.room_id
+    where po.id in ${db()(ids)} and po.deleted_at is null
+    order by po.id desc`;
+  return toPosts(rows);
+}

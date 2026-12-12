@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Wallet" };
 const TABS = [
   ["tokens", "Tokens"],
   ["keys", "Keys"],
-  ["rooms", "Rooms"],
+  ["rooms", "Fees earned"],
   ["activity", "Activity"],
 ] as const;
 

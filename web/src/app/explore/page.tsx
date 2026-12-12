@@ -8,8 +8,10 @@ import { Rail } from "@/components/rail";
 import { WatchButton } from "@/components/watch-button";
 import { Icon } from "@/components/icons";
 import { getMe } from "@/server/auth";
-import { coins, liveRooms, roomStats, topEarners, users } from "@/server/queries";
-import { compact, displayName, eth, profileHref } from "@/lib/format";
+import { coins, postsByIds, topEarners, users } from "@/server/queries";
+import { PostList } from "@/components/post";
+import { compact, displayName, eth, pct, profileHref } from "@/lib/format";
+import { keyMarket } from "@/server/social";
 import { sql } from "@insider/core";
 import { SITE } from "@/lib/config";
 
@@ -36,12 +38,12 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <span className="text-muted">
             <Icon name="search" size={16} />
           </span>
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search rooms, coins, people" aria-label="Search" className="mono min-w-0 flex-1 bg-transparent text-xs outline-none" />
+          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search people, posts, #tags" aria-label="Search" className="mono min-w-0 flex-1 bg-transparent text-xs outline-none" />
         </form>
         {sp.q ? <SearchResults q={sp.q} /> : null}
         {!sp.q && tab === "explore" && <ExploreTab />}
-        {!sp.q && tab === "perps" && <ComingSoon what="Perps" line="Trade perpetuals from inside a room, with the host earning on the volume." />}
-        {!sp.q && tab === "preds" && <ComingSoon what="Predictions" line="Up-or-down rounds and market questions, settled on-chain, right next to the chat." />}
+        {!sp.q && tab === "perps" && <ComingSoon what="Perps" line="Trade perpetuals from the feed, with the people you follow earning on the volume they bring." />}
+        {!sp.q && tab === "preds" && <ComingSoon what="Predictions" line="Up-or-down rounds and market questions, settled on-chain, right next to the posts." />}
         {!sp.q && tab === "tokens" && <TokensTab />}
         {!sp.q && tab === "users" && <UsersTab sort={sp.sort === "new" ? "new" : sp.sort === "earners" ? "earners" : "top"} />}
       </Main>
@@ -64,8 +66,7 @@ function ComingSoon({ what, line }: { what: string; line: string }) {
 }
 
 async function ExploreTab() {
-  const [earners, rooms] = await Promise.all([topEarners("7d", 6), liveRooms(4)]);
-  const stats = await Promise.all(rooms.map((r) => roomStats(r.host.address, r.coinAddress)));
+  const [earners, keys] = await Promise.all([topEarners("7d", 6), keyMarket("trending", 6)]);
   return (
     <>
       <Section label="Top earners · verified PnL · 7d" right={<Link href="/explore?tab=users&sort=earners" className="mono text-[11px]">Leaderboard →</Link>}>
@@ -96,35 +97,28 @@ async function ExploreTab() {
           </div>
         )}
       </Section>
-      <Section label="Trending rooms" right={<Link href="/rooms" className="mono text-[11px]">All rooms →</Link>}>
-        <div className="grid gap-2.5 px-4 sm:grid-cols-2 sm:px-5">
-          {rooms.map((r, i) => (
-            <Link key={r.id} href={`/rooms/${r.slug}`} {...heatProps(r.heat)} className="panel heat flex flex-col gap-2.5 p-3.5 text-text hover:text-text">
-              <span className="flex items-center gap-2.5">
-                <CoinTile symbol={r.coinSymbol ?? r.slug} on={i === 0} />
+      <Section label="Trending keys · 24h" right={<Link href="/keys?tab=trending" className="mono text-[11px]">All keys →</Link>}>
+        {keys.length === 0 ? (
+          <Empty title="No keys open yet" />
+        ) : (
+          <div className="grid gap-2.5 px-4 sm:grid-cols-2 sm:px-5">
+            {keys.map((k) => (
+              <Link key={k.address} href={profileHref(k)} className="panel flex items-center gap-3 p-3.5 text-text hover:text-text">
+                <Avatar user={k} size={40} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="truncate text-[15px] font-semibold">{r.title}</b>
+                  <b className="truncate">{displayName(k)}</b>
                   <span className="mono truncate text-[11px] text-muted">
-                    host @{r.host.handle} · {r.access === "gated" ? "Holders only" : "Open"}
+                    {compact(k.holders)} holders · {k.trades24h} trades today
                   </span>
                 </span>
-                <span className="flex flex-col items-end gap-1">
-                  <Presence room={r} className="text-[11px]" />
-                  <HotChip heat={r.heat} />
+                <span className="flex flex-col items-end">
+                  <b className="mono text-[13.5px]">{eth(k.priceWei)}</b>
+                  <span className="mono text-[10.5px] text-muted">{k.change24h === null ? "new" : pct(k.change24h)}</span>
                 </span>
-              </span>
-              <Sparkline values={r.keySpark} width={260} height={26} className="w-full" />
-              <span className="mono grid grid-cols-2 gap-1.5 text-[10.5px] text-muted">
-                <span>
-                  Key volume 24h<b className="mt-0.5 block text-[13px] text-text">{eth(stats[i].vol24hWei)}</b>
-                </span>
-                <span>
-                  To key holders<b className="mt-0.5 block text-[13px] text-accent-soft">{eth(stats[i].toHolders24hWei)}</b>
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </Section>
       <div className="h-6" />
     </>
@@ -145,12 +139,12 @@ async function TokensTab() {
       <div className="p-4 sm:p-5">
         <div className="panel art flex items-center justify-between gap-4 p-4" style={{ ["--x" as string]: "85%", ["--y" as string]: "50%" }}>
           <div>
-            <span className="label text-[10px]">Launch from a room</span>
-            <p className="mt-1 font-bold">Rooms will launch their own community coins.</p>
-            <p className="mono mt-1 text-[11px] text-muted">Coming after rooms are busy. For now, link any Elysium coin to your room.</p>
+            <span className="label text-[10px]">Launch a coin</span>
+            <p className="mt-1 font-bold">Launch a coin straight from your profile.</p>
+            <p className="mono mt-1 text-[11px] text-muted">Coming later. For now, launch on Montra and link the coin to your holders chat.</p>
           </div>
-          <Link href="/host" className="btn btn-on flex-none">
-            Host a room
+          <Link href="/keys" className="btn btn-on flex-none">
+            See keys
           </Link>
         </div>
       </div>
@@ -250,20 +244,17 @@ async function UsersTab({ sort }: { sort: "top" | "new" | "earners" }) {
 }
 
 async function SearchResults({ q }: { q: string }) {
-  const like = `%${q.replace(/[%_]/g, "").slice(0, 40)}%`;
-  const [people, rooms] = await Promise.all([
-    sql()`select id, address, handle, name, avatar_url from users where handle ilike ${like} or name ilike ${like} order by handle limit 20`,
-    sql()`select r.slug, r.title, c.symbol from rooms r left join coins c on c.address = r.coin_address where r.title ilike ${like} or r.slug ilike ${like} or c.symbol ilike ${like} limit 20`,
+  const clean = q.replace(/[%_]/g, "").trim().slice(0, 40);
+  const like = `%${clean.replace(/^[#@]/, "")}%`;
+  const me = await getMe();
+  const [people, posts] = await Promise.all([
+    clean.startsWith("#") ? Promise.resolve([]) : sql()`select id, address, handle, name, avatar_url from users where handle ilike ${like} or name ilike ${like} order by handle limit 12`,
+    sql()`select id from posts where deleted_at is null and reply_to_id is null and body ilike ${`%${clean}%`} order by id desc limit 30`,
   ]);
+  const found = posts.length ? await postsByIds(posts.map((p) => String(p.id)), me?.id ?? null) : [];
   return (
     <>
-      <Section label={`Results for "${q.slice(0, 40)}"`} />
-      {rooms.map((r) => (
-        <Link key={r.slug as string} href={`/rooms/${r.slug}`} className="flex items-center gap-3 border-t border-line px-4 py-3 text-text hover:text-text sm:px-5">
-          <CoinTile symbol={(r.symbol as string) ?? (r.slug as string)} />
-          <b>{r.title as string}</b>
-        </Link>
-      ))}
+      <Section label={`Results for "${clean}"`} />
       {people.map((u) => {
         const user = { id: String(u.id), address: u.address as string, handle: (u.handle as string) ?? null, name: (u.name as string) ?? null, avatarUrl: (u.avatar_url as string) ?? null };
         return (
@@ -274,7 +265,8 @@ async function SearchResults({ q }: { q: string }) {
           </Link>
         );
       })}
-      {people.length + rooms.length === 0 && <Empty title="Nothing matched" />}
+      {found.length > 0 && <PostList posts={found} />}
+      {people.length + found.length === 0 && <Empty title="Nothing matched" />}
     </>
   );
 }

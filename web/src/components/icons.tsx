@@ -30,6 +30,8 @@ export const ICONS = {
   close: "M6 6l12 12M18 6 6 18",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
   host: "M4 20V9l8-5 8 5v11M9 20v-6h6v6",
+  live: "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8",
+  trade: "M4 8h13l-3-3M20 16H7l3 3",
 } as const;
 
 export type IconName = keyof typeof ICONS;

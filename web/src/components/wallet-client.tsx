@@ -136,9 +136,9 @@ export function WalletClient(p: Props) {
         <div className="divide-line">
           {owed > 0n && <Row tile={<CoinTile symbol="FE" on />} name="Your key fees" sub="From people trading your keys" right={eth(owed)} />}
           {p.keys.map((k) => (
-            <Row key={k.subject} tile={<CoinTile symbol={k.handle ?? "??"} />} name={`@${k.handle ?? shortAddr(k.subject)}'s room`} sub="Room rewards for holding their keys" right={eth(rewards[k.subject] ?? 0n)} />
+            <Row key={k.subject} tile={<CoinTile symbol={k.handle ?? "??"} />} name={`@${k.handle ?? shortAddr(k.subject)}`} sub="Rewards for holding their keys" right={eth(rewards[k.subject] ?? 0n)} />
           ))}
-          {owed === 0n && p.keys.length === 0 && <p className="px-5 py-6 text-sm text-muted">Hold keys to share in a room&apos;s fees. Host a room to earn from its swaps and keys.</p>}
+          {owed === 0n && p.keys.length === 0 && <p className="px-5 py-6 text-sm text-muted">Hold someone&apos;s keys to share in their fees. Open your own keys to earn on every trade of them.</p>}
         </div>
       )}
       {p.tab === "activity" && (

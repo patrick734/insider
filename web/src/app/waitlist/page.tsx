@@ -24,7 +24,7 @@ export default async function Waitlist() {
             <span className="label">Founder waitlist</span>
             <h1 className="serif mt-3 max-w-xl text-[38px] leading-[1.05] sm:text-[52px]">{SITE.tagline}</h1>
             <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-soft">
-              Rooms for the people already holding a coin. Live calls with receipts. Keys that share in a room&apos;s fees. The first {FOUNDER_SPOTS} verified members are the founders.
+              A social feed where everyone has keys. Calls with on-chain receipts. Keys that unlock a holders chat and share in the fees. The first {FOUNDER_SPOTS} verified members are the founders.
             </p>
             <div className="panel mt-6 max-w-md p-4">
               <Corners />
@@ -51,7 +51,7 @@ export default async function Waitlist() {
               ["01", "Sign in with X", "One spot per X account. A wallet is optional now and needed later for higher tiers."],
               ["02", `Follow @${PROJECT_X_HANDLE}`, "We check the follow. Accounts need to be 90+ days old with a few followers."],
               ["03", "Share your link", "Someone you invite counts once they're verified too. Clicks and half sign-ups don't."],
-              ["04", "Climb the board", "Top inviters get first key access and early room creation, after a manual review."],
+              ["04", "Climb the board", "Top inviters get early key access and a founder badge, after a manual review."],
             ].map(([n, t, d]) => (
               <div key={n} className="panel p-3.5">
                 <span className="mono text-[11px] text-accent">{n}</span>

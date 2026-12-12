@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Messages" };
 
 const TABS = [
-  ["room", "Room chats"],
+  ["room", "Group chats"],
   ["key", "Key chats"],
   ["dm", "DMs"],
 ] as const;
@@ -33,12 +33,12 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           tabs={TABS.map(([k, label]) => ({ label: unread(k) ? `${label} · ${unread(k)}` : label, href: `/messages?tab=${k}`, selected: k === tab }))}
         />
         {list.length === 0 && (
-          <Empty title={tab === "dm" ? "No DMs yet" : tab === "key" ? "No key chats yet" : "No room chats yet"}>
+          <Empty title={tab === "dm" ? "No DMs yet" : tab === "key" ? "No key chats yet" : "No group chats yet"}>
             {tab === "dm"
               ? "Open someone's profile and tap Message."
               : tab === "key"
                 ? "Buy someone's key to join their key chat. Your own key holders show up here too."
-                : "Join a room from Explore and its chat lands here."}
+                : "Open chats you join land here. Holders chats you hold keys in are under Key chats."}
           </Empty>
         )}
         <div>

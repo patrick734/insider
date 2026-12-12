@@ -19,11 +19,11 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
 
 const people = [
   ["insider", "Insider", "Official updates from the Insider team.", true],
-  ["mira", "Mira", "Trading small caps on Elysium. I host the $GRID room. Calls go to key holders first, then the room, then here.", false],
-  ["nova", "Nova", "Chart reviews and volume reads. $VOLT room host.", false],
+  ["mira", "Mira", "Trading small caps on Elysium. Calls go to my key holders first, then here.", false],
+  ["nova", "Nova", "Chart reviews and volume reads. Holding $VOLT.", false],
   ["juno", "Juno", "Three calls a week, key holders first.", false],
-  ["deltaq", "Delta", "Taking profit is a strategy. $PIXL room.", false],
-  ["kite", "Kite", "New host. $NODE.", false],
+  ["deltaq", "Delta", "Taking profit is a strategy.", false],
+  ["kite", "Kite", "New here. Watching $NODE.", false],
   ["sol_r", "Sol R", "Mostly lurking, sometimes right.", false],
   ["arc", "Arc", null, false],
   ["pell", "Pell", null, false],
@@ -51,11 +51,11 @@ for (const [symbol, name] of coinList) {
 }
 
 const roomDefs = [
-  ["mira", "grid", "$GRID room", "holders only · AMA at 9pm", "GRID", "gated", true, "Holders call with the dev"],
-  ["nova", "volt", "$VOLT room", "chart review live", "VOLT", "open", true, "Chart review"],
-  ["kite", "node", "$NODE room", "open room", "NODE", "open", false, null],
-  ["deltaq", "pixl", "$PIXL room", "keys room · new drop talk", "PIXL", "gated", false, null],
-  ["juno", "echo", "$ECHO room", "holders only", "ECHO", "gated", false, null],
+  ["mira", "grid", "Mira · holders", "holders only · AMA at 9pm", "GRID", "gated", true, "Holders call with the dev"],
+  ["nova", "volt", "Nova · holders", "chart review live", "VOLT", "open", true, "Chart review"],
+  ["kite", "node", "Kite · holders", "open room", "NODE", "open", false, null],
+  ["deltaq", "pixl", "Delta · holders", "keys room · new drop talk", "PIXL", "gated", false, null],
+  ["juno", "echo", "Juno · holders", "holders only", "ECHO", "gated", false, null],
 ] as const;
 const roomIds: Record<string, bigint> = {};
 for (const [host, slug, title, topic, coin, access, live, liveTitle] of roomDefs) {
@@ -77,14 +77,14 @@ for (const [a, b] of [["you", "mira"], ["you", "nova"], ["you", "juno"], ["nova"
 
 // Posts
 const posts: [string, number, string, Record<string, unknown> | null, string | null, number[], boolean][] = [
-  ["mira", 6, "Holders call tonight at 9pm UTC in the $GRID room. Bringing the dev on to walk through the next release. Questions go in the room chat.", null, "grid", [48, 21, 302, 9100], false],
-  ["nova", 22, "Adding here. Volume in the room has been steady for three days and the chart finally broke the range.", { side: "buy", coin: addr("coin:VOLT"), symbol: "VOLT", amountWei: wei(0.25).toString(), mcUsd: 41200, changePct: 38, txHash: null }, null, [17, 6, 121, 3400], false],
-  ["kite", 41, "First time hosting a room tonight. If you hold $NODE, come hang out. Questions welcome.", null, "node", [9, 2, 64, 1200], false],
-  ["deltaq", 64, "Took profit on half. Still holding the rest and still in the room.", { side: "sell", coin: addr("coin:PIXL"), symbol: "PIXL", amountWei: wei(0.4).toString(), mcUsd: 88000, changePct: 112, txHash: null }, "pixl", [26, 8, 187, 5000], false],
+  ["mira", 6, "Holders call tonight at 9pm UTC in my holders chat. Bringing the $GRID dev on to walk through the next release. #GRID", null, "grid", [48, 21, 302, 9100], false],
+  ["nova", 22, "Adding here. Volume has been steady for three days and the chart finally broke the range. #VOLT", { side: "buy", coin: addr("coin:VOLT"), symbol: "VOLT", amountWei: wei(0.25).toString(), mcUsd: 41200, changePct: 38, txHash: null }, null, [17, 6, 121, 3400], false],
+  ["kite", 41, "Opened my keys today. Holders get my $NODE notes first. Questions welcome.", null, "node", [9, 2, 64, 1200], false],
+  ["deltaq", 64, "Took profit on half. Still holding the rest.", { side: "sell", coin: addr("coin:PIXL"), symbol: "PIXL", amountWei: wei(0.4).toString(), mcUsd: 88000, changePct: 112, txHash: null }, "pixl", [26, 8, 187, 5000], false],
   ["juno", 130, "Key chat is open. Holders get my next three calls there before they go on the timeline.", null, null, [31, 12, 240, 6800], false],
-  ["mira", 60 * 24 * 4, "How my calls work: key holders get them first in the key chat, the $GRID room gets them during the call, the timeline gets them after. Every call is checked on-chain.", null, null, [92, 140, 1100, 22000], true],
-  ["insider", 60 * 24, "Founding hosts: applications are open. Host a coin room, keep a share of the swap fees it makes, and open keys for your regulars.", null, null, [84, 211, 1200, 41000], true],
-  ["insider", 60 * 24 * 3, "Keys are live on Elysium. Any room host can open keys. Holders get the key chat, early calls and a share of the room's fees.", null, null, [52, 140, 860, 28000], false],
+  ["mira", 60 * 24 * 4, "How my calls work: key holders get them first in my holders chat, the timeline gets them after. Every call is checked on-chain.", null, null, [92, 140, 1100, 22000], true],
+  ["insider", 60 * 24, "Everyone has keys now. Open yours from your profile: holders get your chat and a share of your fees. #Insider", null, null, [84, 211, 1200, 41000], true],
+  ["insider", 60 * 24 * 3, "Keys are live on Elysium. Holders get your holders chat, early calls and a share of your fees.", null, null, [52, 140, 860, 28000], false],
   ["insider", 60 * 24 * 7, "Verified PnL is on. Link your wallet and your trades show on your profile, checked on-chain. No screenshots needed.", null, null, [61, 98, 734, 24000], false],
 ];
 for (const [who, mins, body, trade, room, [replies, reposts, likes, views], pinned] of posts) {
@@ -153,10 +153,10 @@ for (const [who, p7, p30, win, trades, best, bestPct] of [
 // Notifications for @you
 const notes: [string, string | null, number, Record<string, unknown>, boolean][] = [
   ["key_bought", "deltaq", 2, { amount: 2, priceWei: wei(0.0094).toString(), earnedWei: wei(0.0006).toString() }, false],
-  ["fees_streamed", null, 14, { amountWei: wei(0.0183).toString(), room: "grid", title: "$GRID room" }, false],
-  ["room_live", "mira", 21, { room: "grid", title: "$GRID room", online: 412 }, false],
-  ["tip", "nova", 60, { amountWei: wei(0.002).toString(), excerpt: "Adding here. Volume in the room has been steady…" }, true],
-  ["mention", "kite", 120, { excerpt: "@you are you coming to the $NODE room tonight?" }, true],
+  ["fees_streamed", null, 14, { amountWei: wei(0.0183).toString(), room: "grid", title: "Mira's keys" }, false],
+  ["room_live", "mira", 21, { room: "grid", title: "Mira · holders", online: 412 }, false],
+  ["tip", "nova", 60, { amountWei: wei(0.002).toString(), excerpt: "Adding here. Volume has been steady…" }, true],
+  ["mention", "kite", 120, { excerpt: "@you are you coming to my holders chat tonight?" }, true],
   ["follow", "arc", 60 * 24, { others: 6 }, true],
   ["call_up", null, 60 * 26, { symbol: "VOLT", changePct: 38 }, true],
   ["key_sold", "sol_r", 60 * 48, { amount: 1, priceWei: wei(0.0088).toString() }, true],
