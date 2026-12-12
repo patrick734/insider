@@ -1,0 +1,29 @@
+{
+  "chainId": 99901,
+  "network": "Elysium mainnet",
+  "deployedAt": "2026-12-12",
+  "startBlock": 23009220,
+  "owner": "0xc378896401Dd6c39F1BE8166803CEe8dFAB2d68b",
+  "treasury": "0xc378896401Dd6c39F1BE8166803CEe8dFAB2d68b",
+  "keyPriceScale": 10,
+  "swapFeeBps": 100,
+  "montra": {
+    "poolManager": "0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1",
+    "hook": "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC",
+    "poolFee": 8388608,
+    "tickSpacing": 200
+  },
+  "contracts": {
+    "RoomKeys": "0xAdC8188f81Db6D8Cf9D62ec9D50C48d05Fa9d566",
+    "RoomAccess": "0xFad118D51FA473A5e5A1d5C2975cD78811C2b9ab",
+    "SplitterFactory": "0x6E724d544fAda2b4642685a8314F8c018197B5dc",
+    "RoomSwap": "0x6023213bBB10Bd36CDF9d7352d418Bd9c3cAAf86",
+    "RoomFeeSplitter (template)": "0x405C690F2f6e929402ba8315e2Df3C4573E9D9bA"
+  },
+  "transactions": {
+    "RoomKeys": "0x55f14a26a2c0824f807915d1ba945bdbc32c85916777632255b8dfdc9479e208",
+    "RoomAccess": "0x73e2eac7e8fb533bb99c54977454b28f36c7e961f252fcd9a814c60534d9197b",
+    "SplitterFactory": "0x13a645deeea99bedf55bc31eedb2f45cb373dc266ecae8ec9398b54e7c2fc170",
+    "RoomSwap": "0x8f9e0d432441d53fd1ece08f65e14efa53a76e51b570340bcc71d1d2b3dedc6e"
+  }
+}
