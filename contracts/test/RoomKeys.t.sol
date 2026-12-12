@@ -15,7 +15,7 @@ contract RoomKeysTest is Test {
 
     function setUp() public {
         vm.warp(1_800_000_000);
-        keys = new RoomKeys(owner, protocol);
+        keys = new RoomKeys(owner, protocol, 1);
         vm.deal(host, 100 ether);
         vm.deal(alice, 100 ether);
         vm.deal(bob, 100 ether);
@@ -371,4 +371,12 @@ contract RoomKeysTest is Test {
     }
 
     receive() external payable {}
+
+    function test_priceScaleMultipliesTheCurve() public {
+        RoomKeys scaled = new RoomKeys(owner, protocol, 100);
+        assertEq(scaled.priceAt(0), 0.2 ether);
+        assertEq(scaled.curveCost(3, 7), keys.curveCost(3, 7) * 100);
+        vm.expectRevert(RoomKeys.BadScale.selector);
+        new RoomKeys(owner, protocol, 0);
+    }
 }

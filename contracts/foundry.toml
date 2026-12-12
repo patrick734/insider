@@ -10,6 +10,7 @@ via_ir = true
 evm_version = "cancun"
 remappings = [
   "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "@uniswap/v4-core/=node_modules/@uniswap/v4-core/",
   "forge-std/=lib/forge-std/src/",
 ]
 

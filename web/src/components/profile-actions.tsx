@@ -1,12 +1,13 @@
 "use client";
 
+import { NATIVE } from "@insider/core/chain";
+import { TIP_DEFAULT } from "@/lib/config";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { parseEther } from "viem";
 import type { Profile } from "@/server/queries";
 import { txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { priceAt } from "@/lib/curve";
 import { displayName, eth } from "@/lib/format";
 import { KeysPanel } from "./room-client";
@@ -78,10 +79,10 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
 
   const tip = async () => {
     if (!me) return login();
-    const amount = window.prompt(`Tip ${displayName(p)} in ETH`, "0.002");
+    const amount = window.prompt(`Tip ${displayName(p)} in ${NATIVE}`, TIP_DEFAULT);
     if (!amount) return;
     try {
-      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: p.address as `0x${string}`, value: parseEther(amount), data: builderSuffix() }));
+      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: p.address as `0x${string}`, value: parseEther(amount) }));
       await fetch("/api/tips", { method: "POST", body: JSON.stringify({ txHash: hash }) });
       alert("Tip sent.");
     } catch (e) {
@@ -94,7 +95,7 @@ export function ProfileActions({ profile: p, isMe }: { profile: Profile; isMe: b
     <>
       <span className="flex flex-wrap gap-1.5 pb-1 sm:justify-end sm:gap-2">
         <button onClick={() => void tip()} className="btn btn-off px-2.5 sm:px-3.5">
-          Ξ Tip
+          Tip
         </button>
         <Link href={me ? `/messages/${p.handle ?? p.address}` : "#"} onClick={(e) => !me && (e.preventDefault(), login())} className="btn btn-off px-2.5 sm:px-3.5">
           Message

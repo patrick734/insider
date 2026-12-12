@@ -1,12 +1,13 @@
 "use client";
 
+import { NATIVE } from "@insider/core/chain";
+import { TIP_DEFAULT } from "@/lib/config";
 import Link from "next/link";
 import { useState } from "react";
 import { parseEther } from "viem";
 import type { Post } from "@/lib/types";
 import { ago, compact, displayName, eth, pct, profileHref, usd } from "@/lib/format";
 import { txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { Avatar } from "./avatar";
 import { Icon } from "./icons";
 import { presenceText } from "./presence";
@@ -50,12 +51,12 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
   const tip = async () => {
     if (!me) return login();
     if (u.id === me.id) return;
-    const amount = window.prompt(`Tip ${displayName(u)} in ETH`, "0.002");
+    const amount = window.prompt(`Tip ${displayName(u)} in ${NATIVE}`, TIP_DEFAULT);
     if (!amount) return;
     setBusy(true);
     try {
       const value = parseEther(amount);
-      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: u.address as `0x${string}`, value, data: builderSuffix() }));
+      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: u.address as `0x${string}`, value }));
       await fetch("/api/tips", { method: "POST", body: JSON.stringify({ txHash: hash, postId: post.id }) });
       setTipWei((t) => t + value);
     } catch (e) {
@@ -170,7 +171,7 @@ export function PostCard({ post, compactCards = false }: { post: Post; compactCa
             {compact(likes)}
           </button>
           <button onClick={() => void tip()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 hover:bg-white/[0.06] hover:text-text">
-            Ξ Tip{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
+            Tip{tipWei > 0n ? ` ${eth(tipWei, { symbol: false })}` : ""}
           </button>
           <span className="hidden items-center gap-1.5 sm:inline-flex">
             <Icon name="views" size={17} />

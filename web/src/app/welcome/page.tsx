@@ -40,7 +40,7 @@ export default async function Welcome() {
               <b className="text-text">{Number(rooms)}</b> rooms
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="dot !h-1.5 !w-1.5" /> Base
+              <span className="dot !h-1.5 !w-1.5" /> Elysium
             </span>
           </div>
         </div>

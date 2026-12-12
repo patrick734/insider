@@ -11,7 +11,7 @@ async function myList(userId: string): Promise<string> {
   return String(w.id);
 }
 
-/** Add a coin to your watchlist (any ERC-20 on Base; new coins are read from the chain). */
+/** Add a coin to your watchlist (any ERC-20 on Elysium; new coins are read from the chain). */
 export const POST = handle(async (req: Request) => {
   const me = await requireMe();
   const { coin } = await body<{ coin: string }>(req);
@@ -28,7 +28,7 @@ export const POST = handle(async (req: Request) => {
       ]);
       await sql()`insert into coins (address, symbol, name, decimals) values (${addr}, ${symbol.slice(0, 16)}, ${name.slice(0, 40)}, ${decimals}) on conflict do nothing`;
     } catch {
-      throw new HttpError(400, "Couldn't read that coin on Base.");
+      throw new HttpError(400, "Couldn't read that coin on Elysium.");
     }
   }
   const id = await myList(me.id);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { chain } from "@insider/core/chain";
 
 export type TabLink = { label: string; href: string; selected: boolean };
 
@@ -65,10 +66,10 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   );
 }
 
-export const BaseChip = () => (
+export const ChainChip = () => (
   <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-white/12 px-2.5 text-[12px] text-soft">
     <span className="dot !h-1.5 !w-1.5" />
-    Base
+    {chain.name}
   </span>
 );
 

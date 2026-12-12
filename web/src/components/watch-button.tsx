@@ -24,7 +24,7 @@ export function WatchButton({ coin, watching: initial }: { coin: string; watchin
   );
 }
 
-/** Add any Base coin by address. */
+/** Add any Elysium coin by address. */
 export function AddCoin() {
   const router = useRouter();
   const [coin, setCoin] = useState("");
@@ -39,7 +39,7 @@ export function AddCoin() {
   return (
     <div className="px-4 py-4 sm:px-5">
       <div className="flex gap-2">
-        <input value={coin} onChange={(e) => setCoin(e.target.value)} placeholder="Coin address on Base (0x…)" className="input mono min-w-0 flex-1 text-xs" />
+        <input value={coin} onChange={(e) => setCoin(e.target.value)} placeholder="Coin address on Elysium (0x…)" className="input mono min-w-0 flex-1 text-xs" />
         <button onClick={() => void add()} disabled={!/^0x[0-9a-fA-F]{40}$/.test(coin.trim())} className="btn btn-on h-10">
           Add
         </button>

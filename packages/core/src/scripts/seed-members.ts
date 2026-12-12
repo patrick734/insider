@@ -66,7 +66,7 @@ if (Number(founders) === 0) {
 }
 // Sample calls with receipts (entry market cap and change since the call) for the top callers.
 const calls: [string, string, "buy" | "sell", number, number, number, number][] = [
-  // host, coin, side, ETH, entry MC (USD), change %, days ago
+  // host, coin, side, HYPE, entry MC (USD), change %, days ago
   ["mira", "GRID", "buy", 0.5, 63_000, 236, 6],
   ["mira", "PIXL", "buy", 0.3, 41_000, 118, 11],
   ["mira", "VOLT", "buy", 0.2, 52_000, -14, 16],

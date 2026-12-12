@@ -246,7 +246,7 @@ export function MobileChrome({ counts: initial, foundersLeft, waitlist = true }:
   );
 }
 
-/** The signed-in wallet's ETH balance on Base, refreshed every 30 seconds. */
+/** The signed-in wallet's HYPE balance on Elysium, refreshed every 30 seconds. */
 export function useBalance(): string | null {
   const { address } = useSession();
   const [b, setB] = useState<string | null>(null);

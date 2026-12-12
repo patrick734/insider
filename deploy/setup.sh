@@ -34,21 +34,31 @@ ask X_HANDLE "Project X handle (without @)" "insiderfamily"
 ask PRIVY_APP_SECRET "Privy App Secret (kept private; Enter to skip if identity tokens are on)" "" secret
 ask WAITLIST "Waitlist first? 1 = only admins and people you let in see the app, 0 = everyone gets in" "1"
 ask ADMIN_ADDRESSES "Admin wallet address(es), comma-separated" "0x05f1d3984f32a9fcb2d019e78764a20bc57da13d"
-ask BASE_RPC_URL "Base RPC URL (Alchemy/QuickNode; kept private; Enter to skip for now)" "" secret
+ask ELYSIUM_RPC_URL "Private Elysium RPC URL (kept private; Enter to use the public one)" "" secret
 ask X_BEARER_TOKEN "X API bearer token for follow checks (Enter to skip)" "" secret
-ask ZEROX_API_KEY "0x API key for swaps (Enter to skip)" "" secret
-ask BUILDER_CODE "Base Builder Code (Enter to skip)" ""
+ask BRIDGE_URL "Link where people move HYPE onto Elysium, shown on the deposit screen (Enter to skip)" ""
 ask LEGAL_ENTITY "Legal name of who runs the site, for the terms (Enter to skip)" ""
 ask LEGAL_EMAIL "Contact email shown in the terms (Enter to use your X handle instead)" ""
 ask LEGAL_JURISDICTION "Governing law for the terms, e.g. England and Wales (Enter to skip)" ""
 [ -n "$PRIVY_APP_ID" ] || { echo "A Privy App ID is required."; exit 1; }
 INDEX_INTERVAL_MS=2000
 INDEX_PACE_MS=0
-if [ -z "$BASE_RPC_URL" ]; then
-  INDEX_INTERVAL_MS=6000
-  INDEX_PACE_MS=500
-  echo "No RPC URL: the chain indexer uses free public Base endpoints, paced to stay under their limits. Add an Alchemy or QuickNode URL as you grow."
+if [ -z "$ELYSIUM_RPC_URL" ]; then
+  INDEX_INTERVAL_MS=4000
+  INDEX_PACE_MS=300
+  echo "No private RPC URL: the chain indexer uses the public Elysium endpoint, paced to stay under its limits."
 fi
+
+# Contract addresses come from contracts/deployments/elysium.json once the contracts are deployed there.
+DEPLOYMENT="$APP/contracts/deployments/elysium.json"
+dep() { [ -f "$DEPLOYMENT" ] && node -e 'const d=require(process.argv[1]);const v=process.argv[2].split(".").reduce((o,k)=>o&&o[k],d);process.stdout.write(v==null?"":String(v))' "$DEPLOYMENT" "$1" || true; }
+KEYS_ADDRESS="$(dep contracts.RoomKeys)"
+ROOM_ACCESS_ADDRESS="$(dep contracts.RoomAccess)"
+SPLITTER_FACTORY_ADDRESS="$(dep contracts.SplitterFactory)"
+ROOM_SWAP_ADDRESS="$(dep contracts.RoomSwap)"
+KEY_PRICE_SCALE="$(dep keyPriceScale)"
+START_BLOCK="$(dep startBlock)"
+if [ -z "$KEYS_ADDRESS" ]; then echo "No Elysium deployment yet: keys and in-app swaps stay off until contracts/deployments/elysium.json exists."; fi
 
 echo "== Postgres and Redis"
 if ! command -v psql >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq postgresql; fi
@@ -75,25 +85,27 @@ cat > "$APP/web/.env.local" <<ENV
 DATABASE_URL=postgres://insider:$DB_PASS@127.0.0.1:5432/$DB_NAME
 REDIS_URL=redis://127.0.0.1:6379/$REDIS_DB
 SESSION_SECRET=$(cat "$SECRET_FILE")
-NEXT_PUBLIC_CHAIN_ID=8453
-RPC_URLS=${BASE_RPC_URL:+$BASE_RPC_URL,}https://base-rpc.publicnode.com,https://mainnet.base.org
-NEXT_PUBLIC_RPC_URL=https://mainnet.base.org
-NEXT_PUBLIC_KEYS_ADDRESS=0x8e6Aa3707c2bE2F0472935c6bccB42222E15ADd2
-NEXT_PUBLIC_ROOM_ACCESS_ADDRESS=0x892814990B94Acd528d951571EBE1f3A40E90706
-NEXT_PUBLIC_SPLITTER_FACTORY_ADDRESS=0xD8a67860f648513D39B69292B3C4c09692889bC4
-START_BLOCK=59626283
+NEXT_PUBLIC_CHAIN_ID=99901
+RPC_URLS=${ELYSIUM_RPC_URL:+$ELYSIUM_RPC_URL,}https://rpc.elysium.kinetiq.xyz
+NEXT_PUBLIC_RPC_URL=https://rpc.elysium.kinetiq.xyz
+NEXT_PUBLIC_EXPLORER_URL=https://elysium.kinetiq.xyz/explorer
+NEXT_PUBLIC_KEYS_ADDRESS=$KEYS_ADDRESS
+NEXT_PUBLIC_ROOM_ACCESS_ADDRESS=$ROOM_ACCESS_ADDRESS
+NEXT_PUBLIC_SPLITTER_FACTORY_ADDRESS=$SPLITTER_FACTORY_ADDRESS
+NEXT_PUBLIC_ROOM_SWAP_ADDRESS=$ROOM_SWAP_ADDRESS
+NEXT_PUBLIC_KEY_PRICE_SCALE=${KEY_PRICE_SCALE:-100}
+NEXT_PUBLIC_BRIDGE_URL=$BRIDGE_URL
+START_BLOCK=${START_BLOCK:-0}
 NEXT_PUBLIC_SITE_URL=https://$DOMAIN
 NEXT_PUBLIC_BRAND_DOMAIN=$DOMAIN
 NEXT_PUBLIC_REALTIME_URL=wss://$DOMAIN
 NEXT_PUBLIC_PRIVY_APP_ID=$PRIVY_APP_ID
 PRIVY_APP_SECRET=$PRIVY_APP_SECRET
 NEXT_PUBLIC_PROJECT_X_HANDLE=$X_HANDLE
-NEXT_PUBLIC_BUILDER_CODE=$BUILDER_CODE
 NEXT_PUBLIC_LEGAL_ENTITY="$LEGAL_ENTITY"
 NEXT_PUBLIC_LEGAL_EMAIL=$LEGAL_EMAIL
 NEXT_PUBLIC_LEGAL_JURISDICTION="$LEGAL_JURISDICTION"
 X_BEARER_TOKEN=$X_BEARER_TOKEN
-ZEROX_API_KEY=$ZEROX_API_KEY
 ADMIN_ADDRESSES=$ADMIN_ADDRESSES
 ALLOWED_ORIGINS=https://$DOMAIN
 WEB_PORT=$WEB_PORT

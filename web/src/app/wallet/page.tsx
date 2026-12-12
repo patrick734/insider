@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { sql } from "@insider/core";
-import { BaseChip, Main, PageHeader } from "@/components/page";
+import { ChainChip, Main, PageHeader } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { WalletClient } from "@/components/wallet-client";
 import { getMe } from "@/server/auth";
@@ -51,7 +51,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <Main>
-        <PageHeader title="Wallet" right={<BaseChip />} />
+        <PageHeader title="Wallet" right={<ChainChip />} />
         <WalletClient
           tab={tab}
           tabs={TABS.map(([k, label]) => ({ label, href: `/wallet?tab=${k}`, selected: k === tab }))}

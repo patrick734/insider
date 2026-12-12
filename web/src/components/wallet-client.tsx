@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatUnits } from "viem";
-import { ADDRESSES, chain, contractsDeployed } from "@insider/core/chain";
+import { ADDRESSES, NATIVE, chain, contractsDeployed } from "@insider/core/chain";
 import { keysAbi } from "@insider/core/abi";
 import { readClient, txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { sellNet } from "@/lib/curve";
 import { ago, eth, shortAddr } from "@/lib/format";
 import { CoinTile } from "./avatar";
@@ -50,9 +49,9 @@ export function WalletClient(p: Props) {
   const claimAll = async () => {
     setMsg(null);
     try {
-      if (owed > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "withdraw", dataSuffix: builderSuffix() }));
+      if (owed > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "withdraw" }));
       for (const [subject, r] of Object.entries(rewards))
-        if (r > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "claimRewards", args: [subject as `0x${string}`], dataSuffix: builderSuffix() }));
+        if (r > 0n) await send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName: "claimRewards", args: [subject as `0x${string}`] }));
       setMsg("Claimed.");
       setOwed(0n);
       setRewards({});
@@ -79,7 +78,7 @@ export function WalletClient(p: Props) {
         <span className="label">Balance</span>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3.5">
           <b className="mono text-[34px] font-bold sm:text-[40px]">{balance === null ? "—" : eth(balance)}</b>
-          <span className="mono text-sm text-muted">ETH on {chain.name}</span>
+          <span className="mono text-sm text-muted">{NATIVE} on {chain.name}</span>
         </div>
         <span className="mono mt-1.5 block text-xs text-accent">{BigInt(p.earned.week) > 0n ? `${eth(p.earned.week, { sign: true })} earned from rooms, keys and tips this week` : "Earn from hosting rooms, your keys and tips."}</span>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -115,7 +114,7 @@ export function WalletClient(p: Props) {
 
       {p.tab === "tokens" && (
         <div className="divide-line">
-          <Row tile={<CoinTile symbol="ETH" on />} name="Ether" sub={balance === null ? "—" : `${eth(balance, { symbol: false })} ETH`} />
+          <Row tile={<CoinTile symbol={NATIVE} on />} name={NATIVE} sub={balance === null ? "—" : eth(balance)} />
           {p.coins.map((c) => (
             <Row key={c.address} tile={<CoinTile symbol={c.symbol} />} name={`$${c.symbol}`} sub={`${Number(formatUnits(BigInt(c.balance), c.decimals)).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${c.symbol}`} />
           ))}

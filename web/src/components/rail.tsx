@@ -75,7 +75,7 @@ export async function Rail() {
       </section>
 
       <p className="mono text-[10.5px] leading-relaxed text-dim">
-        <Link href="/terms" className="text-dim">Terms</Link> · <Link href="/privacy" className="text-dim">Privacy</Link> · Built on Base
+        <Link href="/terms" className="text-dim">Terms</Link> · <Link href="/privacy" className="text-dim">Privacy</Link> · Built on Elysium
       </p>
     </aside>
   );

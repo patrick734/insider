@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Composer } from "@/components/composer";
 import { PostList } from "@/components/post";
-import { BaseChip, Empty, Main, PageHeader } from "@/components/page";
+import { ChainChip, Empty, Main, PageHeader } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { CoinTile } from "@/components/avatar";
 import { Presence } from "@/components/presence";
@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   return (
     <>
       <Main>
-        <PageHeader title="Home" right={<BaseChip />} tabs={TABS.map(([k, label]) => ({ label, href: k === "for-you" ? "/" : `/?tab=${k}`, selected: k === tab }))} />
+        <PageHeader title="Home" right={<ChainChip />} tabs={TABS.map(([k, label]) => ({ label, href: k === "for-you" ? "/" : `/?tab=${k}`, selected: k === tab }))} />
         <Composer rooms={myRooms.map((r) => ({ id: String(r.id), title: r.title as string }))} autoFocus={sp.compose === "1"} />
         {live.length > 0 && (
           <section aria-label="Live rooms" className="border-b border-line pb-4 pt-3.5">

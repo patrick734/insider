@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Avatar, CoinTile } from "@/components/avatar";
 import { Presence } from "@/components/presence";
 import { HotChip, Sparkline, heatProps } from "@/components/sparkline";
-import { BaseChip, Corners, Empty, Main, PageHeader, Section, Tabs } from "@/components/page";
+import { ChainChip, Corners, Empty, Main, PageHeader, Section, Tabs } from "@/components/page";
 import { Rail } from "@/components/rail";
 import { WatchButton } from "@/components/watch-button";
 import { Icon } from "@/components/icons";
@@ -31,7 +31,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Main>
-        <PageHeader title="Explore" right={<BaseChip />} tabs={TABS.map(([k, label]) => ({ label, href: k === "explore" ? "/explore" : `/explore?tab=${k}`, selected: k === tab }))} />
+        <PageHeader title="Explore" right={<ChainChip />} tabs={TABS.map(([k, label]) => ({ label, href: k === "explore" ? "/explore" : `/explore?tab=${k}`, selected: k === tab }))} />
         <form action="/explore" className="flex items-center gap-2.5 border-b border-line px-4 py-3 sm:px-5 xl:hidden">
           <span className="text-muted">
             <Icon name="search" size={16} />
@@ -147,7 +147,7 @@ async function TokensTab() {
           <div>
             <span className="label text-[10px]">Launch from a room</span>
             <p className="mt-1 font-bold">Rooms will launch their own community coins.</p>
-            <p className="mono mt-1 text-[11px] text-muted">Coming after rooms are busy. For now, link any Base coin to your room.</p>
+            <p className="mono mt-1 text-[11px] text-muted">Coming after rooms are busy. For now, link any Elysium coin to your room.</p>
           </div>
           <Link href="/host" className="btn btn-on flex-none">
             Host a room
@@ -156,7 +156,7 @@ async function TokensTab() {
       </div>
       <div className="flex items-center gap-2 px-4 pb-3 sm:px-5">
         <span className="chip chip-on">All</span>
-        <span className="chip">Base</span>
+        <span className="chip">Elysium</span>
       </div>
       {list.length === 0 ? (
         <Empty title="No coins linked yet" />

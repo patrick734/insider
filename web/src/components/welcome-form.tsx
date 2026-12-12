@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { NATIVE, chain } from "@insider/core/chain";
 import { readClient, useSession } from "@/lib/session";
 import { displayName, eth, shortAddr } from "@/lib/format";
 import { Avatar } from "./avatar";
@@ -130,20 +131,20 @@ export function WelcomeForm({ me, hosts }: { me: { handle: string; name: string;
         <section className="mt-7">
           <h2 className="text-[20px] font-bold">Your wallet</h2>
           <p className="mt-1 text-sm text-muted">
-            {walletKind === "connected" ? "You signed in with your own wallet, so that's your account." : "We made this wallet for your sign-in. Only you can use it."} Chatting, posting and calls are free. Keys and swaps use ETH on Base.
+            {walletKind === "connected" ? "You signed in with your own wallet, so that's your account." : "We made this wallet for your sign-in. Only you can use it."} Chatting, posting and calls are free. Keys and swaps use HYPE on Elysium.
           </p>
           <div className="panel mt-5 p-4">
             <Corners />
             <div className="flex items-center justify-between gap-3">
               <span className="mono text-[10px] text-muted">{walletKind === "connected" ? "Connected wallet" : "Your wallet"}</span>
               <span className="mono flex items-center gap-1.5 text-[10px] text-accent-soft">
-                <span className="dot !h-1.5 !w-1.5" /> Base
+                <span className="dot !h-1.5 !w-1.5" /> {chain.name}
               </span>
             </div>
             <b className="mono mt-2 block text-[17px]">{shortAddr(me.address)}</b>
             <div className="mt-3 flex items-baseline gap-2">
               <b className="mono text-[28px]">{balance === null ? "—" : eth(balance, { symbol: false })}</b>
-              <span className="mono text-xs text-muted">ETH</span>
+              <span className="mono text-xs text-muted">{NATIVE}</span>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">

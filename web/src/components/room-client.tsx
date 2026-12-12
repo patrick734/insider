@@ -5,24 +5,23 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatEther, parseEther, parseUnits, zeroAddress, erc20Abi } from "viem";
 import type { Access, ChatMessage } from "@insider/core";
-import { ADDRESSES, contractsDeployed } from "@insider/core/chain";
+import { ADDRESSES, NATIVE, contractsDeployed } from "@insider/core/chain";
 import { keysAbi, roomAccessAbi } from "@insider/core/abi";
 import type { Post, RoomLite } from "@/lib/types";
 import type { Me } from "@/lib/session";
 import { readClient, txError, useSession } from "@/lib/session";
-import { builderSuffix } from "@/lib/builder-code";
 import { buyTotal, maxBuy, priceAt, sellNet } from "@/lib/curve";
-import { ago, eth, pct, profileHref, usd } from "@/lib/format";
+import { ago, eth, pct, profileHref, usdOr } from "@/lib/format";
 import { Avatar, CoinTile } from "./avatar";
 import { Corners } from "./page";
 import { Icon } from "./icons";
 import { PostList } from "./post";
 import { presenceText } from "./presence";
-import { SITE } from "@/lib/config";
+import { BUY_PRESETS, SITE } from "@/lib/config";
 
 type Holder = { address: string; balance: number; handle: string | null; name: string | null };
 type Trade = { txHash: string; side: "buy" | "sell"; amount: number; ethWei: string; at: string; who: string };
-type Market = { priceUsd: number | null; mcUsd: number | null; change24h: number | null; volume24hUsd: number | null; spark: number[] } | null;
+type Market = { priceUsd: number | null; mcUsd: number | null; mcHype: number | null; change24h: number | null; volume24hUsd: number | null; volume24hHype: number | null; spark: number[] } | null;
 type Stats = { vol24hWei: string; toHolders24hWei: string; holders: number; keySupply: number };
 
 const TAG_STYLE: Record<string, string> = {
@@ -195,7 +194,7 @@ export function RoomClient(props: {
           {/* Stats */}
           <div className="grid grid-cols-4 border-b border-white/10">
             {[
-              ["Market cap", usd(market?.mcUsd ?? null), ""],
+              ["Market cap", usdOr(market?.mcUsd, market?.mcHype), ""],
               ["24h", pct(market?.change24h ?? null), (market?.change24h ?? 0) >= 0 ? "text-accent-soft" : "text-muted"],
               ["Holders", stats.holders ? String(stats.holders) : "—", ""],
               ["To keys 24h", eth(stats.toHolders24hWei), "text-accent-soft"],
@@ -213,7 +212,7 @@ export function RoomClient(props: {
               <Spark values={market.spark} />
             ) : (
               <div className="art flex h-[92px] items-end p-3" style={{ ["--x" as string]: "80%", ["--y" as string]: "20%" }}>
-                <span className="mono text-[10.5px] text-muted">{room.coinAddress ? "Chart shows once the coin trades on Base." : "No coin linked to this room yet."}</span>
+                <span className="mono text-[10.5px] text-muted">{room.coinAddress ? "Chart shows once the coin has a Montra pool on Elysium." : "No coin linked to this room yet."}</span>
               </div>
             )}
           </div>
@@ -536,7 +535,7 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
   };
 
   const write = (functionName: "buyKeys" | "sellKeys" | "createMarket" | "claimRewards", args: readonly unknown[], value?: bigint) =>
-    send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName, args, value, dataSuffix: builderSuffix() } as never));
+    send((w) => w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.keys, abi: keysAbi, functionName, args, value } as never));
 
   const noMarket = supply === 0n;
 
@@ -656,8 +655,8 @@ export function KeysPanel({ room, me, supplyHint, heldHint = 0, onDone }: { room
 function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDone: () => void }) {
   const { login, send } = useSession();
   const [side, setSide] = useState<"buy" | "sell">("buy");
-  const [amount, setAmount] = useState("0.01");
-  const [quote, setQuote] = useState<null | { buyAmount: string; minBuyAmount: string; allowanceTarget: string | null; tx: { to: `0x${string}`; data: `0x${string}`; value: string }; roomId: string }>(null);
+  const [amount, setAmount] = useState(BUY_PRESETS[0] ?? "1");
+  const [quote, setQuote] = useState<null | { buyAmount: string; minBuyAmount: string; allowanceTarget: string | null; feeBps: number; tx: { to: `0x${string}`; data: `0x${string}`; value: string }; roomId: string }>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const symbol = room.coinSymbol ?? "COIN";
@@ -687,19 +686,17 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
     setBusy(true);
     setMsg(null);
     try {
-      if (side === "sell" && quote.allowanceTarget) {
+      const allowed =
+        side === "sell" && quote.allowanceTarget
+          ? await readClient().readContract({ address: room.coinAddress as `0x${string}`, abi: erc20Abi, functionName: "allowance", args: [me.address as `0x${string}`, quote.allowanceTarget as `0x${string}`] })
+          : raw;
+      if (allowed < raw) {
         await send((w) =>
           w.writeContract({ account: w.account!, chain: w.chain, address: room.coinAddress as `0x${string}`, abi: erc20Abi, functionName: "approve", args: [quote.allowanceTarget as `0x${string}`, raw] }),
         );
       }
-      const suffix = builderSuffix();
-      const hash = await send((w) =>
-        w.sendTransaction({ account: w.account!, chain: w.chain, to: quote.tx.to, data: suffix ? ((quote.tx.data + suffix.slice(2)) as `0x${string}`) : quote.tx.data, value: BigInt(quote.tx.value || "0") }),
-      );
-      await fetch("/api/swap/record", {
-        method: "POST",
-        body: JSON.stringify({ txHash: hash, roomId: quote.roomId, coin: room.coinAddress, side, ethWei: side === "buy" ? raw.toString() : quote.buyAmount, tokenAmount: side === "buy" ? quote.buyAmount : raw.toString() }),
-      });
+      const hash = await send((w) => w.sendTransaction({ account: w.account!, chain: w.chain, to: quote.tx.to, data: quote.tx.data, value: BigInt(quote.tx.value || "0") }));
+      await fetch("/api/swap/record", { method: "POST", body: JSON.stringify({ txHash: hash, roomId: quote.roomId }) });
       setMsg("Swap done.");
       setQuote(null);
       setTimeout(onDone, 1500);
@@ -719,18 +716,18 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
       </div>
       <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-white/15">
         {(["buy", "sell"] as const).map((s) => (
-          <button key={s} onClick={() => (setSide(s), setQuote(null), setAmount(s === "buy" ? "0.01" : "1000"))} className={`h-10 text-[13px] font-semibold ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
+          <button key={s} onClick={() => (setSide(s), setQuote(null), setAmount(s === "buy" ? (BUY_PRESETS[0] ?? "1") : "1000"))} className={`h-10 text-[13px] font-semibold ${side === s ? (s === "buy" ? "btn-on" : "btn-sell") : "text-muted"}`}>
             {s === "buy" ? "Buy" : "Sell"}
           </button>
         ))}
       </div>
       <label className="panel mt-3 block px-3.5 py-3">
-        <span className="mono text-[10px] text-muted">{side === "buy" ? "You pay (ETH)" : `You sell (${symbol})`}</span>
+        <span className="mono text-[10px] text-muted">{side === "buy" ? `You pay (${NATIVE})` : `You sell (${symbol})`}</span>
         <input value={amount} onChange={(e) => (setAmount(e.target.value.replace(/[^0-9.]/g, "")), setQuote(null))} inputMode="decimal" className="mono mt-1 w-full bg-transparent text-[26px] font-bold outline-none" />
       </label>
       {side === "buy" && (
         <div className="mt-2 grid grid-cols-4 gap-1.5">
-          {["0.01", "0.05", "0.1", "0.5"].map((v) => (
+          {BUY_PRESETS.slice(0, 4).map((v) => (
             <button key={v} onClick={() => (setAmount(v), setQuote(null))} className={`mono h-8 border text-xs ${amount === v ? "border-accent bg-accent/14 text-text" : "border-white/10 text-accent-soft"}`}>
               {v}
             </button>
@@ -745,7 +742,11 @@ function TradePanel({ room, me, onDone }: { room: RoomLite; me: Me | null; onDon
           </div>
           <div className="flex justify-between">
             <span>Room fee · host + key holders</span>
-            <span className="text-accent-soft">1%</span>
+            <span className="text-accent-soft">{quote.feeBps / 100}%</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Least you get</span>
+            <span>{side === "buy" ? `${Number(formatEther(BigInt(quote.minBuyAmount))).toLocaleString()} ${symbol}` : eth(quote.minBuyAmount)}</span>
           </div>
         </div>
       )}
@@ -776,7 +777,7 @@ function HostTools({ room, live, gate, onChange }: { room: RoomLite; live: { isL
     try {
       const t = parseUnits(threshold || "0", 18);
       await send((w) =>
-        w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.roomAccess, abi: roomAccessAbi, functionName: "setCoinGate", args: [t > 0n ? (room.coinAddress as `0x${string}`) : zeroAddress, t], dataSuffix: builderSuffix() }),
+        w.writeContract({ account: w.account!, chain: w.chain, address: ADDRESSES.roomAccess, abi: roomAccessAbi, functionName: "setCoinGate", args: [t > 0n ? (room.coinAddress as `0x${string}`) : zeroAddress, t] }),
       );
       setMsg("Coin gate set on-chain.");
       onChange();

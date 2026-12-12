@@ -39,7 +39,7 @@ export type RoomLite = {
   heat: number;
   /** Messages in the last 10 minutes. */
   msgs10m: number;
-  /** Key price (ETH) after each of the last trades, oldest first. */
+  /** Key price (native coin, wei) after each of the last trades, oldest first. */
   keySpark: number[];
   /** Members of the room (people who joined). */
   members: number;

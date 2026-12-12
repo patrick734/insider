@@ -1,6 +1,8 @@
+import { NATIVE } from "@insider/core/chain";
+
 const ETH = 10n ** 18n;
 
-/** "0.0094Ξ" style amounts: a few significant decimals, trailing zeros dropped. */
+/** "0.0094 HYPE" style amounts in the native coin: a few significant decimals, trailing zeros dropped. */
 export function eth(wei: string | bigint | number | null | undefined, opts: { sign?: boolean; symbol?: boolean } = {}): string {
   if (wei === null || wei === undefined) return "—";
   const v = BigInt(wei);
@@ -17,7 +19,7 @@ export function eth(wei: string | bigint | number | null | undefined, opts: { si
     s = f ? `${whole}.${f}` : whole.toString();
   }
   const sign = neg ? "-" : opts.sign && v > 0n ? "+" : "";
-  return `${sign}${s}${opts.symbol === false ? "" : "Ξ"}`;
+  return `${sign}${s}${opts.symbol === false ? "" : ` ${NATIVE}`}`;
 }
 
 export function compact(n: number | string | bigint | null | undefined): string {
@@ -34,6 +36,17 @@ export function usd(n: number | null | undefined): string {
   if (n >= 1e3) return `$${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
   return `$${n.toFixed(n >= 1 ? 2 : 4)}`;
 }
+
+/** A float amount of the native coin ("42.3 HYPE", "1.2K HYPE", "0.00042 HYPE"). */
+export function native(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+  const a = Math.abs(n);
+  const s = a >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : a >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : a >= 1 ? n.toFixed(a >= 100 ? 0 : 2) : n.toPrecision(2);
+  return `${s} ${NATIVE}`;
+}
+
+/** Dollars when the HYPE price is known, else the same value in HYPE. */
+export const usdOr = (usdValue: number | null | undefined, nativeValue: number | null | undefined) => (usdValue != null && Number.isFinite(usdValue) ? usd(usdValue) : native(nativeValue));
 
 export function ago(iso: string | Date): string {
   const t = typeof iso === "string" ? new Date(iso).getTime() : iso.getTime();

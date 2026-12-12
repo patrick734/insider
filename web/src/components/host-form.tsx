@@ -54,7 +54,7 @@ export function HostForm({ signedIn, hasHandle }: { signedIn: boolean; hasHandle
         <input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })} maxLength={32} placeholder="grid" className="input h-9 flex-1" />
       </label>
       <input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} maxLength={120} placeholder="What the room is about (optional)" className="input" />
-      <input value={f.coin} onChange={(e) => setF({ ...f, coin: e.target.value.trim() })} placeholder="Community coin address on Base (optional)" className="input mono text-xs" />
+      <input value={f.coin} onChange={(e) => setF({ ...f, coin: e.target.value.trim() })} placeholder="Community coin address on Elysium (optional)" className="input mono text-xs" />
       <div className="mono flex items-center gap-2 text-[11px] text-muted">
         Who can chat
         <button onClick={() => setF({ ...f, access: "gated" })} className={`chip ${f.access === "gated" ? "chip-on" : ""}`}>

@@ -8,7 +8,7 @@ import { Rail } from "@/components/rail";
 import { AddCoin, WatchButton } from "@/components/watch-button";
 import { getMe } from "@/server/auth";
 import { market } from "@/server/market";
-import { pct, usd } from "@/lib/format";
+import { pct, usdOr } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Watchlist" };
@@ -25,7 +25,7 @@ export default async function Watchlist() {
   return (
     <>
       <Main>
-        <PageHeader title="Watchlist" sub="Prices from Base, refreshed every minute" />
+        <PageHeader title="Watchlist" sub="Prices from Montra pools on Elysium, refreshed every minute" />
         <AddCoin />
         {rows.length === 0 ? (
           <Empty title="Nothing on your watchlist">Star coins in Explore → Tokens, or add one by address above.</Empty>
@@ -41,7 +41,7 @@ export default async function Watchlist() {
                     <span className="mono truncate text-[11px] text-muted">{c.name as string}</span>
                   </span>
                   <span className="mono flex flex-col items-end text-xs">
-                    <b className="text-text">{usd(m?.mcUsd ?? null)}</b>
+                    <b className="text-text">{usdOr(m?.mcUsd, m?.mcHype)}</b>
                     <span className={(m?.change24h ?? 0) >= 0 ? "text-accent" : "text-muted"}>{pct(m?.change24h ?? null)}</span>
                   </span>
                   {c.slug ? (

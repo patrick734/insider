@@ -43,7 +43,7 @@ function render(n: Notification): { tag: string; hot: boolean; who: string; what
     case "follow":
       return { tag: "Follow", hot: false, who, what: d.others ? `and ${d.others} others followed you` : "followed you", sub: "", href };
     case "call_up":
-      return { tag: "Call", hot: false, who: `$${d.symbol}`, what: `is ${pct(Number(d.changePct))} since your call`, sub: "Checked on Base", href: "/" };
+      return { tag: "Call", hot: false, who: `$${d.symbol}`, what: `is ${pct(Number(d.changePct))} since your call`, sub: "Checked on Elysium", href: "/" };
     default:
       return { tag: "•", hot: false, who, what: n.kind, sub: "", href };
   }

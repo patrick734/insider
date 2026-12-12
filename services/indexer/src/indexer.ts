@@ -9,6 +9,8 @@ import {
   roomChannel,
   sql,
   splitterFactoryAbi,
+  roomSwapAbi,
+  swapDeployed,
   applyContractLogs,
   type Applied,
 } from "@insider/core";
@@ -93,7 +95,7 @@ async function indexContracts(head: bigint) {
   while (from <= head) {
     const to = from + MAX_RANGE - 1n < head ? from + MAX_RANGE - 1n : head;
     // Our three contracts first. Fee splits come from the splitters the factory made: the ones already known plus any
-    // created in this very range, asked for by address (never a scan of every contract on Base).
+    // created in this very range, asked for by address (never a scan of every contract on the chain).
     const main = await logs({ address: [ADDRESSES.keys, ADDRESSES.roomAccess, ADDRESSES.splitterFactory], from, to });
     const splitterAddrs = new Set<string>((await db`select address from splitters`).map((r) => r.address as string));
     for (const l of main) {
@@ -186,8 +188,12 @@ async function balancesAt(coin: `0x${string}`, holders: string[], block: bigint)
 // ------------------------------------------------------------------ swaps and PnL
 
 /** Confirm swaps the app recorded, then rebuild verified PnL for the people whose swaps changed. */
+/**
+ * Confirm the swaps users noted. Amounts come only from RoomSwap's Swapped event in the receipt (trader = the user,
+ * coin = the room's coin), never from the client; a hash without one is marked failed.
+ */
 async function confirmSwaps() {
-  const pending = await db`select s.tx_hash, s.user_id, u.address from swaps s join users u on u.id = s.user_id where s.status = 'pending' and s.created_at < now() - interval '10 seconds' limit 100`;
+  const pending = await db`select s.tx_hash, s.user_id, s.coin, u.address from swaps s join users u on u.id = s.user_id where s.status = 'pending' and s.created_at < now() - interval '10 seconds' limit 100`;
   const users = new Set<string>();
   for (const s of pending) {
     const r = await client.getTransactionReceipt({ hash: s.tx_hash as `0x${string}` }).catch(() => null);
@@ -195,14 +201,28 @@ async function confirmSwaps() {
       await db`update swaps set status = 'failed' where tx_hash = ${s.tx_hash as string} and created_at < now() - interval '1 hour'`;
       continue;
     }
-    const ok = r.status === "success" && lower(r.from) === s.address;
-    await db`update swaps set status = ${ok ? "confirmed" : "failed"} where tx_hash = ${s.tx_hash as string}`;
-    if (ok) users.add(String(s.user_id));
+    let hit: { buy: boolean; hypeAmount: bigint; coinAmount: bigint; fee: bigint } | null = null;
+    if (r.status === "success" && swapDeployed()) {
+      for (const log of r.logs) {
+        if (lower(log.address) !== lower(ADDRESSES.roomSwap)) continue;
+        try {
+          const e = decodeEventLog({ abi: roomSwapAbi, eventName: "Swapped", data: log.data, topics: log.topics });
+          if (lower(e.args.trader) === s.address && lower(e.args.coin) === s.coin) hit = e.args;
+        } catch {}
+      }
+    }
+    if (!hit) {
+      await db`update swaps set status = 'failed' where tx_hash = ${s.tx_hash as string}`;
+      continue;
+    }
+    await db`update swaps set status = 'confirmed', side = ${hit.buy ? "buy" : "sell"}, eth_wei = ${hit.hypeAmount.toString()},
+      token_amount = ${hit.coinAmount.toString()}, fee_wei = ${hit.fee.toString()} where tx_hash = ${s.tx_hash as string}`;
+    users.add(String(s.user_id));
   }
   for (const u of users) await rebuildPnl(u);
 }
 
-/** Realized PnL per coin by average cost: each sell earns its ETH minus the average cost of the tokens sold. */
+/** Realized PnL per coin by average cost: each sell earns its HYPE minus the average cost of the tokens sold. */
 export async function rebuildPnl(userId: string) {
   for (const [period, since] of [["7d", "7 days"], ["30d", "30 days"], ["all", "100 years"]] as const) {
     const swaps = await db`select coin, side, eth_wei, token_amount, created_at from swaps where user_id = ${userId} and status = 'confirmed' order by created_at`;
@@ -258,6 +278,32 @@ async function tick() {
   }
 }
 let lastPartitions = 0;
+
+/**
+ * When the app has moved to another chain, everything read from the old chain (key markets and trades, balances,
+ * gates, fee events, splitters, swaps, PnL, tips and room coin links) is meaningless on the new one, and the old block
+ * cursor would stall the indexer. Clear that state once, in one transaction. People, rooms, posts and chat are kept.
+ */
+async function resetChainState() {
+  const id = client.chain!.id;
+  const [meta] = await db`select chain_id from chain_meta where id = 1`;
+  if (meta && Number(meta.chain_id) === id) return;
+  if (meta) {
+    console.log(`indexer: chain changed ${meta.chain_id} -> ${id}; clearing state read from the old chain`);
+    await db.begin(async (tx) => {
+      await tx`truncate indexer_cursors, key_markets, key_trades, key_balances, gates, coin_balances, fee_events, splitters, tracked_coins, swaps, pnl_stats, tips`;
+      await tx`update rooms set coin_address = null where coin_address is not null`;
+      await tx`delete from watchlist_items`;
+      await tx`delete from coins`;
+      await tx`update posts set tip_wei = 0 where tip_wei <> 0`;
+      await tx`update articles set tip_wei = 0 where tip_wei <> 0`;
+      await tx`update chain_meta set chain_id = ${id} where id = 1`;
+    });
+  } else {
+    await db`insert into chain_meta (id, chain_id) values (1, ${id}) on conflict (id) do nothing`;
+  }
+}
+await resetChainState();
 
 const INTERVAL = Number(env("INDEX_INTERVAL_MS", "2000"));
 console.log(`indexer: chain ${client.chain?.id}, contracts ${contractsDeployed() ? ADDRESSES.keys : "not deployed"}, from block ${START}`);

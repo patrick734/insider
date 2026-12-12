@@ -18,7 +18,7 @@ type Session = {
   login: () => void;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
-  /** A viem wallet client on Base for the signed-in wallet. */
+  /** A viem wallet client on Elysium for the signed-in wallet. */
   wallet: () => Promise<WalletClient>;
   /** Run a write, wait for it to land and return the hash. */
   send: (fn: (w: WalletClient) => Promise<Hash>) => Promise<Hash>;
@@ -268,7 +268,7 @@ export function txError(e: unknown): string {
   const x = e as { shortMessage?: string; message?: string };
   const m = x?.shortMessage ?? x?.message ?? String(e);
   if (/user rejected|denied|rejected the request/i.test(m)) return "You cancelled it in your wallet.";
-  if (/insufficient funds/i.test(m)) return "Not enough ETH in your wallet for that, plus gas.";
+  if (/insufficient funds/i.test(m)) return "Not enough HYPE in your wallet for that, plus gas.";
   if (/CreatorOnly/.test(m)) return "Only the host can buy for the first few minutes after keys open.";
   if (/TooManyKeys/.test(m)) return "That's more keys than one buy allows right now.";
   if (/Cooldown/.test(m)) return "You can sell 30 minutes after your last buy.";

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { chain } from "@insider/core/chain";
+import { NATIVE, chain, explorerAddress } from "@insider/core/chain";
+import { BRIDGE_URL } from "@/lib/config";
 import { useSession } from "@/lib/session";
 import { displayName, eth } from "@/lib/format";
 import { Avatar } from "./avatar";
@@ -10,7 +11,7 @@ import { Corners } from "./page";
 
 /**
  * Deposit details for the signed-in account: who it is, which wallet, the network, the full address with a QR code
- * (an EIP-681 link with the chain, so wallet apps pick Base), and the current balance.
+ * (an EIP-681 link with the chain, so wallet apps pick Elysium), and the current balance.
  */
 export function DepositSheet({ address, balance, onClose }: { address: string; balance: bigint | null; onClose: () => void }) {
   const { me, walletKind } = useSession();
@@ -68,7 +69,7 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
           </div>
           <div className="panel p-2.5">
             <span className="block text-muted">Balance</span>
-            <b className="mt-1 block text-[12.5px] text-text">{balance === null ? "—" : `${eth(balance, { symbol: false })} ETH`}</b>
+            <b className="mt-1 block text-[12.5px] text-text">{balance === null ? "—" : eth(balance)}</b>
           </div>
         </div>
 
@@ -84,15 +85,24 @@ export function DepositSheet({ address, balance, onClose }: { address: string; b
         </div>
 
         <p className="mt-3 text-[13.5px] leading-relaxed text-soft">
-          Send ETH or any token on <b className="text-text">{chain.name}</b> to this address. It shows up here once the network confirms it, usually within seconds.
+          Send {NATIVE} or any token on <b className="text-text">{chain.name}</b> (chain {chain.id}) to this address. Sending from another network loses the funds. It shows up here once the network confirms it, usually within seconds.
+          {BRIDGE_URL && (
+            <>
+              {" "}
+              Holding {NATIVE} somewhere else?{" "}
+              <a href={BRIDGE_URL} target="_blank" rel="noreferrer" className="text-text underline underline-offset-2">
+                Move it to {chain.name} ↗
+              </a>
+            </>
+          )}
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={copy} className="btn btn-on h-11">
             {copied ? "Copied" : "Copy address"}
           </button>
-          <a href={`${chain.blockExplorers?.default.url}/address/${address}`} target="_blank" rel="noreferrer" className="btn btn-off h-11">
-            Basescan ↗
+          <a href={explorerAddress(address)} target="_blank" rel="noreferrer" className="btn btn-off h-11">
+            Explorer ↗
           </a>
         </div>
       </section>

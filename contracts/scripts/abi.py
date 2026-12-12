@@ -4,7 +4,8 @@ import json, os
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 items = [("keysAbi", "RoomKeys", "RoomKeys"), ("roomAccessAbi", "RoomAccess", "RoomAccess"),
-         ("splitterFactoryAbi", "RoomFeeSplitter", "SplitterFactory"), ("splitterAbi", "RoomFeeSplitter", "RoomFeeSplitter")]
+         ("splitterFactoryAbi", "RoomFeeSplitter", "SplitterFactory"), ("splitterAbi", "RoomFeeSplitter", "RoomFeeSplitter"),
+         ("roomSwapAbi", "RoomSwap", "RoomSwap")]
 s = "// Generated from contracts/out by scripts/abi.py. Do not edit.\n\n"
 for name, file, contract in items:
     abi = json.load(open(os.path.join(root, "out", f"{file}.sol", f"{contract}.json")))["abi"]

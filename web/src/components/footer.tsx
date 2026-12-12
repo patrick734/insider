@@ -92,7 +92,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-20 flex flex-col gap-2 border-t border-white/15 pt-5 sm:mt-32 sm:flex-row sm:items-end sm:justify-between">
           <span className="text-[11.5px] leading-relaxed text-white/55">
-            {SITE.name} · Built on Base · Keys and trades settle on-chain
+            {SITE.name} · Built on Elysium · Keys and trades settle on-chain
             <span className="block text-white/35">Art: Katsushika Hokusai, Under the Wave off Kanagawa (1830/33); Sanford R. Gifford, Mist Rising at Sunset in the Catskills (c. 1861). Art Institute of Chicago, public domain.</span>
           </span>
           <span className="flex-none text-[11.5px] text-white/55">

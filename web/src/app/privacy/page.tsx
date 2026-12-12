@@ -8,7 +8,7 @@ import { SITE } from "@/lib/config";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Privacy" };
 
-const UPDATED = "22 November 2026";
+const UPDATED = "12 December 2026";
 
 function clauses(): Clause[] {
   const n = SITE.name;
@@ -47,7 +47,7 @@ function clauses(): Clause[] {
           "Whether you're online in a room, held in memory only while you're connected.",
           "Basic server logs (such as IP address, time and page requested) for security, kept for a short time.",
         ],
-        "From Base: your public on-chain activity with the coins, rooms and keys on the Service, such as key trades, swaps and coin balances. This is already public on the blockchain. We read it to show holdings, receipts and records.",
+        "From Elysium: your public on-chain activity with the coins, rooms and keys on the Service, such as key trades, swaps and coin balances. This is already public on the blockchain. We read it to show holdings, receipts and records.",
         "We don't collect seed phrases, private keys, ID documents, your contacts or your precise location.",
       ],
     },
@@ -87,7 +87,7 @@ function clauses(): Clause[] {
           "Room messages are visible to the room's members.",
           "Direct messages are visible to the people in the conversation.",
           "Your handle, founder number and rank can appear on the waitlist leaderboard and share cards.",
-          "Anything you do on Base is public on the blockchain, whether or not you use the Service.",
+          "Anything you do on Elysium is public on the blockchain, whether or not you use the Service.",
         ],
       ],
     },
@@ -101,7 +101,7 @@ function clauses(): Clause[] {
           "X, to look up your X account and check your follow.",
           "Amazon Web Services, which hosts our servers.",
           "0x, which receives your wallet address when you ask for a swap price.",
-          "Base network providers, which your browser and our servers query for on-chain data.",
+          "Elysium network providers, which your browser and our servers query for on-chain data.",
         ],
         "We may also share data if the law requires it, to protect people's safety or our rights, or as part of a merger or sale of the Service (and we'll tell you if that happens).",
       ],

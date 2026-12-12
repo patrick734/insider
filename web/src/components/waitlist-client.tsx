@@ -62,7 +62,7 @@ export function WaitlistClient({ initial, projectX, siteUrl }: { initial: Me | n
     );
 
   const link = w?.code ? `${siteUrl}/s/${w.code}` : "";
-  const shareText = `I'm on the @${projectX} founder list. Rooms for coin holders on Base, with receipts on every call.`;
+  const shareText = `I'm on the @${projectX} founder list. Rooms for coin holders on Elysium, with receipts on every call.`;
   const step = (done: boolean, n: string, title: string, children: React.ReactNode) => (
     <div className={`panel p-4 ${done ? "" : "border-white/15"}`}>
       <div className="flex items-center gap-3">
