@@ -72,8 +72,19 @@ The script prints the addresses for the env file and the deploy block for `START
 
 ## Mainnet
 
-Insider runs on Elysium only. Contracts deploy straight to Elysium mainnet; the deployment is recorded in
-`contracts/deployments/elysium.json`. They haven't had a third-party audit, so:
+Insider runs on Elysium only. Deployed on Elysium mainnet (block 23,009,220):
+
+| Contract | Address |
+|---|---|
+| RoomKeys | [0xAdC8188f81Db6D8Cf9D62ec9D50C48d05Fa9d566](https://elysium.kinetiq.xyz/explorer/address/0xAdC8188f81Db6D8Cf9D62ec9D50C48d05Fa9d566) |
+| RoomAccess | [0xFad118D51FA473A5e5A1d5C2975cD78811C2b9ab](https://elysium.kinetiq.xyz/explorer/address/0xFad118D51FA473A5e5A1d5C2975cD78811C2b9ab) |
+| SplitterFactory | [0x6E724d544fAda2b4642685a8314F8c018197B5dc](https://elysium.kinetiq.xyz/explorer/address/0x6E724d544fAda2b4642685a8314F8c018197B5dc) |
+| RoomSwap | [0x6023213bBB10Bd36CDF9d7352d418Bd9c3cAAf86](https://elysium.kinetiq.xyz/explorer/address/0x6023213bBB10Bd36CDF9d7352d418Bd9c3cAAf86) |
+| RoomFeeSplitter (template every room's splitter is cloned from) | [0x405C690F2f6e929402ba8315e2Df3C4573E9D9bA](https://elysium.kinetiq.xyz/explorer/address/0x405C690F2f6e929402ba8315e2Df3C4573E9D9bA) |
+
+Owner and treasury `0xc378896401Dd6c39F1BE8166803CEe8dFAB2d68b`. Key price scale 10 (first key 0.02 HYPE), swap fee
+1%. Details in `contracts/deployments/elysium.json`, which `deploy/setup.sh` reads. The contracts haven't had a
+third-party audit, so:
 
 - Make `OWNER` a Safe multisig (the deploy script refuses to run without `OWNER` and `TREASURY`).
 - The owner can't touch user funds: it can only change fee splits (2-day timelock, hard-capped at 10%), the
